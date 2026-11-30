@@ -853,9 +853,9 @@ function updPv(){$$('.fxbtns .pv').forEach(b=>{b.classList.toggle('on',!!PV.src)
 
 /* ============================== Aufnahme ============================== */
 const R={on:false};
-const WORKLET=`class Tap extends AudioWorkletProcessor{constructor(o){super();const p=o.processorOptions||{};this.n=p.ch||1;this.st=p.start||0;this.cap=4096;this.i=0;this.b=[];for(let c=0;c<this.n;c++)this.b.push(new Float32Array(this.cap));this.port.onmessage=e=>{if(e.data==='flush'){this.flush();this.port.postMessage('done')}}}
+const WORKLET=`class Tap extends AudioWorkletProcessor{constructor(o){super();const p=o.processorOptions||{};this.n=p.ch||1;this.st=p.start||0;this.cap=4096;this.i=0;this.b=[];for(let c=0;c<this.n;c++)this.b.push(new Float32Array(this.cap));this.port.onmessage=e=>{if(e.data==='flush'){this.flush();this.port.postMessage('done')}else if(e.data==='stop')this.dead=true}}
 flush(){if(this.i>0){this.port.postMessage(this.b.map(a=>a.slice(0,this.i)));this.i=0}}
-process(inp){if(currentTime<this.st)return true;const x=inp[0];const L=(x&&x.length)?x[0].length:128;if(this.i+L>this.cap)this.flush();for(let c=0;c<this.n;c++){if(x&&x.length)this.b[c].set(x[Math.min(c,x.length-1)],this.i);else this.b[c].fill(0,this.i,this.i+L)}this.i+=L;if(this.i>=this.cap)this.flush();return true}}
+process(inp){if(this.dead)return false;if(currentTime<this.st)return true;const x=inp[0];const L=(x&&x.length)?x[0].length:128;if(this.i+L>this.cap)this.flush();for(let c=0;c<this.n;c++){if(x&&x.length)this.b[c].set(x[Math.min(c,x.length-1)],this.i);else this.b[c].fill(0,this.i,this.i+L)}this.i+=L;if(this.i>=this.cap)this.flush();return true}}
 registerProcessor('ae-tap',Tap)`;
 let workletP;
 const loadWorklet=()=>workletP||(workletP=AC.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'application/javascript'}))).catch(e=>{workletP=null;throw e}));
@@ -876,13 +876,14 @@ async function toggleRec(){if(R.on)return stopRec();if(R.starting){R.cancel=true
   S.tracks.forEach(x=>x.sel=false);t.sel=true;S.focus=t.id;S.tracks.push(t);
   const G=Array.from({length:nch},()=>({a:new Float32Array(SR*20),n:0}));
   const st=stream.getAudioTracks()[0].getSettings();
-  Object.assign(R,{on:true,t,G,node,src,stream,sink,from,t0,mono:nch===1||(st.channelCount||1)<2,last:0,flushed:null});
-  node.port.onmessage=e=>{const d=e.data;if(d==='done'){R.flushed&&R.flushed();return}
+  Object.assign(R,{on:true,stopping:false,stopped:false,t,G,node,src,stream,sink,from,t0,mono:nch===1||(st.channelCount||1)<2,last:0,flushed:null});
+  node.port.onmessage=e=>{const d=e.data;if(d==='done'){R.flushed&&R.flushed();return}if(!R.on||R.t!==t||R.stopped)return;
     for(let c=0;c<nch;c++){const g=G[c],x=d[c];if(g.n+x.length>g.a.length){const z=new Float32Array(Math.max(g.a.length*2,g.n+x.length));z.set(g.a.subarray(0,g.n));g.a=z}g.a.set(x,g.n);g.n+=x.length}
     t.ch=G.map(g=>Seq.from(g.a.subarray(0,g.n)));const now=performance.now();if(now-R.last>90){R.last=now;drawTrack(t);drawHbar();drawRuler();updRows()}};
   changed(true);updTransport();setStatus('● Aufnahme läuft – Leertaste oder R zum Beenden');requestAnimationFrame(tick)}
-async function stopRec(){if(!R.on)return;const{t,G,node,src,stream,sink}=R;
-  await new Promise(res=>{R.flushed=res;node.port.postMessage('flush');setTimeout(res,400)});R.on=false;
+async function stopRec(){if(!R.on||R.stopping)return;R.stopping=true;const{t,G,node,src,stream,sink}=R;
+  /* Rest aus dem Puffer holen, dann den Aufnahme-Baustein endgültig beenden (getrennt würde er sonst weiter Stille liefern) */
+  await new Promise(res=>{R.flushed=res;node.port.postMessage('flush');setTimeout(res,400)});R.stopped=true;node.port.postMessage('stop');node.port.onmessage=null;R.on=false;R.stopping=false;
   try{src.disconnect();node.disconnect();sink.disconnect()}catch{}stream.getTracks().forEach(x=>x.stop());stopPlay();
   let chs=G.map(g=>g.a.slice(0,g.n));if(t.off<0){const drop=Math.min(chs[0].length,Math.round(-t.off*SR));chs=chs.map(a=>a.slice(drop));t.off=0}
   t.ch=chs.map(sq);delete t.rec;setStatus('Bereit');

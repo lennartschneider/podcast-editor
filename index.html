@@ -20,6 +20,7 @@
 #bAuto{color:#5d5d65}
 #bAuto.on{color:#4ade80}
 #bAuto.nodir{color:#ff5d5d;background:#2a1717}
+#bAuto .bkt{font-size:12.5px;font-weight:600;white-space:nowrap}
 #bAuto.warn{color:#f5b942;background:#2a2412}
 #bAuto.run svg{animation:spin 1s linear infinite}
 #pname{font-weight:600;color:#cfcfd6;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:0 6px 0 4px}
@@ -308,8 +309,6 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
       <button id="bEnd" data-i="end" title="Zum Ende (Ende)"></button>
       <button id="bLoop" data-i="loop" title="Auswahl in Schleife abspielen (L)"></button>
     </div>
-    <div id="clock" title="Position">00:00:00.000</div>
-    <canvas id="meter" title="Pegel L/R (bei Aufnahme: Eingang) – rot = Übersteuerung"></canvas>
     <span class="sp"></span>
     <button id="bEnv" class="ib" data-i="envi" title="Hüllkurve (H): Punkte setzen und ziehen · im markierten Bereich ziehen = Passage lauter/leiser">Hüllkurve</button>
     <button id="bSync" class="ib" data-i="link" title="Spuren synchron halten (Y): Löschen, Einfügen und Stille kürzen wirken auf alle Spuren">Sync</button>
@@ -317,7 +316,9 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
     <button id="bUndo" class="ib" data-i="undo" title="Rückgängig (Strg+Z)"></button>
     <button id="bRedo" class="ib" data-i="redo" title="Wiederholen (Strg+Y)"></button>
     <span class="vs"></span>
-    <div class="seg">
+        <div id="clock" title="Position">00:00:00.000</div>
+    <canvas id="meter" title="Pegel L/R (bei Aufnahme: Eingang) – rot = Übersteuerung"></canvas>
+    <div class="seg" id="zoomseg">
       <button id="bZOut" data-i="zout" title="Verkleinern (−)"></button>
       <button id="bZIn" data-i="zin" title="Vergrößern (+)"></button>
       <button id="bZSel" data-i="zsel" title="Auf Auswahl zoomen (Z)"></button>
@@ -662,10 +663,12 @@ function waveBitmap(t,w,h,d){const n=tLen(t),aud=audible(t),k=[t.ch[0],t.ch.leng
       for(const sg of segs){g.save();g.beginPath();g.rect(sg.x0,0,sg.x1-sg.x0,h);g.clip();
       g.strokeStyle=sg.col;g.lineWidth=Math.max(1,d);g.beginPath();for(let i=i0;i<=i1;i++){const x=X(t.off+i/SR),y=mid-clamp(win[i-i0]*envAt(t,i/SR),-1.05,1.05)*amp;i===i0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();
       if(spp<.12){g.fillStyle=sg.col;g.beginPath();for(let i=i0;i<=i1;i++){const x=X(t.off+i/SR),y=mid-win[i-i0]*envAt(t,i/SR)*amp;g.rect(x-2*d,y-2*d,4*d,4*d)}g.fill()}g.restore()}continue}
-    const base=(t0-t.off)*SR,N=xb-xa,Y1=new Float32Array(N),Y2=new Float32Array(N),RM=new Float32Array(N),FL=new Uint8Array(N);
-    for(let x=xa;x<xb;x++){const s0=Math.max(0,Math.floor(base+x*spp)),s1=Math.min(n,Math.max(s0+1,Math.floor(base+(x+1)*spp)));if(!a.stats(s0,s1))continue;
+    const base=(t0-t.off)*SR,N=xb-xa,Y1=new Float32Array(N),Y2=new Float32Array(N),RM=new Float32Array(N),FL=new Uint8Array(N),Z=new Uint8Array(N);
+    for(let x=xa;x<xb;x++){const s0=Math.max(0,Math.floor(base+x*spp)),s1=Math.min(n,Math.max(s0+1,Math.floor(base+(x+1)*spp)));if(!a.stats(s0,s1))continue;if(STmx===0&&STmn===0)Z[x-xa]=1;
       if(he){const eg=envAt(t,s0/SR);STmx*=eg;STmn*=eg;STms*=eg*eg}const i=x-xa;FL[i]=1|((STmx>=.999||STmn<=-.999)?2:0);
       Y1[i]=Math.floor(mid-Math.min(STmx,1)*amp);Y2[i]=Math.ceil(mid-Math.max(STmn,-1)*amp);RM[i]=Math.sqrt(STms)*amp}
+    /* Digitale Stille (exakt 0, z. B. Lücke nach dem Verschieben) ab 0,1 s als LEERE zeichnen – wie außerhalb der Spur, ohne Wellenlinie */
+    {const minPx=Math.max(2,.1*pps);for(let i=0;i<N;){if(!Z[i]){i++;continue}let j=i;while(j<N&&Z[j])j++;if(j-i>=minPx){for(let k=i;k<j;k++)FL[k]=0;const y0=Math.round(lh*ci);g.fillStyle='#0c0c0d';g.fillRect(xa+i,y0,j-i,Math.round(lh));g.fillStyle='#26262b';g.fillRect(xa+i,mid,j-i,1)}i=j}}
     for(const sg of segs){g.fillStyle=sg.col;g.beginPath();for(let i=sg.x0-xa;i<sg.x1-xa;i++)if(FL[i])g.rect(xa+i,Y1[i],1,Math.max(1,Y2[i]-Y1[i]));g.fill();
       g.fillStyle=sg.colR;g.beginPath();for(let i=sg.x0-xa;i<sg.x1-xa;i++)if(FL[i]&&RM[i]>=1){const r1=Math.max(Y1[i],mid-RM[i]),r2=Math.min(Y2[i],mid+RM[i]);if(r2>r1)g.rect(xa+i,r1,1,r2-r1)}g.fill()}
     g.fillStyle='#ff4d4dcc';g.beginPath();let any=false;for(let i=0;i<N;i++)if(FL[i]&2){g.rect(xa+i,mid-amp,1,amp*2);any=true}if(any)g.fill()}
@@ -684,12 +687,12 @@ function drawTrack(t){const r=ROWS.get(t.id);if(!r)return;const cv=r.cv,W=cv.cli
   for(let c=0;c<nc;c++){if(c>0){g.fillStyle='#232327';g.fillRect(0,Math.round(lh*c),w,1)}g.fillStyle='#26262b';g.fillRect(0,Math.round(lh*c+lh/2),w,1)}
   if(n&&xb>xa)g.drawImage(waveBitmap(t,w,h,d),0,0);
   if(showSel&&sb>sa){g.fillStyle='#ffffff16';g.fillRect(sa,0,sb-sa,h)}
-  if(t.cuts&&t.cuts.length&&n){const hh=Math.round(12*d),e=[0,...t.cuts,n/SR];
-    for(let i=0;i<e.length-1;i++){const x0=Math.max(0,X(t.off+e[i])+d),x1=Math.min(w,X(t.off+e[i+1])-d);if(x1<=x0)continue;const on=t.sel&&hasSel()&&Math.abs(S.sel.a-(t.off+e[i]))<2e-3&&Math.abs(S.sel.b-(t.off+e[i+1]))<2e-3;
+  if(n){const hh=Math.round(12*d),e=[0,...(t.cuts||[]),n/SR];/* Griffleiste oben: je Abschnitt (ohne Schnitte = ganze Spur) markieren und verschieben */
+    for(let i=0;i<e.length-1;i++){const x0=Math.max(0,X(t.off+e[i])+d),x1=Math.min(w,X(t.off+e[i+1])-d);if(x1<=x0||segEmpty(t,t.off+e[i],t.off+e[i+1]))continue;const on=t.sel&&hasSel()&&Math.abs(S.sel.a-(t.off+e[i]))<2e-3&&Math.abs(S.sel.b-(t.off+e[i+1]))<2e-3;
       g.fillStyle=on?mixHex(t.color,'#000000',.25):'#ffffff14';g.beginPath();g.roundRect(x0,d,x1-x0,hh,[4*d,4*d,0,0]);g.fill()}
     /* Schnitt = schlichter, dickerer Strich (3 px) mit dunklem Rand, ohne Pfeile */
     /* auch Anfang und Ende der Spur markieren (Passagen-Grenzen), dort leicht nach innen versetzt, damit der Strich ganz sichtbar ist */
-    const lw=Math.max(2,Math.round(3*d)),hl=Math.ceil(lw/2)+d,endT=n/SR;for(const c of[0,...t.cuts,endT]){const x=Math.round(X(t.off+c))+(c===0?hl:c===endT?-hl:0);if(x<-6||x>w+6)continue;g.fillStyle='#0c0c0d';g.fillRect(x-Math.ceil(lw/2)-d,0,lw+2*d,h);g.fillStyle='#e7e7ea';g.fillRect(x-Math.ceil(lw/2),0,lw,h)}}
+    if((t.cuts||[]).length){const lw=Math.max(2,Math.round(3*d)),hl=Math.ceil(lw/2)+d,endT=n/SR;for(const c of[0,...t.cuts,endT]){const x=Math.round(X(t.off+c))+(c===0?hl:c===endT?-hl:0);if(x<-6||x>w+6)continue;g.fillStyle='#0c0c0d';g.fillRect(x-Math.ceil(lw/2)-d,0,lw+2*d,h);g.fillStyle='#e7e7ea';g.fillRect(x-Math.ceil(lw/2),0,lw,h)}}}
   /* ausgeblendete Passagen: gelbe gestrichelte Linie + Etikett mit der Länge (Klick: Einblenden/Anhören/Löschen) */
   r.hidHits=[];if(t.hid&&t.hid.length){g.save();g.font=`600 ${10.5*d}px Inter,system-ui,sans-serif`;g.textBaseline='middle';
     for(const hd of t.hid){const x=Math.round(X(t.off+hd.at));if(x<-80||x>w+80)continue;g.setLineDash([3*d,3*d]);g.strokeStyle='#f5b942';g.lineWidth=1.5*d;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();g.setLineDash([]);
@@ -729,7 +732,7 @@ function renderTracks(){const box=$('#tracks');box.innerHTML='';ROWS.clear();
     row.innerHTML=`<div class="th"><div class="tn"><i class="dot"></i><span class="nm" title="Doppelklick: umbenennen · Kopfbereich nach oben/unten ziehen: Spur verschieben"></span><button class="x" title="Spur löschen">${I.x}</button></div><div class="tb"><button class="mu" title="Stumm (M)">${I.mute}</button><button class="so" title="Solo (S): nur diese Spur hören, alle anderen stumm · Strg+Klick: weitere Spur dazunehmen">S</button><button class="lk" title="Sperren: bei Sync nicht automatisch mit anpassen (Löschen, Einfügen, Schnitte, Stille kürzen …)">${I.lock}</button><span class="info"></span></div><div class="lu"><span class="lb"><i class="lg"></i><i class="lv"></i><b class="lm"></b></span><span class="lt">…</span><button class="ln" title="Normalisieren: bringt diese Spur auf Podcast-Lautheit (−16 LUFS bei Stereo, −19 LUFS bei Mono). Zu laute Spitzen werden dabei weich abgefangen. Genauer einstellen: Effekte → Normalisieren.">${I.norm}</button></div><div class="ts" title="Lautstärke · Doppelklick: 0 dB"><span>Vol</span><input class="vol" type="range" min="-36" max="12" step="0.5"><output class="vo"></output></div><div class="ts" title="Panorama · Doppelklick: Mitte"><span>Pan</span><input class="pan" type="range" min="-1" max="1" step="0.05"><output class="po"></output></div></div><div class="tw"><canvas></canvas></div><div class="rz" title="Ziehen: Spurhöhe · Doppelklick: alle Spuren so hoch wie diese"></div>`;
     const r={row,cv:$('canvas',row),lt:$('.lt',row),lm:$('.lm',row),lv:$('.lv',row),nm:$('.nm',row),mu:$('.mu',row),so:$('.so',row),info:$('.info',row),vol:$('.vol',row),pan:$('.pan',row),vo:$('.vo',row),po:$('.po',row)};
     r.nm.textContent=t.name;r.vol.value=t.vol;r.pan.value=t.pan;
-    r.mu.onclick=()=>{t.mute=!t.mute;mixChanged()};
+    r.mu.onclick=()=>toggleMute([t]);
     r.so.onclick=e=>{setSolo([t],e.ctrlKey||e.metaKey)};
     $('.ln',row).onclick=e=>{e.stopPropagation();normTrack(t)};
     r.lk=$('.lk',row);r.lk.onclick=()=>{t.lock=!t.lock;updRows();invalidate();scheduleSave();toast(t.lock?`„${t.name}“ gesperrt – Sync passt sie nicht mehr automatisch an`:`„${t.name}“ entsperrt`)};
@@ -743,7 +746,7 @@ function renderTracks(){const box=$('#tracks');box.innerHTML='';ROWS.clear();
   box.append(el('div','tfill'));
   $('#welcome').style.display=S.tracks.length?'none':'flex';if(!S.tracks.length)renderRecent();updRows();invalidate()}
 function updRows(){for(const t of S.tracks){const r=ROWS.get(t.id);if(!r)continue;const c=r.row.classList;c.toggle('sel',!!t.sel);c.toggle('focus',S.focus===t.id);c.toggle('small',t.h<108);c.toggle('tiny',t.h<72);c.toggle('rec',!!t.rec);c.toggle('silent',!audible(t));
-  const imp=!t.mute&&!t.solo&&S.tracks.some(x=>x.solo);r.mu.classList.toggle('on',t.mute);r.mu.classList.toggle('implied',imp);r.mu.title=imp?'Stumm durch Solo einer anderen Spur':'Stumm (M)';r.so.classList.toggle('on',t.solo);if(r.lk){r.lk.classList.toggle('on',!!t.lock);c.toggle('locked',!!t.lock)}r.vo.textContent=(t.vol>0?'+':'')+nf(t.vol,1)+' dB';r.po.textContent=Math.abs(t.pan)<.001?'Mitte':(t.pan<0?'L ':'R ')+Math.round(Math.abs(t.pan)*100);
+  const imp=!t.mute&&!t.solo&&S.tracks.some(x=>x.solo);r.mu.classList.toggle('on',t.mute);r.mu.classList.toggle('implied',imp);r.mu.title=imp?'Stumm, weil eine andere Spur auf Solo steht – Klick: diese Spur trotzdem hörbar machen':'Stumm (M)';r.so.classList.toggle('on',t.solo);if(r.lk){r.lk.classList.toggle('on',!!t.lock);c.toggle('locked',!!t.lock)}r.vo.textContent=(t.vol>0?'+':'')+nf(t.vol,1)+' dB';r.po.textContent=Math.abs(t.pan)<.001?'Mitte':(t.pan<0?'L ':'R ')+Math.round(Math.abs(t.pan)*100);
   r.info.textContent=(t.ch.length>1?'Stereo':'Mono')+' · '+fmtShort(tLen(t)/SR);updLufs(t,r)}}
 /* Normalisieren-Knopf im Spurkopf: ganze Spur auf Podcast-Lautheit (Stereo −16, Mono −19 LUFS), Spitzen weich begrenzt */
 async function normTrack(t){if(!editable()||!tLen(t))return;const sel0={...S.sel},p0={...fxParams(FXM.norm)},target=t.ch.length>1?-16:-19;
@@ -1893,7 +1896,17 @@ const syncSet=ts=>S.sync?S.tracks.filter(t=>!t.lock||ts.includes(t)):ts;
 function opCopy(silent){const ts=targets();if(!ts)return false;if(!hasSel()){toast('Erst einen Bereich auswählen');return false}
   {const pr=ts.map(t=>{const[i0,i1]=trackRange(t);return[t.ch.map(s=>s.sub(i0,i1)),envSnap(t,t.off+i0/SR,t.off+i1/SR)]}).filter(x=>x[0][0].length);S.clip=pr.map(x=>x[0]);S.clipEnv=pr.map(x=>x[1])}if(!S.clip.length){S.clip=null;toast('Bereich ist leer');return false}
   if(silent!==true)toast('Kopiert · '+nf(S.sel.b-S.sel.a,2)+' s');updUI();return true}
-function opDelete(label){if(!editable())return;const ts=targets();if(!ts)return;if(!hasSel())return toast('Erst einen Bereich auswählen');editStop();pushUndo(typeof label==='string'?label:'Löschen');
+/* Ganzen Abschnitt (zwischen zwei Schnitten bzw. die ganze Spur) löschen: Stelle bleibt LEER, nichts rückt nach.
+   Ist der Abschnitt schon leer, wird die Lücke dagegen geschlossen (so lassen sich Lücken bewusst entfernen). */
+function segSel(ts){const{a,b}=S.sel;return ts.length&&ts.every(t=>{const sg=segmentAt(t,(a+b)/2);return sg&&Math.abs(sg[0]-a)<2e-3&&Math.abs(sg[1]-b)<2e-3})}
+function blankRange(t,a,b){const n=tLen(t),i0=clamp(Math.round((a-t.off)*SR),0,n),i1=clamp(Math.round((b-t.off)*SR),0,n);if(i1<=i0)return;logOp([t],{k:'sil',a,b});t.ch=spliceCh(t.ch,i0,i1,t.ch.map(()=>Seq.zeros(i1-i0)));clrFromAbs(t,aCut(clrAbs(t),a,b));
+  if(i1>=n){logOp([t],{k:'del',a,b:tEnd(t)});removeTime(t,a,tEnd(t))}/* am Spurende: Spur wird einfach kürzer */
+  const m=tLen(t),z=m?zeroRun(t,0,m):0;if(z>0&&z<m){const off0=t.off,na=t.off+z/SR;logOp([t],{k:'trim',a:na,b:tEnd(t)});t.ch=t.ch.map(s=>s.sub(z,m));t.off=na;remapCuts(t,off0,x=>x)}/* am Spuranfang: Spur beginnt später */
+  if(!tLen(t))t.cuts=[]}
+function opDelete(label){if(!editable())return;const ts=targets();if(!ts)return;if(!hasSel())return toast('Erst einen Bereich auswählen');
+  if(segSel(ts)&&!ts.every(t=>segEmpty(t,S.sel.a,S.sel.b))){editStop();pushUndo(typeof label==='string'?label:'Abschnitt löschen');const{a,b}=S.sel;for(const t of ts)blankRange(t,a,b);setSel(a,a);changed(true);
+    toast((label==='Ausschneiden'?'Abschnitt ausgeschnitten':'Abschnitt gelöscht')+' – die Stelle bleibt leer, nichts rückt nach · Lücke schließen: leere Stelle markieren und Entf',4500);return}
+  editStop();pushUndo(typeof label==='string'?label:'Löschen');
   const{a,b}=S.sel;logOp(syncSet(ts),{k:'del',a,b});for(const t of syncSet(ts)){const keep=envKeep(t,a,b);removeTime(t,a,b);if(keep)keep()}shiftTextDel(a,b);setSel(a,a);changed()}
 /* ============ Ausblenden: Passage herausnehmen, aber mit der Spur aufbewahren (zurückholbar) ============
    t.hid=[{gid,at,len,seg,clr,env,txt}] – at = Stelle relativ zum Spuranfang. gid verbindet die Teile mehrerer Spuren (Sync).
@@ -1992,7 +2005,12 @@ function addTrack(){if(!editable())return;pushUndo('Neue Spur');const t=newTrack
 async function deleteTrack(t){if(!editable())return;if(tLen(t)&&!await confirmBox('Spur löschen?',`„${t.name}“ (${fmtShort(tLen(t)/SR)}) wird entfernt. Mit Strg+Z lässt sich das rückgängig machen.`,'Löschen'))return;editStop();pushUndo('Spur löschen');S.tracks=S.tracks.filter(x=>x!==t);if(S.focus===t.id)S.focus=null;changed(true)}
 function moveTrack(t,d){const i=S.tracks.indexOf(t),j=i+d;if(j<0||j>=S.tracks.length)return;S.tracks.splice(i,1);S.tracks.splice(j,0,t);changed(true)}
 function selectAll(){S.tracks.forEach(t=>t.sel=true);setSel(0,projDur());invalidate();updRows();updUI()}
-function toggleMS(k){let ts=S.tracks.filter(t=>t.sel);if(!ts.length&&byId(S.focus))ts=[byId(S.focus)];if(!ts.length)return;if(k==='solo')return setSolo(ts,false);const v=!ts[0][k];ts.forEach(t=>t[k]=v);mixChanged()}
+function toggleMS(k){let ts=S.tracks.filter(t=>t.sel);if(!ts.length&&byId(S.focus))ts=[byId(S.focus)];if(!ts.length)return;if(k==='solo')return setSolo(ts,false);if(k==='mute')return toggleMute(ts);const v=!ts[0][k];ts.forEach(t=>t[k]=v);mixChanged()}
+/* Stumm umschalten. Ist eine Spur nur stumm, weil eine ANDERE auf Solo steht, half der Knopf bisher nicht (Spur blieb still):
+   dann wird sie hörbar gemacht, indem sie zur Solo-Auswahl dazukommt */
+function toggleMute(ts){const soloOn=S.tracks.some(x=>x.solo),implied=ts.filter(t=>!t.mute&&soloOn&&!t.solo);
+  if(implied.length===ts.length){ts.forEach(t=>t.solo=true);mixChanged();toast(`${ts.length===1?'„'+ts[0].name+'“ ist':ts.length+' Spuren sind'} jetzt hörbar (zur Solo-Auswahl hinzugefügt) – alle Solos aufheben: S auf der Solo-Spur`,4500);return}
+  const v=!ts[0].mute;ts.forEach(t=>{t.mute=v;if(!v&&soloOn&&!t.solo)t.solo=true});mixChanged()}
 /* Solo: nur die gewählten Spuren hörbar, alle anderen stumm. add=true (Strg+Klick) nimmt Spuren zum Solo dazu bzw. heraus */
 function setSolo(ts,add){if(add)ts.forEach(t=>t.solo=!t.solo);else{const already=ts.every(t=>t.solo)&&S.tracks.every(x=>ts.includes(x)||!x.solo);S.tracks.forEach(x=>x.solo=!already&&ts.includes(x))}
   mixChanged();const n=S.tracks.filter(x=>x.solo).length,m=S.tracks.length-n;toast(n?`Solo: ${n===1?'„'+S.tracks.find(x=>x.solo).name+'“':n+' Spuren'} · ${m} ${m===1?'Spur':'Spuren'} stumm`:'Solo aufgehoben – alle Spuren hörbar',2200)}
@@ -2138,12 +2156,16 @@ function cutNear(t,x){for(const c of t.cuts||[])if(Math.abs(timeToX(t.off+c)-x)<
 function removeCutAt(t,c){const abs=t.off+c,grp=(S.sync?S.tracks.filter(x=>!x.lock||x===t):[t]).filter(x=>(x.cuts||[]).some(v=>Math.abs(x.off+v-abs)<.002));if(!grp.length)return;editStop();pushUndo('Schnitt entfernen');
   for(const x of grp){logOp([x],{k:'join',a:abs,b:abs});x.cuts=x.cuts.filter(v=>Math.abs(x.off+v-abs)>=.002)}changed();toast(grp.length>1?`Schnitt entfernt (${grp.length} Spuren)`:'Schnitt entfernt',1800)}
 function removeCut(t,c){pushUndo('Schnitt entfernen');logOp([t],{k:'join',a:t.off+c,b:t.off+c});t.cuts=t.cuts.filter(x=>x!==c);changed()}
+/* Abschnitt nur Leere (digitale Stille, z. B. alte Stelle nach dem Verschieben)? → kein Griff dafür */
+const SEGE=new WeakMap();function segEmpty(t,a,b){const k=t.ch[0];let m=SEGE.get(k);if(!m){m=new Map();SEGE.set(k,m)}const key=a.toFixed(4)+':'+b.toFixed(4)+':'+t.off;if(m.has(key))return m.get(key);
+  const NL=Math.max(1,Math.round((b-a)*SR)),v=zeroRun(t,Math.max(0,Math.round((a-t.off)*SR)),NL)>=NL;m.set(key,v);return v}
 function segmentAt(t,tm){const n=tLen(t)/SR,l=tm-t.off;if(l<0||l>n)return null;const e=[0,...(t.cuts||[]),n];for(let i=0;i<e.length-1;i++)if(l>=e[i]&&l<=e[i+1])return[t.off+e[i],t.off+e[i+1]];return null}
 /* Passage [a,b] ausschneiden und an Zeit T (Ziel-Zeitachse) wieder einfügen – der Rest rückt nach */
-function movePassage(a,b,T,aff){const L=b-a,NL=Math.round(L*SR);if(NL<1||Math.abs(T-a)<1e-4)return;editStop();pushUndo('Passage verschieben');logOp(aff,{k:'move',a,b,T});
+function movePassage(a,b,T,aff){const L=b-a,NL=Math.round(L*SR);if(NL<1||Math.abs(T-a)<1e-4)return;editStop();pushUndo('Passage verschieben');logOp(aff,{k:'move',a,b,T,v:2});
   const map=moveCore(a,b,T,aff);
   for(const k of TKEYS)for(const it of S[k]){const na=map(it.a),nb=map(it.b);it.a=Math.min(na,nb);it.b=Math.max(na,nb)}/* Kapitel/Kommentare/Untertitel wandern immer mit */
-  for(const k of TKEYS)sortT(k);setSel(T,T+L);changed();toast('Passage verschoben'+(S.sync?' (alle Spuren)':'')+(map.filled>.001?` · Lücke gefüllt (${nf(Math.min(map.filled,L),1)} s), dahinter ${map.filled>=L-1e-3?'nichts verschoben':'nur um '+nf(L-map.filled,1)+' s verschoben'}`:''),3500)}
+  for(const k of TKEYS)sortT(k);setSel(T,T+L);changed();
+  toast('Passage verschoben'+(S.sync?' (alle Spuren)':'')+' · alte Stelle bleibt leer'+(map.ext>1e-3?(map.absorb?` · überlappt: ${nf(map.ext,1)} s bis zur alten Stelle nachgerückt, dahinter bleibt alles`:` · überlappt: dahinter ${nf(map.ext,1)} s nach hinten gerückt`):''),3500)}
 /* Lücke = digitale Stille (alle Kanäle exakt still, z. B. von Sync, „Stille“ oder Löschen) ab Zeit T, höchstens max Samples.
    Freier Platz vor Spurbeginn und nach Spurende zählt als Lücke. */
 function zeroRun(t,p,max){const n=tLen(t),end=Math.min(n,p+max);let run=end-p;
@@ -2152,8 +2174,31 @@ function zeroRun(t,p,max){const n=tLen(t),end=Math.min(n,p+max);let run=end-p;
 function gapAt(t,T,max){const n=tLen(t),p=Math.round((T-t.off)*SR);if(!n||p>=n)return max;if(p<0){const pre=-p;return pre>=max?max:pre+zeroRun(t,0,max-pre)}return zeroRun(t,p,max)}
 /* Passage an Zeit T einsetzen: zuerst eine dort liegende Lücke (F Samples) füllen – nur der Überstand schiebt den Rest nach hinten */
 function insertFill(t,T,seg,F){if(F>0)removeTime(t,T,T+F/SR,true);insertAt(t,T,seg,true)}
-/* Kern: Passage in den Spuren verschieben (ohne Undo, Text und Auswahl) – auch für Rezepte */
+/* Passage verschieben (v2): An der alten Stelle bleibt eine LÜCKE (digitale Stille), der Rest der Spur bleibt stehen.
+   Am Ziel wird zuerst vorhandene Leere gefüllt; nur wenn die Passage dort Audio überlappt, rückt der Inhalt dahinter – und nur um die Überlappung.
+   Liegt die alte Stelle dahinter (nach links verschoben), schluckt ihre Lücke dieses Nachrücken: alles ab dem alten Ende bleibt am Platz.
+   T = neuer Anfang auf der Zeitachse, so wie sie vor dem Verschieben aussieht. Liefert die Zuordnung alt → neu (für Text, Marken …). */
 function moveCore(a,b,T,aff){const L=b-a,NL=Math.round(L*SR);if(NL<1||Math.abs(T-a)<1e-4)return x=>x;
+  const st=aff.map(t=>{const n=tLen(t),off0=t.off,cuts0=(t.cuts||[]).slice(),env0=(t.env||[]).map(q=>({...q})),s0=Math.round((a-t.off)*SR);
+    const pre=clamp(-s0,0,NL),seg=t.ch.map(s=>{const body=s.sub(Math.max(0,s0),Math.min(n,s0+NL));return Seq.concat([Seq.zeros(pre),body,Seq.zeros(NL-pre-body.length)])}),has=s0<n&&s0+NL>0;
+    const sn=env0.length?{...envSnap(t,a,b),L}:null,ab=clrAbs(t),pcs=aPieces(ab,a,b,null),rest=aCut(ab,a,b);
+    if(has){const i0=Math.max(0,s0),i1=Math.min(n,s0+NL);t.ch=spliceCh(t.ch,i0,i1,t.ch.map(()=>Seq.zeros(i1-i0)))}/* alte Stelle: Leere */
+    return{t,off0,cuts0,env0,seg,has,sn,pcs,rest}});
+  const F=Math.min(NL,...st.map(o=>gapAt(o.t,T,NL))),ext=(NL-F)/SR,fe=T+F/SR,absorb=ext>0&&T<a&&fe<=a+1e-9;
+  const map=x=>{if(x>=a-1e-9&&x<=b+1e-9)return T+(x-a);if(ext<=0||x<fe-1e-9||x<=T+1e-9)return x;if(absorb&&x>=b-1e-9)return x;return x+ext};
+  for(const o of st){const t=o.t;
+    if(o.has)insertFill(t,T,o.seg,F);else if(ext>0)insertSilence(t,T,Math.round(ext*SR),true);
+    if(absorb)removeTime(t,a+ext,a+2*ext,true);/* Nachrücken endet in der Lücke der alten Stelle */
+    t.cuts=o.cuts0;t.env=o.env0;remapCuts(t,o.off0,map);
+    if(o.sn&&o.has){const tmp={env:(t.env||[]).filter(q=>!(q.t+t.off>T-1e-6&&q.t+t.off<T+L+1e-6))},V=x=>envDbAt(tmp,x-t.off);envPut(t,T,o.sn,V(T-.0005),V(T+L+.0005))}
+    {const R=[];for(const q of o.rest){const sp=[q.A,...[fe,b].filter(v=>v>q.A&&v<q.B),q.B];for(let k=0;k<sp.length-1;k++){const A=sp[k],B=sp[k+1],m=(A+B)/2,dd=map(m)-m;R.push({A:A+dd,B:B+dd,c:q.c})}}
+      clrFromAbs(t,aCut(R,T,T+L).concat(o.pcs.map(q=>({A:T+q.a,B:T+q.b,c:q.c}))))}
+    if(o.has){const len=tLen(t)/SR,c2=(t.cuts||[]).slice(),vs=absorb?a+ext:a;for(const q of[vs,b,T,T+L]){if(q>T+1e-3&&q<T+L-1e-3)continue;const l=q-t.off;if(l>.001&&l<len-.001&&!c2.some(x=>Math.abs(x-l)<.002))c2.push(l)}t.cuts=c2.sort((x,y)=>x-y)}}
+  /* Leere am Spuranfang (z. B. ganze Spur nach rechts gezogen) nicht mitschleppen: Spur beginnt dann einfach später */
+  for(const o of st){const t=o.t,n=tLen(t),z=n?zeroRun(t,0,n):0;if(z>0&&z<n){const off0=t.off;t.ch=t.ch.map(s=>s.sub(z,n));t.off+=z/SR;remapCuts(t,off0,x=>x)}}
+  map.filled=F/SR;map.ext=ext;map.absorb=absorb;return map}
+/* Ältere Fassung (Lücke an der alten Stelle schließt sich, T in der Zeitachse NACH dem Herausnehmen) – nur noch zum Nachrechnen älterer Protokolle */
+function moveCoreV1(a,b,T,aff){const L=b-a,NL=Math.round(L*SR);if(NL<1||Math.abs(T-a)<1e-4)return x=>x;
   /* 1. Passage herausnehmen (Lücke schließt sich) */
   const st=aff.map(t=>{const n=tLen(t),off0=t.off,cuts0=(t.cuts||[]).slice(),env0=(t.env||[]).map(q=>({...q})),s0=Math.round((a-t.off)*SR);
     const pre=clamp(-s0,0,NL),seg=t.ch.map(s=>{const body=s.sub(Math.max(0,s0),Math.min(n,s0+NL));return Seq.concat([Seq.zeros(pre),body,Seq.zeros(NL-pre-body.length)])}),has=s0<n&&s0+NL>0;
@@ -2189,7 +2234,6 @@ function startMoveDrag(t,tw,left,sx,keepSelOnClick,sy){const a=S.sel.a,b=S.sel.b
       for(let px=0;px<W;px++){const k0=Math.floor(px*spp)+i0-j0,k1=Math.floor((px+1)*spp)+i0-j0;let mn=0,mx=0;for(const c of arr)for(let k=Math.max(0,k0);k<Math.min(c.length,Math.max(k0+1,k1));k+=st){const v=c[k];if(v<mn)mn=v;if(v>mx)mx=v}
         if(mx-mn>1e-4)g.fillRect(px,mid-Math.min(1,mx)*amp,1,Math.max(1,(Math.min(1,mx)-Math.max(-1,mn))*amp))}
       g.fillStyle=(x.color||'#5b8def')+'55';g.fillRect(0,mid-.5,W,1)}box.append(ghost)};
-  const collapse=()=>{if(saved)return;saved=aff.map(x=>({x,ch:x.ch,cuts:x.cuts,env:x.env,off:x.off,hid:x.hid,clr:x.clr}));/* hid/clr mitsichern: removeTime schiebt sie sonst dauerhaft an den Passagenanfang */for(const x of aff)removeTime(x,a,b);own=mkSnap(aff);S.dragMv=true;for(const x of aff)invalidateTrack(x)};
   const restore=()=>{if(saved)for(const o of saved){o.x.ch=o.ch;o.x.cuts=o.cuts;o.x.env=o.env;o.x.off=o.off;o.x.hid=o.hid;o.x.clr=o.clr}saved=null;S.dragMv=false};
   const place=()=>{if(!last)return;const{P,cancel,dst}=last,xp=timeToX(P),w=waveW();ins.classList.toggle('cancel',cancel);box.classList.toggle('cancel',cancel);
     ins.style.display=xp>=-2&&xp<=w+2?'block':'none';ins.style.left=(HW+xp)+'px';ins.classList.toggle('snap',!!last.snap);
@@ -2197,9 +2241,8 @@ function startMoveDrag(t,tw,left,sx,keepSelOnClick,sy){const a=S.sel.a,b=S.sel.b
     const bx=clamp(xp,0,w),bw=clamp(xp+L*S.view.pps,0,w)-bx;box.style.display=bw>1?'block':'none';box.style.left=(HW+bx)+'px';box.style.width=bw+'px';box.style.top=(last.top+2)+'px';box.style.height=Math.max(10,last.bot-last.top-4)+'px';box.classList.toggle('xtrk',!!dst);
     if(ghost){ghost.style.left=(xp-bx-1.5)+'px';ghost.style.top=(-3.5)+'px';ghost.style.height=(dst?Math.max(10,last.bot-last.top):Math.max(10,bot-top))+'px'}};
   const mv=ev=>{if(cancelled)return;if(!moved&&Math.abs(ev.clientX-sx)<4&&(sy==null||Math.abs(ev.clientY-sy)<6))return;
-    if(!moved){moved=true;editStop();document.body.classList.add('panning');mkGhost();collapse()}
+    if(!moved){moved=true;editStop();document.body.classList.add('panning');mkGhost();own=mkSnap(aff)}/* Spur bleibt beim Ziehen, wie sie ist */
     let dst=null,dq=null;if(canX){const h=trackAt(ev.clientY);if(h&&h.t!==src){dst=h.t;dq=h.q}}
-    if(dst){if(saved){restore();S.dragMv=true;for(const x of aff)invalidateTrack(x)}}else if(!saved)collapse();/* Lücken-Vorschau nur innerhalb der Spur */
     const P0=Math.max(0,xToTime(ev.clientX-left)-grab);let P=P0,snap=null;
     if(!ev.shiftKey&&dst!=='new')({P,snap}=snapAt(P0,dst?mkSnap([dst]):own));
     const noop=!dst&&Math.abs(P-a)*S.view.pps<4;/* wieder an der alten Stelle → abbrechen */
@@ -2220,8 +2263,8 @@ function moveAcross(src,a,b,dst,P){const NL=Math.round((b-a)*SR),L=NL/SR;if(NL<1
   const mkCut=(t,pts)=>{const len=tLen(t)/SR,c=(t.cuts||[]).slice();for(const p of pts){const l=p-t.off;if(l>.001&&l<len-.001&&!c.some(x=>Math.abs(x-l)<.002))c.push(l)}t.cuts=c.sort((x,y)=>x-y)};
   /* Mit Sync: Quelle behält Stille (nichts rückt nach), Ziel macht Platz, alle übrigen nicht gesperrten Spuren bekommen dort eine Lücke → der Rest bleibt synchron */
   const sync=S.sync&&dst!=='new',srcAbs=clrAbs(src);
-  if(sync){const i0=clamp(s0,0,n),i1=clamp(s0+NL,0,n);logOp([src],{k:'sil',a,b});if(i1>i0)src.ch=src.ch.map(s=>s.splice(i0,i1,Seq.zeros(i1-i0)));clrFromAbs(src,aCut(srcAbs,a,b));mkCut(src,[a,b])}
-  else{logOp([src],{k:'del',a,b});const keep=envKeep(src,a,b);removeTime(src,a,b);if(keep)keep();mkCut(src,[a])}
+  /* Quelle: Lücke bleibt stehen (nichts rückt nach) */
+  {const i0=clamp(s0,0,n),i1=clamp(s0+NL,0,n);logOp([src],{k:'sil',a,b});if(i1>i0)src.ch=src.ch.map(s=>s.splice(i0,i1,Seq.zeros(i1-i0)));clrFromAbs(src,aCut(srcAbs,a,b));mkCut(src,[a,b])}
   const mono=dst!=='new'&&!!tLen(dst)&&src.ch.length>dst.ch.length;/* Stereo-Passage in Mono-Spur → wird heruntergemischt */
   const isNew=dst==='new';let F=0;
   if(isNew){dst=newTrack({name:src.name+' (Teil)',off:P,ch:seg,vol:src.vol,pan:src.pan});if(sn.has)dst.env=[{t:0,db:sn.v0},...sn.pts.map(q=>({...q})),{t:L,db:sn.v1}];dst.clr=clrNorm(aPieces(srcAbs,a,b,src.color).map(q=>({...q})));S.tracks.push(dst)}
@@ -2281,7 +2324,7 @@ async function replayStep(t,e,onp){const A=x=>t.off+x,n=tLen(t),idx=(a,b)=>[clam
     case'split':{const len=n/SR,c=(t.cuts||[]).slice();let k=0;for(const l of e.pts)if(l>.001&&l<len-.001&&!c.some(x=>Math.abs(x-l)<.002)){c.push(l);k++}t.cuts=c.sort((x,y)=>x-y);return k>0}
     case'join':{const c0=(t.cuts||[]).length;t.cuts=e.a==null?[]:(t.cuts||[]).filter(c=>c<e.a-1e-3||c>e.b+1e-3);return t.cuts.length<c0}
     case'cutmv':{const c=(t.cuts||[]).slice(),i=c.findIndex(x=>Math.abs(x-e.from)<.01);if(i<0)return false;const lo=(i>0?c[i-1]:0)+.02,hi=(i<c.length-1?c[i+1]:n/SR)-.02;c[i]=clamp(e.to,lo,hi);t.cuts=c;return true}
-    case'move':moveCore(A(e.a),A(e.b),A(e.T),[t]);return true;
+    case'move':(e.v===2?moveCore:moveCoreV1)(A(e.a),A(e.b),A(e.T),[t]);return true;
     case'env':t.env=e.env.filter(q=>q.t<=n/SR+.001).map(q=>({...q}));return true;
     case'envapply':if(!t.env||!t.env.length)return false;t.ch=t.ch.map(s=>mapSeq(s,(z,g0)=>{for(let i=0;i<z.length;i+=64){const g=envAt(t,(g0+i)/SR),en=Math.min(z.length,i+64);for(let k=i;k<en;k++)z[k]*=g}}));t.env=[];return true}
   return false}
@@ -2612,7 +2655,8 @@ async function runBackup(manual){if(bkBusy){if(manual)toast('Eine Sicherung läu
     setStatus('Backup fehlgeschlagen: '+e.message);toast('Sicherung fehlgeschlagen: '+e.message,6000)}
   finally{bkBusy=false;setTimeout(()=>$('#bAuto').classList.remove('run'),600)}}
 function updBkIcon(){const a=$('#bAuto');if(!a)return;const tm=bkLast?new Date(bkLast).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):null;
-  a.classList.toggle('on',BK.on&&!!bkDir&&!bkNeed);a.classList.toggle('warn',BK.on&&bkNeed&&!!bkDir&&!!window.showDirectoryPicker);a.classList.toggle('nodir',!bkDir&&!!window.showDirectoryPicker);/* rot: noch kein Sicherungsordner */
+  a.classList.toggle('on',BK.on&&!!bkDir&&!bkNeed);a.classList.toggle('warn',BK.on&&bkNeed&&!!bkDir&&!!window.showDirectoryPicker);a.classList.toggle('nodir',(!bkDir||!BK.on)&&!!window.showDirectoryPicker);/* rot: keine Sicherung aktiv (aus oder noch kein Ordner) */
+  {const off=(!bkDir||!BK.on)&&!!window.showDirectoryPicker;let l=a.querySelector('.bkt');if(off&&!l){l=el('span','bkt','Keine automatische Sicherung');a.append(l)}else if(!off&&l)l.remove()}/* Hinweistext neben dem Symbol, solange nicht gesichert wird */
   a.title=!window.showDirectoryPicker?'Automatische Sicherung: braucht Chrome oder Edge':!bkDir?(BK.on?'Automatische Sicherung ist an, aber es fehlt noch ein Ordner – Klick: Ordner wählen':'Automatische Sicherung aus – Klick: Ordner wählen und einschalten'):bkNeed?'Sicherung pausiert – Klick: Zugriff auf „'+bkDir.name+'“ erlauben':
     BK.on?`Automatische Sicherung aktiv: alle ${BK.min} Min. nach „${bkDir.name}“${tm?' · letzte '+bkAgo()+' ('+tm+' Uhr)':''}\nKlick: ausschalten`:`Automatische Sicherung aus (Ordner „${bkDir.name}“)\nKlick: einschalten`}
 async function toggleAutoBk(){if(!window.showDirectoryPicker)return toast('Automatische Sicherung braucht Chrome oder Edge');
@@ -2748,7 +2792,7 @@ function showHelp(){const K=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join(' '),row=(a
   modal(`<h3>Tastenkürzel &amp; Maus</h3><div class="keys">
   <h5>Wiedergabe &amp; Aufnahme</h5>${row('Abspielen / Stopp','Leertaste')}${row('Auswahl in Schleife','Shift+Leertaste')}${row('Pause / Fortsetzen','P')}${row('Aufnahme starten / beenden','R')}${row('Schleife an/aus','L')}${row('Zum Anfang / Ende','Pos1','Ende')}${row('Cursor ±1 s (Strg: ±10 s)','←','→')}${row('Auswahl erweitern','Shift+←','Shift+→')}${row('Spur wechseln (Shift: mehrere)','↑','↓')}${row('Stopp / Auswahl aufheben','Esc')}
   <h5>Bearbeiten</h5>${row('Rückgängig / Wiederholen','Strg+Z','Strg+Y')}${row('Ausschneiden / Kopieren / Einfügen','Strg+X','Strg+C','Strg+V')}${row('Löschen','Entf')}${row('Stumm schalten (Länge bleibt)','Strg+L')}${row('Zuschneiden (Rest weg)','Strg+K')}${row('Als neue Spur','Strg+D')}${row('Alles auswählen','Strg+A')}${row('Stumm / Solo','M','S')}${row('Letzten Effekt wiederholen','Strg+R')}${row('Spuren synchron (Sync)','Y')}${row('Neue leere Spur','N')}
-  <h5>Schnitt &amp; Hüllkurve</h5>${row('Schnitt (bei Auswahl: an beiden Rändern)','I','Strg+I')}${row('Passage verschieben (Anfang landet an der Marke, Platz wird gemacht)','Markieren, dann ziehen')}${row('Ohne Magnet platzieren','Shift beim Ziehen')}${row('Passage ausblenden (zurückholbar über die gelbe Markierung)','Strg+Shift+X')}${row('Magnet an Schnitten anderer Spuren (blaue Linie)','Cursor, Auswahl, Schnitte und Passagen rasten ein')}${row('Passage in andere Spur / neue Spur','Auf andere Spur bzw. unter die letzte ziehen (ohne Sync)')}${row('Schnitt verschieben','Weiße Linie ziehen')}${row('Schnitt entfernen','Doppelklick auf die Linie')}${row('Hüllkurven-Modus / zurücksetzen (mit Markierung nur dort)','H','Shift+H')}${row('Punkt setzen / Linienstück verschieben','Klick auf die Linie / Linie ziehen')}${row('Punkt nur hoch/runter ziehen (Zeit fixiert)','Shift beim Ziehen halten')}${row('Rastet an 0 dB ein – ohne Magnet ziehen','Strg beim Ziehen halten')}${row('Punkt löschen','Doppelklick','Alt+Klick')}${row('Mehrere Punkte auswählen','Neben der Linie ziehen (Rechteck)','Shift: dazu')}${row('Ausgewählte Punkte verschieben / löschen','Ziehen','Entf')}${row('Alle Punkte der Spur auswählen','Strg+A (im Hüllkurven-Modus)')}${row('Ganze Auswahl lauter/leiser','In Auswahl hoch/runter ziehen')}
+  <h5>Schnitt &amp; Hüllkurve</h5>${row('Schnitt (bei Auswahl: an beiden Rändern)','I','Strg+I')}${row('Passage verschieben (alte Stelle bleibt leer, Platz nur bei Überlappung)','Markieren, dann ziehen')}${row('Ohne Magnet platzieren','Shift beim Ziehen')}${row('Passage ausblenden (zurückholbar über die gelbe Markierung)','Strg+Shift+X')}${row('Magnet an Schnitten anderer Spuren (blaue Linie)','Cursor, Auswahl, Schnitte und Passagen rasten ein')}${row('Passage in andere Spur / neue Spur','Auf andere Spur bzw. unter die letzte ziehen (ohne Sync)')}${row('Schnitt verschieben','Weiße Linie ziehen')}${row('Schnitt entfernen','Doppelklick auf die Linie')}${row('Hüllkurven-Modus / zurücksetzen (mit Markierung nur dort)','H','Shift+H')}${row('Punkt setzen / Linienstück verschieben','Klick auf die Linie / Linie ziehen')}${row('Punkt nur hoch/runter ziehen (Zeit fixiert)','Shift beim Ziehen halten')}${row('Rastet an 0 dB ein – ohne Magnet ziehen','Strg beim Ziehen halten')}${row('Punkt löschen','Doppelklick','Alt+Klick')}${row('Mehrere Punkte auswählen','Neben der Linie ziehen (Rechteck)','Shift: dazu')}${row('Ausgewählte Punkte verschieben / löschen','Ziehen','Entf')}${row('Alle Punkte der Spur auswählen','Strg+A (im Hüllkurven-Modus)')}${row('Ganze Auswahl lauter/leiser','In Auswahl hoch/runter ziehen')}
   <h5>Projekt</h5>${row('Projekt speichern / unter …','Strg+S','Strg+Shift+S')}${row('Seitenleiste ein/aus','Tab')}
   <h5>Kapitel, Kommentare, Untertitel</h5>${row('Kapitel an Abspielposition (auch beim Abspielen)','B')}${row('Vorheriges / nächstes Kapitel',',','.')}${row('Kommentar (Auswahl oder am Cursor)','K')}${row('Untertitel (beim Abspielen: 1× Start, 2× Ende)','T')}${row('Ausgewählten Text löschen','Entf')}${row('In Textspur: Bereich anlegen / bearbeiten','Ziehen','Doppelklick')}${row('Textspur höher ziehen (mehrzeilig)','Unterkante ziehen')}${row('In Textspur suchen','Lupe')}
   <h5>Ansicht &amp; Datei</h5>${row('Vergrößern / Verkleinern','+','−')}${row('Alles einpassen','F')}${row('Auf Auswahl zoomen','Z')}${row('Importieren / Exportieren','Strg+O','Strg+E')}${row('Diese Hilfe','?')}
@@ -2784,8 +2828,8 @@ tracksEl.addEventListener('pointerdown',e=>{
   if(!S.envMode&&!e.shiftKey&&!ctrl&&editable()){const cn=cutNear(t,X(e));if(cn!=null){startCutDrag(t,cn,left,sx);return}}
   if(hasSel()&&t.sel&&!e.shiftKey){const xa=timeToX(S.sel.a),xb=timeToX(S.sel.b),x=X(e);if(Math.abs(x-xa)<=5){anchor=S.sel.b;mode='edge'}else if(Math.abs(x-xb)<=5){anchor=S.sel.a;mode='edge'}}
   if(S.envMode&&!ctrl&&envDown(e,t,tw)!==false)return;/* im Hüllkurven-Modus gehört auch Shift der Hüllkurve (Rechteck/Mehrfachauswahl) */
-  const yIn=e.clientY-tw.getBoundingClientRect().top,strip=t.cuts&&t.cuts.length&&yIn<14;
-  if(mode==='new'&&!e.shiftKey&&!ctrl&&strip){const sg=segmentAt(t,tm);if(sg){if(!S.sync)S.tracks.forEach(x=>x.sel=x===t);else t.sel=true;setSel(sg[0],sg[1]);S.focus=t.id;updRows();invalidate();updUI();startMoveDrag(t,tw,left,sx,true,e.clientY);return}}
+  const yIn=e.clientY-tw.getBoundingClientRect().top,strip=tLen(t)&&yIn<14;
+  if(mode==='new'&&!e.shiftKey&&!ctrl&&strip){const sg=segmentAt(t,tm);if(sg&&!segEmpty(t,sg[0],sg[1])){if(!S.sync)S.tracks.forEach(x=>x.sel=x===t);else t.sel=true;setSel(sg[0],sg[1]);S.focus=t.id;updRows();invalidate();updUI();startMoveDrag(t,tw,left,sx,true,e.clientY);return}}
   if(mode==='new'&&!e.shiftKey&&!ctrl&&hasSel()&&(t.sel||S.sync)&&tm>S.sel.a&&tm<S.sel.b){startMoveDrag(t,tw,left,sx,false,e.clientY);return}
   if(mode==='new'&&e.shiftKey){const a=S.sel.a,b=S.sel.b;anchor=hasSel()?(Math.abs(tm-a)<Math.abs(tm-b)?b:a):a;mode='edge';const fi=S.tracks.findIndex(x=>x.id===S.focus);if(fi>=0){const[i,j]=fi<ti?[fi,ti]:[ti,fi];S.tracks.forEach((x,k)=>{if(k>=i&&k<=j)x.sel=true})}t.sel=true;setSel(anchor,snapSel(tm))}
   else if(mode==='new'){if(ctrl)t.sel=!t.sel;else S.tracks.forEach(x=>x.sel=x===t);const ts=snapSel(tm);setSel(ts,ts);anchor=ts}
@@ -2820,7 +2864,7 @@ tracksEl.addEventListener('pointermove',e=>{if(e.buttons)return;const tw=e.targe
     c=p?'move':onL?CUR_PLUS:inS?'ns-resize':'crosshair';tip=p?`${fmtDb(p.db)} dB · Doppelklick: Punkt löschen`:onL?'Linie ziehen: Stück zwischen zwei Punkten hoch/runter · Klicken: Punkt setzen':inS?((t.env||[]).some(q=>q.sel)?'Hoch/runter ziehen: ausgewählte Punkte lauter/leiser':'Hoch/runter ziehen: ganze Auswahl lauter/leiser'):'Ziehen: Punkte mit Rechteck auswählen'}
   else if(e.altKey)c='grab';
   else if(cutNear(t,x)!=null){c='col-resize';tip='Schnitt verschieben (ziehen) · Doppelklick: Schnitt entfernen'}
-  else if(t.cuts&&t.cuts.length&&y<14){c='grab';tip='Klick: Passage markieren · Ziehen: Passage verschieben'}
+  else if(tLen(t)&&y<14&&(()=>{const sg=segmentAt(t,tm);return sg&&!segEmpty(t,sg[0],sg[1])})()){c='grab';tip=(t.cuts||[]).length?'Klick: Passage markieren · Ziehen: Passage verschieben':'Klick: ganze Spur markieren · Ziehen: Spur verschieben'}
   else if((t.sel||S.sync)&&hasSel()){if(Math.abs(x-timeToX(S.sel.a))<=5||Math.abs(x-timeToX(S.sel.b))<=5)c='ew-resize';else if(tm>S.sel.a&&tm<S.sel.b){c='grab';tip='Ziehen: markierte Passage verschieben'}}
   tw.style.cursor=c;DS.hoverTip(tw,tip,e)});/* Hinweis folgt der Maus (graue Box) */
 tracksEl.addEventListener('contextmenu',e=>{const row=e.target.closest('.trk');if(!row)return;e.preventDefault();const t=byId(+row.dataset.id),tw=e.target.closest('.tw');if(!t)return;

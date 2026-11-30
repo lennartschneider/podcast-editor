@@ -276,6 +276,7 @@ body.busy #foot #status{color:#e7e7ea}
 #ctx{position:fixed;z-index:45;min-width:220px;display:none}
 #ctx button{display:flex;width:100%;gap:10px;padding:6px 10px;text-align:left;align-items:center}
 #ctx button kbd{margin-left:auto}
+#ctx .icr{display:flex;gap:2px;padding:2px 4px}#ctx .icr button{width:auto;flex:1;justify-content:center;padding:7px 0;min-width:0}#ctx .icr button svg{width:16px;height:16px}#ctx .icr button:disabled{opacity:.3}
 #ctx .swl{font-size:11px;color:#74747c;padding:6px 10px 2px}
 #ctx .swr{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 8px;max-width:210px}
 #ctx .swr .sw{width:16px;height:16px;min-width:0;padding:0;border-radius:50%;border:1px solid #0006;flex:none;display:block}
@@ -2720,9 +2721,12 @@ function modal(html,wide){const m=$('#modal');m.innerHTML=`<div class="box${wide
 function closeModal(){$('#modal').classList.remove('on');$('#modal').innerHTML=''}
 $('#modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')closeModal()});
 function confirmBox(title,text,ok){return new Promise(res=>{modal(`<h3>${esc(title)}</h3><div class="hint" style="font-size:13px">${esc(text)}</div><div class="btns"><button id="cfN">Abbrechen</button><button class="primary" id="cfY">${esc(ok)}</button></div>`);$('#cfN').onclick=()=>{closeModal();res(false)};$('#cfY').onclick=()=>{closeModal();res(true)}})}
-function ctxMenu(x,y,items){const m=$('#ctx');m.innerHTML='';for(const it of items){if(it==='-'){m.append(el('hr'));continue}
+function ctxMenu(x,y,items){const m=$('#ctx');m.innerHTML='';for(const it of items){if(it==='-'){if(m.lastChild&&m.lastChild.tagName!=='HR')m.append(el('hr'));continue}
+  /* Zeile nur mit Icons (z. B. Ausschneiden, Kopieren …) – Name und Kürzel im Hover-Text */
+  if(it&&it.icons){const row=el('div','icr');for(const[ic,lb,fn,kb,en]of it.icons){const b=el('button','',I[ic]);b.title=lb+(kb?' ('+kb+')':'');b.setAttribute('aria-label',lb);if(en===false)b.disabled=true;b.onclick=()=>{hideCtx();fn()};row.append(b)}m.append(row);continue}
   if(it&&it.sw){m.append(el('div','swl',it.label));const row=el('div','swr');for(const c of it.colors){const b=el('button','sw'+(c===it.cur?' on':''));b.style.background=c;b.title='Passage in dieser Farbe';b.onclick=()=>{hideCtx();it.pick(c)};row.append(b)}
     const rs=el('button','sw rs','↺');rs.title='Zurücksetzen auf die Farbe der Spur';rs.onclick=()=>{hideCtx();it.pick(null)};row.append(rs);m.append(row);continue}const b=el('button','',`<span>${it[0]}</span>${it[2]?'<kbd>'+it[2]+'</kbd>':''}`);if(it[3]===false)b.disabled=true;b.onclick=()=>{hideCtx();it[1]()};m.append(b)}
+  if(m.lastChild&&m.lastChild.tagName==='HR')m.lastChild.remove();
   m.style.display='block';const r=m.getBoundingClientRect();m.style.left=Math.min(x,innerWidth-r.width-6)+'px';m.style.top=Math.min(y,innerHeight-r.height-6)+'px'}
 /* Passagenfarbe setzen (c=null: zurück auf Spurfarbe) */
 function clrAt(t,tm){const l=tm-t.off;const q=(t.clr||[]).find(q=>l>=q.a&&l<=q.b);return q?q.c:null}
@@ -2822,13 +2826,12 @@ tracksEl.addEventListener('contextmenu',e=>{const row=e.target.closest('.trk');i
   S.focus=t.id;updRows();invalidate();updUI();const hs=hasSel(),i=S.tracks.indexOf(t),cn=tw?cutNear(t,e.clientX-tw.getBoundingClientRect().left):null,he=t.env&&t.env.length;
   /* Passage für die Farbe: Markierung (falls Klick darin), sonst Abschnitt zwischen Schnitten, sonst ganze Spur */
   const tmc=tw?Math.max(0,xToTime(e.clientX-tw.getBoundingClientRect().left)):S.sel.a,pg=hs&&tmc>=S.sel.a&&tmc<=S.sel.b?[S.sel.a,S.sel.b]:(segmentAt(t,tmc)||[t.off,tEnd(t)]);
-  ctxMenu(e.clientX,e.clientY,[['Ausschneiden',opCut,'Strg+X',hs],['Kopieren',opCopy,'Strg+C',hs],['Einfügen',opPaste,'Strg+V',!!S.clip],['Löschen',opDelete,'Entf',hs],['Ausblenden (zurückholbar)',opHide,'Strg+Shift+X',hs],['Stumm schalten',opSilence,'Strg+L',hs],['Nur Auswahl behalten',opTrim,'Strg+K',hs],['Als neue Spur',opDup,'Strg+D'],'-',
+  ctxMenu(e.clientX,e.clientY,[{icons:[['cut','Ausschneiden',opCut,'Strg+X',hs],['copy','Kopieren',opCopy,'Strg+C',hs],['paste','Einfügen',opPaste,'Strg+V',!!S.clip],['trash','Löschen',opDelete,'Entf',hs],
+      ['eyeoff','Ausblenden (zurückholbar)',opHide,'Strg+Shift+X',hs],['mute','Stumm schalten',opSilence,'Strg+L',hs],['crop','Nur Auswahl behalten',opTrim,'Strg+K',hs],['dup','Als neue Spur',opDup,'Strg+D']]},'-',
     tw&&tLen(t)?{sw:true,label:'Farbe der Passage',colors:PCOL,cur:clrAt(t,pg[0]+(pg[1]-pg[0])/2),pick:c=>setPassageColor(t,pg[0],pg[1],c)}:null,'-',
-    ['Schnitt setzen',opSplit,'I'],cn!=null?['Schnitt entfernen',()=>removeCutAt(t,cn),'Doppelklick']:null,(t.cuts||[]).length?['Schnitte im Bereich entfernen',opJoin]:null,
-    ['Hüllkurve bearbeiten',()=>{if(!S.envMode)toggleEnv()},'H'],he?['Hüllkurve ins Audio übernehmen',envApply]:null,he?['Hüllkurve zurücksetzen',envReset]:null,'-',
-    ['Kapitel hier setzen',()=>addText('marks',S.sel.a,S.sel.a,null,true),'B'],['Kommentar …',()=>quickAdd('notes'),'K'],['Untertitel …',()=>quickAdd('subs'),'T'],'-',
-    ['✦ Sprache optimieren …',()=>openFx('enh',true)],['Rauschreduzierung …',()=>openFx('nr',true)],['Rauschprofil aus Auswahl',captureNoise,'',hs],['Normalisieren …',()=>openFx('norm',true)],['Verstärken …',()=>openFx('amp',true)],['Einblenden …',()=>openFx('fin',true)],['Ausblenden …',()=>openFx('fout',true)],'-',
-    ['Umbenennen',()=>rename(t)],['In Mono umwandeln',opMono,'',t.ch.length>1],['Nach oben',()=>moveTrack(t,-1),'',i>0],['Nach unten',()=>moveTrack(t,1),'',i<S.tracks.length-1],['Spur löschen',()=>deleteTrack(t)]].filter(Boolean))});
+    ['Schnitt setzen',opSplit,'I'],cn!=null?['Schnitt entfernen',()=>removeCutAt(t,cn),'Doppelklick']:null,(t.cuts||[]).length?['Schnitte im Bereich entfernen',opJoin]:null,'-',
+    ['Kapitel hier setzen',()=>addText('marks',S.sel.a,S.sel.a,null,true),'B'],['Kommentar …',()=>quickAdd('notes'),'K'],['Untertitel …',()=>quickAdd('subs'),'T'],
+    t.ch.length>1?'-':null,t.ch.length>1?['In Mono umwandeln',opMono]:null].filter(Boolean))});
 $('#center').addEventListener('wheel',e=>{const ruler=$('#ruler').getBoundingClientRect(),dm=e.deltaMode?40:1;
   if(e.ctrlKey||e.metaKey){e.preventDefault();zoomAt(Math.pow(1.0022,-e.deltaY*dm),clamp(e.clientX-ruler.left,0,waveW()));return}
   const horiz=e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||tracksEl.scrollHeight<=tracksEl.clientHeight+1||e.target.closest('#rulerRow,#hbar,.tlr');

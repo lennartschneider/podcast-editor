@@ -2703,8 +2703,18 @@ function updBkIcon(){const a=$('#bAuto');if(!a)return;const tm=bkLast?new Date(b
   /* Text neben dem Symbol: aus → Hinweis, aktiv → wie lange die letzte Sicherung her ist */
   {const has=!!window.showDirectoryPicker,off=(!bkDir||!BK.on)&&has,ago=bkAgo(),txt=!has?'':off?'Keine automatische Sicherung':bkNeed?'Zugriff erlauben':ago?ago.charAt(0).toUpperCase()+ago.slice(1):'Sicherung aktiv';
    let l=a.querySelector('.bkt');if(txt&&!l){l=el('span','bkt');a.append(l)}if(l){if(txt)l.textContent=txt;else l.remove()}}
-  a.title=!window.showDirectoryPicker?'Automatische Sicherung: braucht Chrome oder Edge':!bkDir?(BK.on?'Automatische Sicherung ist an, aber es fehlt noch ein Ordner – Klick: Ordner wählen':'Automatische Sicherung aus – Klick: Ordner wählen und einschalten'):bkNeed?'Sicherung pausiert – Klick: Zugriff auf „'+bkDir.name+'“ erlauben':
-    BK.on?`Automatische Sicherung aktiv: alle ${BK.min} Min. nach „${bkDir.name}“${tm?' · letzte '+bkAgo()+' ('+tm+' Uhr)':''}\nKlick: ausschalten`:`Automatische Sicherung aus (Ordner „${bkDir.name}“)\nKlick: einschalten`}
+  a.title=!window.showDirectoryPicker?'Automatische Sicherung: braucht Chrome oder Edge':!bkDir?(BK.on?'Automatische Sicherung ist an, aber es fehlt noch ein Ordner – Klick: Menü (Ordner wählen)':'Automatische Sicherung aus – Klick: Menü (Ordner wählen und einschalten)'):bkNeed?'Sicherung pausiert – Klick: Menü (Zugriff erlauben, jetzt sichern …)':
+    BK.on?`Automatische Sicherung aktiv: alle ${BK.min} Min. nach „${bkDir.name}“${tm?' · letzte '+bkAgo()+' ('+tm+' Uhr)':''}\nKlick: Jetzt sichern · deaktivieren`:`Automatische Sicherung aus (Ordner „${bkDir.name}“)\nKlick: aktivieren · jetzt sichern`}
+/* Klick auf das Sicherungs-Symbol: kleines Menü je nach Zustand */
+function bkMenu(){if(!window.showDirectoryPicker)return toast('Automatische Sicherung braucht Chrome oder Edge');const r=$('#bAuto').getBoundingClientRect(),on=BK.on&&!!bkDir;
+  const setOn=v=>{BK.on=v;$('#bkOn').checked=v;saveBk();bkSchedule();updBk();toast(v?`Automatische Sicherung an – alle ${BK.min} Min. nach „${bkDir.name}“`:'Automatische Sicherung aus');if(v){S.dirtyBk=true;runBackup(false)}};
+  ctxMenu(r.left,r.bottom+6,[
+    !bkDir?['📁 Ordner wählen und Sicherung starten …',bkPick]:null,
+    bkDir&&bkNeed?['Zugriff auf „'+bkDir.name+'“ erlauben',toggleAutoBk]:null,
+    bkDir?['Jetzt sichern',()=>runBackup(true),'',S.tracks.length>0]:null,
+    bkDir&&!BK.on?['Automatische Sicherung aktivieren',()=>setOn(true)]:null,
+    on?['Automatische Sicherung deaktivieren',()=>setOn(false)]:null,
+    bkDir?'-':null,bkDir?['📁 Anderen Ordner wählen …',bkPick]:null].filter(Boolean))}
 async function toggleAutoBk(){if(!window.showDirectoryPicker)return toast('Automatische Sicherung braucht Chrome oder Edge');
   if(!bkDir)return bkPick();if(bkNeed){if(await bkPerm(true)){bkNeed=false;BK.on=true;saveBk();bkSchedule();updBk();runBackup(false);toast('Sicherung läuft wieder')}return}
   BK.on=!BK.on;$('#bkOn').checked=BK.on;saveBk();bkSchedule();updBk();toast(BK.on?`Automatische Sicherung an – alle ${BK.min} Min. nach „${bkDir.name}“`:'Automatische Sicherung aus');if(BK.on){S.dirtyBk=true;runBackup(false)}}
@@ -2988,7 +2998,7 @@ $$('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',I[e.dataset.i]));
 $('#bImport').onclick=$('#wImport').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{importFiles(e.target.files);e.target.value=''};
 $('#bNew').onclick=newProject;$('#bPlay').onclick=togglePlay;$('#bPause').onclick=togglePause;$('#bStop').onclick=()=>{if(R.starting)R.cancel=true;else if(R.on)stopRec();else stopAll()};
-$('#bAuto').onclick=toggleAutoBk;$('#bOpen').onclick=openProjectPicker;$('#bSave').onclick=()=>saveProject(false);$('#pname').onclick=renameProject;$('#bEnv').onclick=toggleEnv;
+$('#bAuto').onclick=bkMenu;$('#bOpen').onclick=openProjectPicker;$('#bSave').onclick=()=>saveProject(false);$('#pname').onclick=renameProject;$('#bEnv').onclick=toggleEnv;
 $('#bRec').onclick=$('#wRec').onclick=toggleRec;$('#wEmpty').onclick=()=>{addTrack();toast('Leeres Projekt – jetzt aufnehmen (R), Dateien hineinziehen, einfügen (Strg+V) oder Kapitel/Untertitel anlegen',5000)};$('#bStart').onclick=()=>moveCur(0);$('#bEnd').onclick=()=>moveCur(projDur());
 $('#bLoop').onclick=()=>{S.loop=!S.loop;updTransport()};$('#bSync').onclick=toggleSync;$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
 $('#bZIn').onclick=()=>zoomAt(1.6);$('#bZOut').onclick=()=>zoomAt(1/1.6);$('#bFit').onclick=fit;$('#bZSel').onclick=zoomSel;$('#bHelp').onclick=showHelp;$('#bExport').onclick=openExport;$('#bAddTrack').onclick=addTrack;

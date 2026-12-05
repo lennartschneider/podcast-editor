@@ -22,11 +22,17 @@ Alle Tastenkürzel zeigt die Taste **?** im Editor.
 
 **Lokal auf dem eigenen Rechner** (z. B. ohne Internet):
 
-- **Windows:** `Start.bat` doppelklicken (braucht [Python](https://www.python.org/)).
+- **Windows:** `Start.bat` doppelklicken (braucht [Python](https://www.python.org/)). Der Podcast Editor öffnet sich in einem eigenen Fenster ohne Adressleiste (Chrome oder Edge im App-Modus; ohne beide im Standardbrowser).
 - **Mac / Linux:** `start.command` doppelklicken (beim ersten Mal im Terminal einmal `chmod +x start.command` eingeben) oder im Terminal in diesem Ordner
   `python3 -m http.server 8766` eingeben und `http://localhost:8766` öffnen.
 
 Ein kleiner lokaler Server ist nötig, weil Browser Mikrofon und Gerätewahl nur über `https://` oder `localhost` erlauben – ein Doppelklick auf `index.html` reicht dafür nicht.
+
+### Als App installieren (eigenes Fenster und Symbol)
+
+Die Online-Version lässt sich in Chrome oder Edge installieren: auf das Installieren-Symbol in der Adressleiste klicken (oder Menü → „Podcast Editor installieren“). Danach startet sie wie ein normales Programm aus dem Startmenü oder der Taskleiste, ohne Adressleiste und mit eigenem Symbol, und die Oberfläche öffnet sich auch ohne Internet. Ein Service Worker hält dafür nur die Programmdateien bereit, deine Aufnahmen berührt er nicht. Neue Versionen kommen beim nächsten Start mit Internet automatisch an.
+
+Für die lokale Version gibt es auf Wunsch eine Desktop-Verknüpfung mit dem Symbol `icon.ico`: Rechtsklick auf `Start.bat` → „Verknüpfung erstellen“, danach in den Eigenschaften unter „Anderes Symbol“ die Datei `icon.ico` wählen.
 
 ## Browser
 

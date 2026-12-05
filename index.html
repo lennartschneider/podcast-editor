@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Podcast Editor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f0f10">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a1a1c'/%3E%3Cg fill='none' stroke='%23f2f2f4' stroke-width='4.5' stroke-linecap='round'%3E%3Cpath d='M14 28v8M23 20v24M32 13v38M41 22v20M50 28v8'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -3095,6 +3099,10 @@ new ResizeObserver(()=>{clampView();invalidate()}).observe($('#center'));
     rz.addEventListener('pointermove',mv);rz.addEventListener('pointerup',up);rz.addEventListener('pointercancel',up)});
   rz.addEventListener('dblclick',()=>{set(SW0);lsSet('sw',SW0)});addEventListener('resize',()=>{const v=lsGet('sw',0);if(v)set(v)})})();
 renderTracks();updTransport();updUI();requestAnimationFrame(meterLoop);checkRestore();updMon();S.dirty=false;updTitle();bkInit();
+</script>
+<script>
+/* installierbar und offline startbar (nur über https oder localhost möglich) */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Service Worker:',e));
 </script>
 </body>
 </html>

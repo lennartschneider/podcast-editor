@@ -62,6 +62,10 @@ kbd{background:transparent;border:1px solid #2e2e33;border-radius:4px;padding:0 
 #welcome h1{margin:0;color:var(--ds-text);font-weight:600}
 #welcome button{border-radius:var(--ds-r-pill)}
 
+/* Hinweis "bleibt auf deinem Gerät": grün, ohne Hintergrund, mit Schild */
+.local-note{display:flex;align-items:center;justify-content:center;gap:7px;max-width:100%;margin:2px 0 0;color:var(--ds-success);font-size:13px;line-height:1.4;text-align:center;cursor:help}
+.local-note svg{flex:none;width:16px;height:16px}
+
 /* ---- Fußleiste, Fortschritt ---- */
 #foot{background:var(--ds-bg);border-top:1px solid var(--ds-line);color:var(--ds-text-faint);font-size:var(--ds-font-small);padding:5px 14px}
 .bar{height:6px;border-radius:4px;background:var(--ds-panel2);overflow:hidden}

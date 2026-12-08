@@ -8,9 +8,9 @@ Ein schlanker Audio-Editor für Podcasts und Sprachaufnahmen, der komplett im Br
 - Schneiden, Passagen per Ziehen verschieben (auch zwischen Spuren), Sync über alle Spuren, Magnete an Schnitten
 - Hüllkurve zum Lauter-/Leisermachen einzelner Stellen
 - Effekte: **Sprache optimieren** (ein Klick), Rauschreduzierung, Übersteuerung reparieren, Brummen entfernen, Popp- & Schmatzgeräusche, Zischlaute dämpfen, Klang an eine andere Spur angleichen, Pausen absenken (Noise Gate), Atmer & Übersprechen entfernen, Ähms entfernen (am Klang erkannt, zurückholbar), Normalisieren (auch abschnittsweise), Kompressor, EQ, Stille kürzen, Blenden
-- Kapitel, Kommentare (mit Emoji-Schnellmarken) und Untertitel (SRT/VTT)
+- Kapitel, Kommentare (mit Emoji-Schnellmarken) und Untertitel (SRT/VTT), die beim Schneiden der Spur ihres Sprechers folgen
 - Aufnahme direkt im Editor, Wahl von Ein- und Ausgabegerät
-- Export als MP3 oder WAV (mit Kapiteln), Projekte speichern (`.aeproj`), Audacity-Projekte (`.aup3`) öffnen
+- Export als MP3 oder WAV (mit Kapiteln), Projekte speichern (`.podcast`), Audacity-Projekte (`.aup3`) öffnen
 - Bearbeitungsprotokoll pro Spur und „Rezepte“, um dieselben Schritte auf andere Aufnahmen anzuwenden
 - Automatisches Zwischenspeichern der letzten 10 Sitzungen, auf Wunsch Backups in einen Ordner
 
@@ -46,7 +46,7 @@ Empfohlen: **Chrome oder Edge**. Auf dem Mac werden Tastenkürzel automatisch al
 
 ## Wo deine Daten liegen
 
-- Automatisch gespeicherte Sitzungen liegen im Speicher deines Browsers (nur auf deinem Gerät). Wer die Browserdaten löscht, löscht auch sie – wichtige Projekte daher als `.aeproj` speichern oder die automatische Sicherung in einen Ordner einschalten.
+- Automatisch gespeicherte Sitzungen liegen im Speicher deines Browsers (nur auf deinem Gerät). Wer die Browserdaten löscht, löscht auch sie – wichtige Projekte daher als `.podcast` speichern oder die automatische Sicherung in einen Ordner einschalten.
 - Es wird nichts hochgeladen und nichts getrackt.
 
 ## Verwendete Bibliotheken

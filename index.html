@@ -431,7 +431,7 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
    Die Texte stehen im Code auf Deutsch. _t("…") übersetzt sie über window.I18N (lang/xx.js, im Kopf vor diesem Skript geladen),
    _tf("… {0} …",wert) setzt zusätzlich Werte ein. Fehlt eine Übersetzung, bleibt der deutsche Text stehen.
    Neue Texte bitte immer mit _t()/_tf() schreiben und in lang/en.js (und den anderen Sprachen) ergänzen. */
-const LANGS=[['en','English'],['de','Deutsch'],['es','Español']];
+const LANGS=[['en','English'],['de','Deutsch'],['es','Español'],['fr','Français']];
 const LANG=window.PE_LANG||'en',I18N=LANG==='de'?null:(window.I18N||null),
   LOC=({de:'de-DE',en:'en-US',es:'es-ES',fr:'fr-FR',pt:'pt-BR',ru:'ru-RU',zh:'zh-CN',hi:'hi-IN',ar:'ar',bn:'bn-BD',id:'id-ID'})[LANG]||'en-US';
 const _t=k=>I18N&&I18N[k]!=null?I18N[k]:k;

@@ -286,6 +286,7 @@ body.busy #foot #status{color:#e7e7ea}
 #ctx{position:fixed;z-index:45;min-width:220px;display:none}
 #ctx button{display:flex;width:100%;gap:10px;padding:6px 10px;text-align:left;align-items:center}
 #ctx button kbd{margin-left:auto}
+#ctx .rp{display:flex;align-items:baseline;gap:14px;width:100%}#ctx .rp .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}#ctx .rp .rt{margin-left:auto;color:var(--ds-text-dim);font-size:11.5px;white-space:nowrap}#ctx button>span:first-child{flex:1;min-width:0}
 #ctx .icr{display:flex;gap:2px;padding:2px 4px}#ctx .icr button{width:auto;flex:1;justify-content:center;padding:7px 0;min-width:0}#ctx .icr button svg{width:16px;height:16px}#ctx .icr button:disabled{opacity:.3}
 #ctx .swl{font-size:11px;color:#74747c;padding:6px 10px 2px}
 #ctx .swr{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 8px;max-width:210px}
@@ -304,7 +305,7 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
   <div id="top">
     <button id="bImport" class="primary ib" data-i="import" title="Importieren (Strg+O): Audio, Spuren aus .podcast-Dateien, Audacity-Projekte (.aup3), Untertitel" aria-label="Importieren"></button>
     <button id="bNew" class="ib" data-i="new" title="Neues Projekt"></button>
-    <button id="bOpen" class="ib" data-i="open" title="Schnittprojekt öffnen (.podcast)"></button>
+    <button id="bOpen" class="ib" data-i="open" aria-label="Projekt öffnen – Maus darauf halten: zuletzt verwendete Projekte"></button>
     <button id="bSave" class="ib" data-i="save" aria-label="Speichern (Strg+S) – Maus darauf halten: weitere Optionen"></button>
     <span id="pname" title="Klick: Projekt umbenennen"></span>
     <button id="bAuto" class="ib" data-i="autobk" title="Automatische Sicherung" aria-label="Automatische Sicherung"></button>
@@ -1585,7 +1586,7 @@ async function truncSync(ts,p){/* gemeinsame Pausen aller ausgewählten Spuren f
   const A=hasSel()?S.sel.a:Math.min(...ts.map(t=>t.off)),B=hasSel()?S.sel.b:Math.max(...ts.map(tEnd)),n=Math.round((B-A)*SR);if(n<2)return;
   setBusy(true,'Suche Pausen …',true);await paintPause();let cuts;try{cuts=await silenceCutsAsync(ts.flatMap(t=>t.ch.map(s=>({s,st:Math.round((t.off-A)*SR)}))),n,p)}catch(e){if(e.cancelled){setBusy(false);return toast('Stille kürzen abgebrochen – nichts geändert')}throw e}finally{setBusy(false)}
   if(!cuts.length)return toast('Keine passenden Pausen gefunden');
-  pushUndo('Stille kürzen');logOp(syncSet(ts),{k:'trunc',p:{...p},r:hasSel()?[S.sel.a,S.sel.b]:null});const sum=cuts.reduce((s,[a,b])=>s+b-a,0);
+  pushUndo('Stille kürzen');logOp(syncSet(ts),{k:'trunc',p:{...p},r:hasSel()?[S.sel.a,S.sel.b]:null,cs:cuts.map(([x,y])=>[A+x/SR,A+y/SR])});const sum=cuts.reduce((s,[a,b])=>s+b-a,0);
   for(const t of syncSet(ts))for(let k=cuts.length-1;k>=0;k--){const x=A+cuts[k][0]/SR,y=A+cuts[k][1]/SR,keep=envKeep(t,x,y);removeTime(t,x,y);if(keep)keep()}
   for(let k=cuts.length-1;k>=0;k--)shiftTextDel(A+cuts[k][0]/SR,A+cuts[k][1]/SR,syncSet(ts));
   if(hasSel())S.sel.b-=sum/SR;S.lastFx='trunc';changed(true);toast(`${cuts.length} Pausen gekürzt · ${nf(sum/SR,1)} s gespart${S.sync?' (alle Spuren synchron)':''}`)}
@@ -1684,6 +1685,115 @@ function subAuto(it){const ts=audioTracks();if(ts.length<2)return null;
   for(const t of ts){const v=spkLevels(t);if(!v)return undefined;if(!v.st.ok)continue;const{L,st}=v,f0=Math.max(0,Math.floor((it.a-t.off)*fps)),f1=Math.min(L.length,Math.ceil((it.b-t.off)*fps));if(f1<=f0)continue;
     const rng=Math.max(6,st.speech-st.thr);let sum=0;for(let f=f0;f<f1;f++)sum+=clamp((L[f]-st.thr)/rng,0,1.5);const sc=sum/Math.max(1,(it.b-it.a)*fps);if(sc>bs){bs=sc;best=t}}
   const r=bs>.08?best:null;if(SPK.size>20000)SPK.clear();SPK.set(it.id,{k:key,t:r});return r}
+/* ===== Untertitel mit dem Schnittprotokoll synchronisieren =====
+   Für Untertitel, die zur UNGESCHNITTENEN Aufnahme passen (z. B. nachträglich importiert). Die Schnitte aus dem Protokoll jeder Audiospur werden
+   in einem Modell nachgerechnet, das nur festhält, woher jedes Stück Audio stammt (Originalaufnahme, eingefügtes Audio, digitale Leere).
+   Wo das Original selbst digitale Stille hatte (wichtig fürs Verschieben), liest das Modell an der heutigen Spur ab. Am Ende muss das Modell
+   exakt zur heutigen Spur passen – Länge, Startpunkt und alle leeren Stellen. Sonst wird nichts verändert. */
+const SYK=new Set(['env','envapply','fx','mono','split','join','cutmv']);
+const zNorm=Z=>{const v=Z.filter(([s,e])=>e>s).sort((p,q)=>p[0]-q[0]),o=[];for(const[s,e]of v){const l=o[o.length-1];if(l&&s<=l[1])l[1]=Math.max(l[1],e);else o.push([s,e])}return o};
+const zAnd=(A,B)=>{const o=[];let i=0,j=0;while(i<A.length&&j<B.length){const s=Math.max(A[i][0],B[j][0]),e=Math.min(A[i][1],B[j][1]);if(e>s)o.push([s,e]);if(A[i][1]<B[j][1])i++;else j++}return o};
+/* Stellen digitaler Stille (alle Kanäle, mindestens 32 Samples am Stück) */
+async function zeroRuns(chs,n){let R=null;for(const s of chs){const r=[];let st=-1,tm=performance.now();
+    for(const[c,g]of s.chunks(0,n)){const i1=Math.min(c.length,n-g);for(let i=Math.max(0,-g);i<i1;i++){const v=c[i];if(v<=1e-6&&v>=-1e-6){if(st<0)st=g+i}else if(st>=0){if(g+i-st>=32)r.push([st,g+i]);st=-1}}
+      if(performance.now()-tm>30){await yieldUI();tm=performance.now()}}
+    if(st>=0&&n-st>=32)r.push([st,n]);R=R?zAnd(R,r):r}return R||[]}
+/* Modellspur: Stücke {s: Quelle ('z' = digitale Leere, sonst Originalaufnahme bzw. eingefügtes Audio), o: Start in der Quelle, n: Länge in Samples} */
+const Zp=n=>({s:'z',o:0,n});
+function pAt(P,i){let pos=0;for(let k=0;k<P.length;k++){const q=P[k];if(pos===i)return k;if(i<pos+q.n){const d=i-pos;P.splice(k,1,{...q,n:d},{...q,o:q.o+d,n:q.n-d});return k+1}pos+=q.n}return P.length}
+function pCut(M,i0,i1){if(i1<=i0)return;const k0=pAt(M.P,i0),k1=pAt(M.P,i1);M.P.splice(k0,k1-k0);M.n-=i1-i0}
+function pPut(M,p,ins){const k=pAt(M.P,p);M.P.splice(k,0,...ins);M.n+=ins.reduce((s,q)=>s+q.n,0)}
+function pSlice(P,i0,i1){const o=[];let pos=0;for(const q of P){if(pos>=i1)break;const a=Math.max(i0,pos),b=Math.min(i1,pos+q.n);if(b>a)o.push({...q,o:q.o+(a-pos),n:b-a});pos+=q.n}return o}
+/* Wie lange ist ein Stück ab Position u still? (höchstens len) */
+let ZQ=null;/* merkt, ob eine Lücke an Audio ermittelt wurde, dessen Stille nur geschätzt ist */
+function qZero(OZ,q,u,len){if(q.s==='z')return len;if(ZQ&&!ZQ.fx.has(q.s))ZQ.hit=true;const x=q.o+u;for(const[s,e]of OZ.get(q.s)||[]){if(s>x)break;if(e>x)return Math.min(len,e-x)}return 0}
+function zRun(M,p,max){const end=Math.min(M.n,p+max);let run=end-p;
+  if(run>0){let pos=0,got=0;for(const q of M.P){if(pos>=end)break;if(pos+q.n>p){const u=Math.max(0,p-pos),len=Math.min(q.n,end-pos)-u,z=qZero(M.OZ,q,u,len);got+=z;if(z<len)break}pos+=q.n}run=got}
+  return run>=end-p&&end>=M.n?max:run}
+function zTail(M){let z=0;for(let k=M.P.length-1;k>=0;k--){const q=M.P[k];if(q.s==='z'){z+=q.n;continue}const x=q.o+q.n;let t=0;for(const[s,e]of M.OZ.get(q.s)||[])if(s<x&&e>=x){t=Math.min(q.n,x-s);break}z+=t;if(t<q.n)break}return z}
+function zGap(M,T,max){const p=Math.round((T-M.off)*SR);if(!M.n||p>=M.n)return max;if(p<0){const pre=-p;return pre>=max?max:pre+zRun(M,0,max-pre)}return zRun(M,p,max)}
+/* Gegenstücke zu removeTime, insertSilence, insertAt, trimEdges */
+function zRm(M,a,b){const n=M.n,i0=clamp(Math.round((a-M.off)*SR),0,n),i1=clamp(Math.round((b-M.off)*SR),0,n);pCut(M,i0,i1);if(a<M.off)M.off-=Math.min(b,M.off)-a}
+function zSil(M,at,len){if(!M.n||len<=0)return;if(at<=M.off+1e-9){M.off+=len/SR;return}const p=Math.round((at-M.off)*SR);if(p>=M.n)return;pPut(M,p,[Zp(len)])}
+function zAt(M,at,seg){const L=seg.reduce((s,q)=>s+q.n,0);if(!M.n){M.off=at;M.P=seg.slice();M.n=L;return}const p=Math.round((at-M.off)*SR);
+  if(p<0){M.P=[...seg,Zp(-p),...M.P];M.n+=L-p;M.off=at}else if(p>M.n){M.P=[...M.P,Zp(p-M.n),...seg];M.n=p+L}else pPut(M,p,seg)}
+function zTrim(M){if(!M.n)return;const e=M.n-zTail(M),z=e>0?zRun(M,0,e):0;if(e<=0||(z===0&&e===M.n))return;M.P=pSlice(M.P,z,e);M.n=e-z;M.off+=z/SR}
+/* Passage verschieben im Modell (wie moveCore bzw. moveCoreV1) → Zeitabbildung */
+function zMove(Ms,a,b,T,v2,Fs){const L=b-a,NL=Math.round(L*SR);if(NL<1||Math.abs(T-a)<1e-4)return x=>x;
+  const st=Ms.map(M=>{const n=M.n,s0=Math.round((a-M.off)*SR),pre=clamp(-s0,0,NL),b0=Math.max(0,s0),b1=Math.min(n,s0+NL),bl=Math.max(0,b1-b0),has=s0<n&&s0+NL>0;
+    const seg=[...(pre?[Zp(pre)]:[]),...(bl?pSlice(M.P,b0,b1):[]),...(NL-pre-bl>0?[Zp(NL-pre-bl)]:[])];
+    if(!v2)zRm(M,a,b);else if(has&&bl){pCut(M,b0,b1);pPut(M,b0,[Zp(bl)])}return{M,seg,has}});
+  let F;if(Fs!=null)F=clamp(Math.round(Fs*SR),0,NL);else{ZQ={hit:false,fx:Ms[0].fix};F=Math.min(NL,...st.map(o=>zGap(o.M,T,NL)));if(ZQ.hit)for(const M of Ms)M.unc++;ZQ=null}
+  const ext=(NL-F)/SR,fe=T+F/SR,absorb=v2&&ext>0&&T<a&&fe<=a+1e-9;
+  for(const o of st){const M=o.M;if(o.has){if(F>0)zRm(M,T,T+F/SR);zAt(M,T,o.seg)}else if(ext>0)zSil(M,T,Math.round(ext*SR));if(absorb)zRm(M,a+ext,a+2*ext)}
+  if(v2){for(const o of st)zTrim(o.M);return x=>{if(x>=a-1e-9&&x<=b+1e-9)return T+(x-a);if(ext<=0||x<fe-1e-9||x<=T+1e-9)return x;if(absorb&&x>=b-1e-9)return x;return x+ext}}
+  return x=>{if(x>=a-1e-9&&x<=b+1e-9)return T+(x-a);const u=x>b?x-L:x;return u>=fe-1e-9&&u>T+1e-9?u+ext:u}}
+/* Untertitel einer Modellspur mitführen: Löschen staucht (wie shiftTextDel), Einfügen schiebt, Verschieben bewegt starr (wie textRigid) */
+const zSubs=(M,f)=>{M.S=M.S.map(s=>{if(!s)return s;const v=f(s);return v&&v[1]-v[0]>=Math.min(.05,(s.b-s.a)*.5)?{a:v[0],b:v[1]}:null})};
+const zDelS=(M,a,b)=>{const L=b-a,f=x=>x<=a?x:x>=b?x-L:a;zSubs(M,s=>[f(s.a),f(s.b)])};
+const zInsS=(M,at,len)=>zSubs(M,s=>[s.a>=at-1e-6?s.a+len:s.a,s.b>at+1e-6?s.b+len:s.b]);
+/* Ein Durchlauf über alle Spuren gemeinsam, in der Reihenfolge der Bearbeitung (gemeinsame Verschiebungen mehrerer Spuren zusammen) */
+function syRun(ts,init,subs,OZ,fix){const Ms=ts.map(t=>{const v=init.get(t.id);return{t,off:v.off,n:v.n,P:v.n>0?[{s:'o'+t.id,o:0,n:v.n}]:[],OZ,fix,unc:0,S:subs.map(s=>({a:s.a,b:s.b})),i:0,L:t.log||[]}});
+  const head=M=>M.i<M.L.length?M.L[M.i]:null;
+  for(;;){let M=null;for(const x of Ms){const e=head(x);if(e&&(!M||(e.at||0)<(head(M).at||0)))M=x}if(!M)break;
+    const e=head(M),A=x=>M.off+x,idx=(a,b)=>[clamp(Math.round(a*SR),0,M.n),clamp(Math.round(b*SR),0,M.n)];M.i++;if(SYK.has(e.k))continue;
+    switch(e.k){
+      case'del':{const a=A(e.a),b=A(e.b);zRm(M,a,b);zDelS(M,a,b);break}
+      case'sil':{const[i0,i1]=idx(e.a,e.b);if(i1>i0){pCut(M,i0,i1);pPut(M,i0,[Zp(i1-i0)])}break}
+      case'trim':{const a=A(e.a),b=A(e.b),[i0,i1]=idx(e.a,e.b);if(i1>i0){M.P=pSlice(M.P,i0,i1);M.n=i1-i0;M.off+=i0/SR}zSubs(M,s=>[clamp(s.a,a,b),clamp(s.b,a,b)]);break}
+      case'paste':{const a=A(e.a),b=A(e.b),len=Math.round(e.len*SR);if(b>a){zRm(M,a,b);zDelS(M,a,b)}if(e.z)zSil(M,a,len);else zAt(M,a,[{s:'p'+M.t.id+'_'+M.i,o:0,n:len}]);zInsS(M,a,len/SR);break}
+      case'trunc':if(!Array.isArray(e.cs))return{err:'„Stille kürzen“ wurde mit einer älteren Version angewendet – die gekürzten Stellen stehen nicht im Protokoll',t:M.t};
+        {const C=e.cs.map(([x,y])=>[A(x),A(y)]);for(let k=C.length-1;k>=0;k--){zRm(M,C[k][0],C[k][1]);zDelS(M,C[k][0],C[k][1])}}break;
+      case'move':{const a=A(e.a),b=A(e.b),T=A(e.T),grp=[M];
+        for(const x of Ms){if(x===M)continue;const h=head(x);if(h&&h.k==='move'&&h.u===e.u&&Math.abs((h.at||0)-(e.at||0))<=5&&!!h.v===!!e.v&&Math.abs(x.off+h.a-a)<2e-3&&Math.abs(x.off+h.b-b)<2e-3&&Math.abs(x.off+h.T-T)<2e-3){grp.push(x);x.i++}}
+        const m=zMove(grp,a,b,T,e.v===2,e.F);for(const x of grp)zSubs(x,s=>{const c=(s.a+s.b)/2,d=m(c)-c;return[Math.max(0,s.a+d),Math.max(0,s.b+d)]});break}
+      default:return{err:`Unbekannter Bearbeitungsschritt „${e.k}“`,t:M.t}}}
+  return{Ms}}
+async function subSyncLog(){if(!editable())return;const ts=audioTracks();
+  if(!S.subs.length)return toast('Noch keine Untertitel – erst die Untertiteldatei importieren');if(!ts.length)return toast('Noch keine Audiospur');
+  if(!ts.some(t=>(t.log||[]).some(e=>!SYK.has(e.k)&&e.k!=='sil')))return toast('Im Schnittprotokoll der Audiospuren steht kein Schnitt – die Untertitel passen schon',4500);
+  const lc=ts.find(t=>t.logCut);if(lc)return toast(`Geht nicht: Das Protokoll von „${lc.name}“ ist sehr lang geworden und nicht mehr vollständig`,6000);
+  if(!await confirmBox('Untertitel mit Schnittprotokoll synchronisieren?','Für Untertitel, die zur ungeschnittenen Aufnahme passen – z. B. nachträglich importiert. Der Editor rechnet alle Schnitte aus dem Protokoll der Audiospuren nach und verschiebt die Untertitel genauso. Untertitel in herausgeschnittenen Passagen werden entfernt. Passen die Untertitel schon zur geschnittenen Fassung, bitte nicht anwenden – sie würden doppelt verschoben. Mit Strg+Z rückgängig.','Synchronisieren'))return;
+  editStop();setBusy(true,'Rechne die Schnitte nach …');await paintPause();
+  let R,bad=[],far=[],holes=[];const CZ=new Map(),OZ=new Map(),fixed=new Set(),init=new Map();
+  try{for(const t of ts){CZ.set(t.id,await zeroRuns(t.ch,tLen(t)));
+      /* Original noch im Speicher (gleiche Sitzung): Anfangszustand und Stille sind bekannt – sonst so lange anpassen, bis das Modell zur heutigen Spur passt */
+      if(t.base&&(t.log||[]).length&&t.base.ch[0]){const n=t.base.ch[0].length;init.set(t.id,{off:t.base.off,n});OZ.set('o'+t.id,await zeroRuns(t.base.ch,n));fixed.add('o'+t.id)}
+      else if(t.org&&(t.log||[]).length)init.set(t.id,{off:t.org.off,n:t.org.n,fix:true});
+      else init.set(t.id,{off:t.off,n:tLen(t)})}
+    for(let k=0;k<16;k++){R=syRun(ts,init,S.subs,OZ,fixed);if(R.err)break;bad=[];
+      for(const M of R.Ms){const t=M.t,dO=t.off-M.off,dN=tLen(t)-M.n;if(Math.abs(dO)>1e-4||Math.abs(dN)>2){bad.push({t,dO,dN});const v=init.get(t.id);if(!v.fix&&!(t.base&&fixed.has('o'+t.id))){v.off+=dO;v.n=Math.max(1,v.n+dN)}}}
+      /* Stille im Original: dort, wo ein Stück Original heute liegt, an der Spur ablesen */
+      const O2=new Map();for(const M of R.Ms){const sh=Math.round((M.off-M.t.off)*SR),cz=CZ.get(M.t.id);let pos=0;
+        for(const q of M.P){if(q.s!=='z'&&!fixed.has(q.s)){const a=pos+sh,b=a+q.n;for(const[s,e]of zAnd(cz,[[a,b]]))(O2.get(q.s)||O2.set(q.s,[]).get(q.s)).push([q.o+s-a,q.o+e-a])}pos+=q.n}}
+      let chg=false;for(const[s,v]of O2){const z=zNorm(v);if(JSON.stringify(z)!==JSON.stringify(OZ.get(s)||[])){OZ.set(s,z);chg=true}}
+      for(const s of[...OZ.keys()])if(!fixed.has(s)&&!O2.has(s)&&(OZ.get(s)||[]).length){OZ.delete(s);chg=true}
+      if(!bad.length&&!chg)break}
+    if(!R.err){far=bad.filter(x=>Math.abs(x.dO)>.02||Math.abs(x.dN)>.02*SR);
+      /* Probe: Jede Leere im Modell (ab 0,1 s) muss in der heutigen Spur wirklich leer sein */
+      if(!far.length)for(const M of R.Ms){const sh=Math.round((M.off-M.t.off)*SR),cz=CZ.get(M.t.id),m=Math.round(.05*SR);let pos=0;
+        for(const q of M.P){if(q.s==='z'&&q.n>=.1*SR){const a=pos+sh+m,b=pos+sh+q.n-m;if(b>a){const cov=zAnd(cz,[[a,b]]).reduce((s,[x,y])=>s+y-x,0);if(cov<.95*(b-a)){holes.push(M.t);break}}}pos+=q.n}}}}
+  finally{setBusy(false)}
+  if(R.err)return toast(`Geht nicht (${R.t.name}): ${R.err}`,7000);
+  if(far.length)return toast(`Nichts verändert: Das Schnittprotokoll von ${far.map(x=>'„'+x.t.name+'“').join(', ')} passt nicht genau zur Spur (Abweichung ${nf(Math.max(...far.map(x=>Math.max(Math.abs(x.dO),Math.abs(x.dN)/SR))),2)} s) – eine sichere Umrechnung ist hier nicht möglich`,8000);
+  if(holes.length)return toast(`Nichts verändert: Bei ${holes.map(t=>'„'+t.name+'“').join(', ')} passen die leeren Stellen nicht zum Schnittprotokoll – eine sichere Umrechnung ist hier nicht möglich`,8000);
+  {const un=R.Ms.filter(M=>M.unc>0&&[...OZ].some(([s,z])=>!fixed.has(s)&&z.length&&(s==='o'+M.t.id||s.startsWith('p'+M.t.id+'_'))));
+    if(un.length&&!await confirmBox('Nicht ganz sicher nachrechenbar',`${un.map(M=>'„'+M.t.name+'“').join(', ')}: ${un.reduce((s,M)=>s+M.unc,0)} ältere Verschiebungen wurden in eine Stelle gesetzt, an der die Originalaufnahme schon digitale Stille enthielt. Wie viel davon gefüllt wurde, steht bei älteren Projekten nicht im Protokoll – dort können Untertitel um einige Sekunden danebenliegen. Neue Schnitte speichern das mit. Trotzdem synchronisieren und danach stichprobenartig prüfen?`,'Trotzdem synchronisieren'))return}
+  /* Welche Spur gilt für welchen Untertitel? Machen alle Spuren dasselbe, ist es egal – sonst: von Hand zugeordnet, feste Spur oder dort, wo an der neuen Stelle gesprochen wird */
+  const res=S.subs.map((_,i)=>R.Ms.map(M=>M.S[i])),same=(p,q)=>p&&q?Math.abs(p.a-q.a)+Math.abs(p.b-q.b)<.01:!p&&!q,lk=subLink(),LV=new Map();
+  if(res.some(r=>r.some(x=>!same(x,r[0])))){setBusy(true,'Untertitel werden den Sprechern zugeordnet …');await paintPause();
+    try{for(const t of ts){const c=SPKL.get(t.ch[0]);if(c&&c.L){LV.set(t.id,c);continue}const L=await frameLevels(t.ch,0,tLen(t)),v={L,st:levelStats(L)};SPKL.set(t.ch[0],v);LV.set(t.id,v)}}finally{setBusy(false)}}
+  const fps=SR/GF(),score=(t,s)=>{const v=LV.get(t.id);if(!v||!v.st.ok)return 0;const{L,st}=v,f0=Math.max(0,Math.floor((s.a-t.off)*fps)),f1=Math.min(L.length,Math.ceil((s.b-t.off)*fps));if(f1<=f0)return 0;
+    const rng=Math.max(6,st.speech-st.thr);let sum=0;for(let f=f0;f<f1;f++)sum+=clamp((L[f]-st.thr)/rng,0,1.5);return sum/Math.max(1,(s.b-s.a)*fps)};
+  pushUndo('Untertitel synchronisieren');let mv=0,del=0,amb=0;const keep=[];
+  S.subs.forEach((it,i)=>{const r=res[i];let v=r[0],who=null;
+    if(r.some(x=>!same(x,r[0]))){const fix=it.trM&&byId(it.tr)?byId(it.tr):typeof lk==='number'?byId(lk):null;
+      if(fix&&ts.includes(fix))v=r[ts.indexOf(fix)];
+      else{let bs=0,bj=-1;r.forEach((x,j)=>{if(!x)return;const sc=score(ts[j],x);if(sc>bs){bs=sc;bj=j}});
+        if(bj>=0&&bs>.08){v=r[bj];who=ts[bj]}else if(r.some(x=>!x))v=null;else{v=r.find(Boolean);amb++}}}
+    if(!v){del++;return}if(Math.abs(v.a-it.a)+Math.abs(v.b-it.b)>1e-4)mv++;it.a=v.a;it.b=v.b;if(who&&!it.trM)it.tr=who.id;keep.push(it)});
+  S.subs=keep;sortT('subs');if(S.tsel&&S.tsel.key==='subs'&&!keep.some(x=>x.id===S.tsel.id))S.tsel=null;changedText();
+  toast(`Untertitel synchronisiert · ${mv} verschoben${del?` · ${del} entfernt (Passage herausgeschnitten)`:''}${amb?` · ${amb} ohne erkennbaren Sprecher – bitte kurz prüfen`:''} · Strg+Z macht es rückgängig`,7000)}
 function drawLanes(){for(const l of TL){const r=LANES.get(l.key);if(!r)continue;const cv=r.cv,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)continue;const d=devicePixelRatio||1;
   if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
   const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.fillStyle='#0d0d0e';g.fillRect(0,0,W,H);
@@ -1737,8 +1847,8 @@ function laneHover(l,e){if(e.buttons)return;const cv=e.currentTarget,x=e.clientX
   else cv.title=l.point?'Doppelklick: Kapitel hier setzen':`Ziehen: ${l.one} für einen Bereich anlegen · Doppelklick: neu`;cv.style.cursor=c}
 function laneCtx(l,e){e.preventDefault();const cv=e.currentTarget,x=e.clientX-cv.getBoundingClientRect().left,t=Math.max(0,xToTime(x)),it=tHit(l,x);
   if(it){S.tsel={key:l.key,id:it.id};touchT();invalidate();ctxMenu(e.clientX,e.clientY,[['Text bearbeiten',()=>startEdit(l.key,it),'Doppelklick'],l.point?['Hierhin springen',()=>moveCur(it.a)]:['Bereich auswählen',()=>selectRange(it.a,it.b)],l.point?null:['Abspielen',()=>play(it.a,it.b)],
-    ...(l.key==='subs'&&audioTracks().length>1?['-',...audioTracks().map(t=>[`<span style="display:inline-block;width:18px">${(subSpeaker(it)||{}).id===t.id?'✓':''}</span><i style="display:inline-block;width:8px;height:8px;border-radius:3px;background:${t.color};margin-right:8px"></i>Gehört zu „${esc(t.name)}“`,()=>subAssign(it,t.id),'',true,'Dieser Untertitel folgt dann dieser Spur und bekommt ihre Farbe.']),it.trM?['<span style="display:inline-block;width:18px"></span>Sprecher automatisch erkennen',()=>subAssign(it,0)]:null]:[]),'-',[l.one+' löschen',()=>delText(l.key,it.id),'Entf']].filter(Boolean))}
-  else ctxMenu(e.clientX,e.clientY,[[l.one+' hier einfügen',()=>l.point?quickAdd(l.key,t):addText(l.key,t,t+(l.key==='subs'?2.5:3),'',true)],hasSel()&&!l.point?[l.one+' für die Auswahl',()=>addText(l.key,S.sel.a,S.sel.b,'',true)]:null,l.key==='subs'&&S.subs.length?['Sprecher neu erkennen',spkRecalc]:null,'-',['Spur ausblenden',()=>toggleLane(l.key,false)]].filter(Boolean))}
+    ...(l.key==='subs'&&audioTracks().length>1?['-',...audioTracks().map(t=>[`<span style="display:inline-block;width:18px">${(subSpeaker(it)||{}).id===t.id?'✓':''}</span><i style="display:inline-block;width:8px;height:8px;border-radius:3px;background:${t.color};margin-right:8px"></i>Gehört zu „${esc(t.name)}“`,()=>subAssign(it,t.id),'',true,'Dieser Untertitel folgt dann dieser Spur und bekommt ihre Farbe.']),it.trM?['<span style="display:inline-block;width:18px"></span>Sprecher automatisch erkennen',()=>subAssign(it,0)]:null]:[]),...(l.key==='subs'?['-',['Alle Untertitel mit Schnittprotokoll synchronisieren',subSyncLog,'',true,'Für Untertitel, die zur ungeschnittenen Aufnahme passen (z. B. nachträglich importiert): rechnet alle Schnitte aus dem Protokoll der Audiospuren nach und verschiebt die Untertitel genauso. Empfehlung: direkt nach dem Import der Untertitel anwenden – und nur einmal.']]:[]),'-',[l.one+' löschen',()=>delText(l.key,it.id),'Entf']].filter(Boolean))}
+  else ctxMenu(e.clientX,e.clientY,[[l.one+' hier einfügen',()=>l.point?quickAdd(l.key,t):addText(l.key,t,t+(l.key==='subs'?2.5:3),'',true)],hasSel()&&!l.point?[l.one+' für die Auswahl',()=>addText(l.key,S.sel.a,S.sel.b,'',true)]:null,l.key==='subs'&&S.subs.length?['Sprecher neu erkennen',spkRecalc]:null,l.key==='subs'&&S.subs.length?['Untertitel mit Schnittprotokoll synchronisieren',subSyncLog,'',true,'Für Untertitel, die zur ungeschnittenen Aufnahme passen (z. B. nachträglich importiert): rechnet alle Schnitte aus dem Protokoll der Audiospuren nach und verschiebt die Untertitel genauso. Empfehlung: direkt nach dem Import der Untertitel anwenden – und nur einmal.']:null,'-',['Spur ausblenden',()=>toggleLane(l.key,false)]].filter(Boolean))}
 function addText(key,a,b,text,edit){const l=TLM[key];a=Math.max(0,a);if(l.point){b=a;if(S[key].some(m=>Math.abs(m.a-a)<.05)){toast('Hier ist schon ein Kapitel');return null}}
   pushUndo(l.one);const it={id:MID++,a,b:Math.max(a,b),text:text??(l.point?'Kapitel '+(S[key].length+1):'')};S[key].push(it);sortT(key);S.tsel={key,id:it.id};touchT();
   if(!S.lanesOn[key]){S.lanesOn[key]=true;lsSet('lanes',S.lanesOn);renderLanes()}changedText();if(edit)startEdit(key,it,true);else if(l.point)toast(`${it.text} gesetzt bei ${fmtChap(a)}`);return it}
@@ -2258,7 +2368,7 @@ function startMultiDrag(t,sg,sx){const L=S.psel.slice();let dt=0,moved=false,don
     if(Math.abs(dt)*S.view.pps<4){toast('Passagen bleiben an ihrem Platz');editResume();return}
     /* von vorn nach hinten: Was eine frühere Passage durch Überlappung nach hinten schiebt, wird mitgerechnet (aktuelle Lage), das Ziel bleibt aber a+dt */
     pushUndo('Passagen verschieben');const maps=new Map();let nt=0;for(const q of L.slice().sort((x,y)=>x.a-y.a)){const tr=byId(q.t);if(!tr)continue;const M=maps.get(q.t)||[],f=x=>M.reduce((v,m)=>m(v),x),sa=f(q.a),sb=f(q.b);
-      logOp([tr],{k:'move',a:sa,b:sb,T:q.a+dt,v:2});const m=moveCore(sa,sb,q.a+dt,[tr]);M.push(m);maps.set(q.t,M);nt+=textMap([tr],textRigid(m),false).n}
+      logOp([tr],{k:'move',a:sa,b:sb,T:q.a+dt,v:2});const m=moveCore(sa,sb,q.a+dt,[tr]);logFill([tr],m);M.push(m);maps.set(q.t,M);nt+=textMap([tr],textRigid(m),false).n}
     S.psel=L.map(q=>({...q,a:q.a+dt,b:q.b+dt}));const last=S.psel[S.psel.length-1];setSel(last.a,last.b);changed(true);toast(`${L.length} Passagen um ${nf(Math.abs(dt),2)} s ${dt>0?'nach hinten':'nach vorn'} verschoben${subMsg(nt,'mitgenommen')} · alte Stellen bleiben leer`,3500)};
   document.addEventListener('keydown',esc,true);tracksEl.addEventListener('pointermove',mv);tracksEl.addEventListener('pointerup',up);tracksEl.addEventListener('pointercancel',up)}
 /* Leere an Spuranfang und -ende abschneiden: Spur beginnt später bzw. endet früher (statt stiller Ränder) */
@@ -2276,7 +2386,7 @@ const SEGE=new WeakMap();function segEmpty(t,a,b){const k=t.ch[0];let m=SEGE.get
 function segmentAt(t,tm){const n=tLen(t)/SR,l=tm-t.off;if(l<0||l>n)return null;const e=[0,...(t.cuts||[]),n];for(let i=0;i<e.length-1;i++)if(l>=e[i]&&l<=e[i+1])return[t.off+e[i],t.off+e[i+1]];return null}
 /* Passage [a,b] ausschneiden und an Zeit T (Ziel-Zeitachse) wieder einfügen – der Rest rückt nach */
 function movePassage(a,b,T,aff){const L=b-a,NL=Math.round(L*SR);if(NL<1||Math.abs(T-a)<1e-4)return;editStop();pushUndo('Passage verschieben');logOp(aff,{k:'move',a,b,T,v:2});
-  const map=moveCore(a,b,T,aff);
+  const map=moveCore(a,b,T,aff);logFill(aff,map);
   textMap(aff,textRigid(map),true);/* Untertitel nach Zuordnung, Kapitel und freie Kommentare wandern immer mit */
   setSel(T,T+L);changed();
   toast('Passage verschoben'+(S.sync?' (alle Spuren)':'')+' · alte Stelle bleibt leer'+(map.ext>1e-3?(map.absorb?` · überlappt: ${nf(map.ext,1)} s bis zur alten Stelle nachgerückt, dahinter bleibt alles`:` · überlappt: dahinter ${nf(map.ext,1)} s nach hinten gerückt`):''),3500)}
@@ -2401,10 +2511,12 @@ function moveAcross(src,a,b,dst,P){const NL=Math.round((b-a)*SR),L=NL/SR;if(NL<1
    Als „Rezept“ (.aerezept, JSON) lässt es sich speichern und auf andere Spuren anwenden.
    Effekte auf der ganzen Spur passen auf jede Aufnahme; zeitbezogene Schritte (Schnitte, Löschen, Verschieben …) nur bei gleichem Zeitverlauf. */
 const r4=x=>Math.round(x*1e4)/1e4,LOG_MAX=500;
+/* Wie viel einer verschobenen Passage in vorhandene Leere passte – fürs exakte Nachrechnen (Untertitel synchronisieren) */
+function logFill(ts,m){if(m&&m.filled!=null)for(const t of ts){const l=(t.log||[])[t.log.length-1];if(l&&l.k==='move')l.F=+m.filled.toFixed(6)}}
 /* Original der Spur beim ersten Protokolleintrag merken (nur Verweise – Seq ist unveränderlich) – Grundlage fürs Entfernen von Effekten */
-function logBase(t){if(!(t.log||[]).length)t.base={ch:t.ch.slice(),off:t.off,cuts:(t.cuts||[]).slice(),env:(t.env||[]).map(q=>({...q})),clr:(t.clr||[]).map(q=>({...q}))}}
+function logBase(t){if(!(t.log||[]).length)t.org={off:t.off,n:tLen(t)};if(!(t.log||[]).length)t.base={ch:t.ch.slice(),off:t.off,cuts:(t.cuts||[]).slice(),env:(t.env||[]).map(q=>({...q})),clr:(t.clr||[]).map(q=>({...q}))}}
 function logOp(ts,e){for(const t of ts){if(!t)continue;logBase(t);const rel=x=>x==null?x:r4(x-t.off),o={...e,at:Date.now(),u:S.lastUndoId};
-    for(const k of['a','b','T','from','to'])if(k in o)o[k]=rel(o[k]);if(o.pts)o.pts=o.pts.map(rel);if(Array.isArray(o.r))o.r=o.r.map(rel);
+    for(const k of['a','b','T','from','to'])if(k in o)o[k]=rel(o[k]);if(o.pts)o.pts=o.pts.map(rel);if(Array.isArray(o.cs))o.cs=o.cs.map(([x,y])=>[rel(x),rel(y)]);if(Array.isArray(o.r))o.r=o.r.map(rel);
     t.log=(t.log||[]).concat([o]);if(t.log.length>LOG_MAX){t.log=t.log.slice(-LOG_MAX);t.logCut=true}}}
 function logEnv(t){logBase(t);const L=t.log||[],last=L[L.length-1],e={k:'env',env:(t.env||[]).map(p=>({t:r4(p.t),db:Math.round(p.db*100)/100})),at:Date.now(),u:S.lastUndoId};
   t.log=last&&last.k==='env'?L.slice(0,-1).concat([e]):L.concat([e])}/* viele kleine Hüllkurven-Änderungen = ein Eintrag mit dem Endstand */
@@ -2727,7 +2839,7 @@ function renameProject(){const pn=$('#pname');if(pn.querySelector('input'))retur
 function updTitle(){const n=S.projName||'Unbenannt';if($('#pname input'))return;$('#pname').innerHTML=esc(n)+(S.dirty&&S.tracks.length?'<b title="Ungespeicherte Änderungen">•</b>':'');document.title=(S.dirty&&S.tracks.length?'• ':'')+n+' – Podcast Editor'}
 /* Projektdatei stückweise schreiben (Kopf, dann jeden Block) – nie das ganze Projekt auf einmal im Speicher */
 async function writeProject(write,onp,only){const order=[],tracks=[];let off=0;
-  for(const t of only||S.tracks){tracks.push({id:t.id,name:t.name,off:t.off,vol:t.vol,pan:t.pan,mute:t.mute,solo:t.solo,color:t.color,h:t.h,cuts:t.cuts||[],env:t.env||[],log:t.log||[],lock:!!t.lock,umm:t.umm||null,clr:t.clr||[],ch:t.ch.map(s=>{const o={o:off,n:s.length};off+=s.length*4;order.push(s);return o}),
+  for(const t of only||S.tracks){tracks.push({id:t.id,name:t.name,off:t.off,vol:t.vol,pan:t.pan,mute:t.mute,solo:t.solo,color:t.color,h:t.h,cuts:t.cuts||[],env:t.env||[],log:t.log||[],org:t.org||null,logCut:!!t.logCut,lock:!!t.lock,umm:t.umm||null,clr:t.clr||[],ch:t.ch.map(s=>{const o={o:off,n:s.length};off+=s.length*4;order.push(s);return o}),
     hid:(t.hid||[]).map(h=>({gid:h.gid,tag:h.tag,efx:h.efx,at:h.at,len:h.len,clr:h.clr||[],env:h.env||[],txt:h.txt||null,ch:h.seg.map(s=>{const o={o:off,n:s.length};off+=s.length*4;order.push(s);return o})}))})}
   const head={app:'Audio Editor',v:1,sr:SR,saved:new Date().toISOString(),tid:TID,mid:MID,sel:S.sel,view:S.view,sync:S.sync,...(only?{kind:'tracks',marks:[],notes:[],subs:[]}:{marks:S.marks,notes:S.notes,subs:S.subs}),subLink:S.subLink||'spk',lanes:S.lanesOn,noise:S.noise?{dur:S.noise.dur,pow:Array.from(S.noise.pow)}:null,tracks};
   const js=new TextEncoder().encode(JSON.stringify(head)),pre=new Uint8Array(16);pre.set(new TextEncoder().encode(PMAGIC));new DataView(pre.buffer).setUint32(8,js.length,true);
@@ -2740,7 +2852,7 @@ async function projectBlob(){const parts=[];await writeProject(x=>{parts.push(x)
 async function saveProject(as){if(!S.tracks.length)return toast('Noch keine Spuren zum Speichern');if(R.on||S.busy)return;let h=as?null:S.projHandle,name=(S.projName||safeName(S.tracks[0].name))+PEXT;
   if(!h&&window.showSaveFilePicker){try{h=await showSaveFilePicker({suggestedName:name,...(S.projOld?{startIn:S.projOld}:{}),types:[{description:'Podcast-Editor-Projekt',accept:{'application/octet-stream':[PEXT]}}]})}catch(e){if(e.name==='AbortError')return;h=null}}
   setBusy(true,'Speichere Projekt …');try{let size;
-    if(h){const w=await h.createWritable();S.saving=true;try{size=await writeProject(x=>w.write(x),progress);await w.close()}catch(e){try{await w.abort()}catch{}throw e}finally{S.saving=false}S.projHandle=h;S.projOld=null;S.projName=h.name.replace(PEXT_RE,'')}
+    if(h){const w=await h.createWritable();S.saving=true;try{size=await writeProject(x=>w.write(x),progress);await w.close()}catch(e){try{await w.abort()}catch{}throw e}finally{S.saving=false}S.projHandle=h;S.projOld=null;S.projName=h.name.replace(PEXT_RE,'');rpAdd(h)}
     else{const blob=await projectBlob();size=blob.size;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);S.projName=name.replace(PEXT_RE,'')}
     S.dirty=false;updTitle();lsSet('exName',S.projName);toast(`Projekt „${S.projName}“ gespeichert · ${nf(size/1048576,1)} MB`)}
   catch(e){console.error(e);toast('Speichern fehlgeschlagen: '+e.message+' – die Datei ist evtl. leer, bitte erneut speichern',7000)}finally{setBusy(false)}}
@@ -2756,7 +2868,7 @@ async function saveTrack(t){if(!t||!tLen(t))return toast('Erst eine Audiospur an
 let HM=null;function hoverMenuClose(now){if(!HM)return;clearTimeout(HM.t);if(now){if(HM.open)hideCtx();HM=null;return}HM.t=setTimeout(()=>{if(HM&&HM.open)hideCtx();HM=null},250)}
 function hoverMenu(btn,open){btn.addEventListener('mouseenter',()=>{if(HM&&HM.btn===btn){clearTimeout(HM.t);return}hoverMenuClose(true);HM={btn,open:false,t:setTimeout(()=>{if(!HM||S.busy)return;open();HM.open=true},350)}});
   btn.addEventListener('mouseleave',e=>{if(HM&&HM.btn===btn&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#ctx')))hoverMenuClose()})}
-$('#ctx').addEventListener('mouseenter',()=>{if(HM)clearTimeout(HM.t)});$('#ctx').addEventListener('mouseleave',e=>{if(HM&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#bSave')))hoverMenuClose()});
+$('#ctx').addEventListener('mouseenter',()=>{if(HM)clearTimeout(HM.t)});$('#ctx').addEventListener('mouseleave',e=>{if(HM&&!(e.relatedTarget&&HM.btn.contains(e.relatedTarget)))hoverMenuClose()});
 function saveMenu(){const r=$('#bSave').getBoundingClientRect(),t=byId(S.focus)&&tLen(byId(S.focus))?byId(S.focus):S.tracks.find(x=>x.sel&&tLen(x));
   ctxMenu(r.left,r.bottom+6,[[S.projHandle?`Speichern <span style="opacity:.55">· überschreibt „${esc(S.projHandle.name)}“</span>`:'Ganzes Projekt speichern …',()=>saveProject(false),'Strg+S',S.tracks.length>0,'Alle Spuren mit Kapiteln, Kommentaren und Untertiteln als .podcast-Datei – ein Klick auf das Symbol macht dasselbe'],
     ['Projekt speichern unter …',()=>saveProject(true),'Strg+Shift+S',S.tracks.length>0,'Als neue Datei mit anderem Namen oder an anderem Ort'],'-',
@@ -2770,8 +2882,22 @@ async function addTracksFrom(file){if(!editable())return;let r;setBusy(true,'Les
     <div class="hint">Kapitel, Kommentare und Untertitel aus der Datei werden nicht übernommen.</div><div class="btns"><button id="ptN">Abbrechen</button><button class="primary" id="ptY">Einfügen</button></div>`);
   $('#ptN').onclick=closeModal;$('#ptY').onclick=()=>{const pick=$$('#modal input[data-i]').filter(c=>c.checked).map(c=>T[+c.dataset.i]);if(!pick.length)return toast('Keine Spur ausgewählt');
     const atCur=$('#modal input[name=ptPos]:checked').value==='cur',sh=atCur?cur-Math.min(...pick.map(t=>t.off)):0;closeModal();pushUndo('Spuren einfügen');S.tracks.forEach(x=>x.sel=false);
-    const add=pick.map(t=>newTrack({name:t.name,ch:t.ch,off:Math.max(0,t.off+sh),vol:t.vol||0,pan:t.pan||0,cuts:t.cuts||[],env:(t.env||[]).map(q=>({...q})),clr:t.clr||[],hid:t.hid||[],log:t.log||[],h:t.h,umm:t.umm||null,sel:true}));
+    const add=pick.map(t=>newTrack({name:t.name,ch:t.ch,off:Math.max(0,t.off+sh),vol:t.vol||0,pan:t.pan||0,cuts:t.cuts||[],env:(t.env||[]).map(q=>({...q})),clr:t.clr||[],hid:t.hid||[],log:t.log||[],org:t.org?{off:t.org.off+sh,n:t.org.n}:null,logCut:!!t.logCut,h:t.h,umm:t.umm||null,sel:true}));
     S.tracks.push(...add);S.focus=add[add.length-1].id;subForget();changed(true);toast(add.length===1?`Spur „${add[0].name}“ eingefügt`:`${add.length} Spuren eingefügt`)}}
+/* ---- Zuletzt verwendete Projekte: Verweise auf die Dateien (nur Chrome/Edge), im Browser gespeichert – Maus auf das Ordnersymbol ---- */
+const RP_MAX=10;
+async function rpList(){try{return(await idb.get('recentProj'))||[]}catch{return[]}}
+async function rpAdd(h){if(!h||!h.isSameEntry)return;try{const o=[];for(const e of await rpList()){let same=false;try{same=await e.h.isSameEntry(h)}catch{}if(!same)o.push(e)}o.unshift({h,name:h.name,at:Date.now()});await idb.set('recentProj',o.slice(0,RP_MAX))}catch(e){console.warn('Letzte Projekte:',e)}}
+async function rpOpen(e){try{let p=await e.h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await e.h.requestPermission({mode:'readwrite'});if(p!=='granted')return toast('Ohne deine Erlaubnis kann der Browser die Datei nicht öffnen');
+    return openProject(await e.h.getFile(),e.h)}
+  catch(err){if(err.name==='NotFoundError'){await idb.set('recentProj',(await rpList()).filter(x=>x.at!==e.at));return toast(`„${e.name.replace(PEXT_RE,'')}“ gibt es dort nicht mehr (verschoben oder gelöscht) – aus der Liste entfernt`,5000)}console.error(err);toast('Öffnen fehlgeschlagen: '+err.message,5000)}}
+async function openMenu(){const b=$('#bOpen'),L=await rpList(),cur=[];for(const e of L){let c=false;try{c=!!S.projHandle&&await e.h.isSameEntry(S.projHandle)}catch{}cur.push(c)}if(!HM||HM.btn!==b)return;
+  const r=b.getBoundingClientRect(),ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?'gerade eben':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.floor(m/60)} Std.`:m<2880?'gestern':new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'short'})},
+    items=[['Projekt öffnen …',openProjectPicker,'',true,'Wählt eine Projektdatei (.podcast) auf deinem Rechner – ein Klick auf das Ordnersymbol macht dasselbe.']];
+  if(L.length){items.push('-',{head:'Zuletzt verwendet'});L.forEach((e,i)=>{const n=esc(e.name.replace(PEXT_RE,''));items.push([`<span class="rp"><span class="rn">${n}</span><span class="rt">${cur[i]?'geöffnet':ago(e.at)}</span></span>`,()=>rpOpen(e),'',true,`„${e.name.replace(PEXT_RE,'')}“ öffnen – zuletzt geöffnet oder gespeichert: ${new Date(e.at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}. Beim ersten Öffnen nach einem Neustart fragt der Browser kurz nach Erlaubnis.`])});
+    items.push('-',['<span style="opacity:.7">Liste leeren</span>',async()=>{await idb.set('recentProj',[]);toast('Liste der zuletzt verwendeten Projekte geleert')},'',true,'Entfernt nur die Einträge aus dieser Liste – die Projektdateien bleiben unverändert.'])}
+  else items.push('-',{head:window.showOpenFilePicker?'Hier erscheinen die zuletzt geöffneten und gespeicherten Projekte.':'Zuletzt verwendete Projekte gibt es nur in Chrome und Edge.'});
+  ctxMenu(r.left,r.bottom+6,items)}
 async function openProjectPicker(){if(window.showOpenFilePicker){try{const[h]=await showOpenFilePicker({types:[{description:'Podcast-Editor-Projekt',accept:{'application/octet-stream':[PEXT,'.aeproj']}}]});return openProject(await h.getFile(),h)}catch(e){if(e.name==='AbortError')return}}
   const f=el('input');f.type='file';f.accept=PEXT+',.aeproj';f.onchange=()=>f.files[0]&&openProject(f.files[0],null);f.click()}
 /* Projektdatei lesen: Kopf + Spuren (jeder Kanal einzeln, nie die ganze Datei doppelt im Speicher) */
@@ -2781,14 +2907,14 @@ async function readProjectFile(file){const hb=await file.slice(0,16).arrayBuffer
     const tracks=[];for(const t of head.tracks){const ch=[];for(const c of t.ch)ch.push(new Float32Array(await file.slice(ds+c.o,ds+c.o+c.n*4).arrayBuffer()));progress(tracks.length/head.tracks.length);
       let chs=ch;if(head.sr!==SR)chs=await resample(ch,head.sr,SR);
       const hid=[];for(const h of t.hid||[]){let sg=[];for(const c of h.ch)sg.push(new Float32Array(await file.slice(ds+c.o,ds+c.o+c.n*4).arrayBuffer()));if(head.sr!==SR)sg=await resample(sg,head.sr,SR);hid.push({...h,ch:undefined,seg:sg.map(sq)})}
-      tracks.push({...t,ch:chs.map(sq),hid,sel:false,cuts:t.cuts||[],env:t.env||[]})}
+      tracks.push({...t,ch:chs.map(sq),hid,sel:false,cuts:t.cuts||[],env:t.env||[],org:t.org&&head.sr!==SR?{off:t.org.off,n:Math.round(t.org.n*SR/head.sr)}:t.org||null})}
   return{head,tracks}}
 async function openProject(file,handle){if(!editable())return;if(S.tracks.length&&S.dirty&&!await confirmBox('Projekt öffnen?','Die aktuellen Spuren werden ersetzt. Ungespeicherte Änderungen gehen verloren (Strg+S speichert vorher).','Öffnen'))return;
   setBusy(true,'Öffne Projekt …');try{const{head,tracks}=await readProjectFile(file);
     stopAll();S.tracks=tracks;TID=Math.max(head.tid||1,...tracks.map(t=>t.id+1));MID=Math.max(head.mid||1,1);for(const k of TKEYS)S[k]=(head[k]||[]).map(x=>({...x}));
     MID=Math.max(MID,...TKEYS.flatMap(k=>S[k].map(x=>x.id+1)));S.sel=head.sel||{a:0,b:0};S.view=head.view||S.view;S.noise=head.noise?{dur:head.noise.dur,pow:Float32Array.from(head.noise.pow)}:null;
     S.subLink=head.subLink||'spk';if(head.lanes){S.lanesOn=head.lanes;lsSet('lanes',S.lanesOn)}S.undo=[];S.redo=[];S.tsel=null;S.focus=null;{const old=/\.aeproj$/i.test(file.name);S.projHandle=old?null:handle||null;S.projOld=old?handle||null:null}S.projName=file.name.replace(PEXT_RE,'');S.sid=null;/* eigene Sitzung im Verlauf */
-    setBusy(false);renderLanes();changed(true);S.dirty=false;updTitle();toast(`Projekt „${S.projName}“ geöffnet · ${tracks.length} Spuren`)}
+    setBusy(false);renderLanes();changed(true);S.dirty=false;updTitle();if(handle)rpAdd(handle);toast(`Projekt „${S.projName}“ geöffnet · ${tracks.length} Spuren`)}
   catch(e){setBusy(false);console.error(e);toast('Öffnen fehlgeschlagen: '+e.message,5000)}}
 
 /* ---- Automatische Sicherung in einen lokalen Ordner ---- */
@@ -2909,7 +3035,7 @@ async function saveSessionLocked(){
   /* pro Block speichern: nur Blöcke ohne ID sind neu; in kleinen Paketen mit Pausen schreiben, damit nichts hängt */
   const fresh=[],refCh=chs=>chs.map(s=>s.b.map(blk=>{let id=AID.get(blk);if(!id||!have.has(id)){id=id||'a:'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random());fresh.push([id,blk]);have.add(id);AID.set(blk,id)}return id})),ref=t=>refCh(t.ch);
   const hidOut=t=>(t.hid||[]).map(h=>({gid:h.gid,tag:h.tag,efx:h.efx,at:h.at,len:h.len,clr:h.clr||[],env:h.env||[],txt:h.txt||null,segB:refCh(h.seg),segN:h.seg.map(s=>s.b.map(x=>x.length))}));
-  const tracks=S.tracks.map(t=>({id:t.id,name:t.name,hid:hidOut(t),chB:ref(t),chN:t.ch.map(s=>s.b.map(blk=>blk.length)),cuts:t.cuts||[],env:t.env||[],log:t.log||[],lock:!!t.lock,umm:t.umm||null,clr:t.clr||[],off:t.off,vol:t.vol,pan:t.pan,mute:t.mute,solo:t.solo,color:t.color,h:t.h}));
+  const tracks=S.tracks.map(t=>({id:t.id,name:t.name,hid:hidOut(t),chB:ref(t),chN:t.ch.map(s=>s.b.map(blk=>blk.length)),cuts:t.cuts||[],env:t.env||[],log:t.log||[],org:t.org||null,logCut:!!t.logCut,lock:!!t.lock,umm:t.umm||null,clr:t.clr||[],off:t.off,vol:t.vol,pan:t.pan,mute:t.mute,solo:t.solo,color:t.color,h:t.h}));
   try{for(let i=0;i<fresh.length;i+=8){await idb.putMany(fresh.slice(i,i+8).map(([id,blk])=>[id,blk.slice()]));await yieldUI()}/* slice: nur die Bytes des Blocks, nicht den ganzen Puffer */
     let list=(await sesList()).filter(e=>e.sid!==sid);list.unshift({sid,name:sesName(),pn:S.projName||'',tn:S.tracks.slice(0,3).map(t=>t.name),n:S.tracks.length,dur:projDur(),saved:Date.now(),bytes:projBytes()});
     const drop=list.slice(SES_MAX);list=list.slice(0,SES_MAX);
@@ -2966,6 +3092,7 @@ function closeModal(){$('#modal').classList.remove('on');$('#modal').innerHTML='
 $('#modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')closeModal()});
 function confirmBox(title,text,ok){return new Promise(res=>{modal(`<h3>${esc(title)}</h3><div class="hint" style="font-size:13px">${esc(text)}</div><div class="btns"><button id="cfN">Abbrechen</button><button class="primary" id="cfY">${esc(ok)}</button></div>`);$('#cfN').onclick=()=>{closeModal();res(false)};$('#cfY').onclick=()=>{closeModal();res(true)}})}
 function ctxMenu(x,y,items){const m=$('#ctx');m.innerHTML='';for(const it of items){if(it==='-'){if(m.lastChild&&m.lastChild.tagName!=='HR')m.append(el('hr'));continue}
+  if(it&&it.head){m.append(el('div','swl',it.head));continue}
   /* Zeile nur mit Icons (z. B. Ausschneiden, Kopieren …) – Name und Kürzel im Hover-Text */
   if(it&&it.icons){const row=el('div','icr');for(const[ic,lb,fn,kb,en]of it.icons){const b=el('button','',I[ic]);b.title=lb+(kb?' ('+kb+')':'');b.setAttribute('aria-label',lb);if(en===false)b.disabled=true;b.onclick=()=>{hideCtx();fn()};row.append(b)}m.append(row);continue}
   if(it&&it.sw){m.append(el('div','swl',it.label));const row=el('div','swr');for(const c of it.colors){const b=el('button','sw'+(c===it.cur?' on':''));b.style.background=c;b.title='Passage in dieser Farbe';b.onclick=()=>{hideCtx();it.pick(c)};row.append(b)}
@@ -2987,7 +3114,7 @@ function updUI(){renderLog();renderHid();$('#bUndo').disabled=!S.undo.length;$('
   if(!P.on&&!R.on)updClock();updFxInfo();try{updBk()}catch{}}
 function showHelp(){const K=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join(' '),row=(a,...k)=>`<div><span>${a}</span><span>${K(...k)}</span></div>`;
   modal(`<h3>Tastenkürzel &amp; Maus</h3><div class="keys">
-  <h5>Wiedergabe &amp; Aufnahme</h5>${row('Abspielen / Stopp','Leertaste')}${row('Auswahl in Schleife','Shift+Leertaste')}${row('Pause / Fortsetzen','P')}${row('Aufnahme starten / beenden','R')}${row('Schleife an/aus','L')}${row('Zum Anfang / Ende','Pos1','Ende')}${row('Cursor ±1 s (Strg: ±10 s)','←','→')}${row('Auswahl erweitern','Shift+←','Shift+→')}${row('Spur wechseln (Shift: mehrere)','↑','↓')}${row('Stopp / Auswahl aufheben','Esc')}
+  <h5>Wiedergabe &amp; Aufnahme</h5>${row('Abspielen / Stopp','Leertaste')}${row('Auswahl in Schleife','Shift+Leertaste')}${row('Pause / Fortsetzen','P')}${row('Aufnahme starten / beenden','R')}${row('Aufnahme beenden','Leertaste / Esc')}${row('Schleife an/aus','L')}${row('Zum Anfang / Ende','Pos1','Ende')}${row('Cursor ±1 s (Strg: ±10 s)','←','→')}${row('Auswahl erweitern','Shift+←','Shift+→')}${row('Spur wechseln (Shift: mehrere)','↑','↓')}${row('Stopp / Auswahl aufheben','Esc')}
   <h5>Bearbeiten</h5>${row('Rückgängig / Wiederholen','Strg+Z','Strg+Y')}${row('Ausschneiden / Kopieren / Einfügen','Strg+X','Strg+C','Strg+V')}${row('Löschen','Entf')}${row('Stumm schalten (Länge bleibt)','Strg+L')}${row('Zuschneiden (Rest weg)','Strg+K')}${row('Als neue Spur','Strg+D')}${row('Alles auswählen','Strg+A')}${row('Stumm / Solo','M','S')}${row('Letzten Effekt wiederholen','Strg+R')}${row('Spuren synchron (Sync)','Y')}${row('Neue leere Spur','N')}
   <h5>Schnitt &amp; Hüllkurve</h5>${row('Schnitt (bei Auswahl: an beiden Rändern)','I','Strg+I')}${row('Passage verschieben (alte Stelle bleibt leer, Platz nur bei Überlappung)','Markieren, dann ziehen')}${row('Mehrere Passagen auswählen (auch in verschiedenen Spuren) – dann gemeinsam ziehen, löschen, stumm schalten, einfärben','Shift+Klick auf die Leiste oben')}${row('Schnitte im markierten Bereich entfernen (mit Sync in allen Spuren) · mit Nachbar-Passage zusammenführen','Rechtsklick')}${row('Untertitel mit Audiospuren verbinden (Standard: je Sprecher)','Kettensymbol in der Untertitelspur')}${row('Ohne Magnet platzieren','Shift beim Ziehen')}${row('Passage ausblenden (zurückholbar über die gelbe Markierung)','Strg+Shift+X')}${row('Magnet an Schnitten anderer Spuren (blaue Linie)','Cursor, Auswahl, Schnitte und Passagen rasten ein')}${row('Passage in andere Spur / neue Spur','Auf andere Spur bzw. unter die letzte ziehen (ohne Sync)')}${row('Schnitt verschieben','Weiße Linie ziehen')}${row('Schnitt entfernen','Doppelklick auf die Linie')}${row('Hüllkurven-Modus / zurücksetzen (mit Markierung nur dort)','H','Shift+H')}${row('Punkt setzen / Linienstück verschieben','Klick auf die Linie / Linie ziehen')}${row('Punkt nur waagerecht oder nur senkrecht ziehen (je nach Richtung)','Shift beim Ziehen halten')}${row('Rastet an 0 dB ein – ohne Magnet ziehen','Strg beim Ziehen halten')}${row('Punkt löschen','Doppelklick','Alt+Klick')}${row('Mehrere Punkte auswählen','Neben der Linie ziehen (Rechteck)','Shift: dazu')}${row('Ausgewählte Punkte verschieben / löschen','Ziehen','Entf')}${row('Alle Punkte der Spur auswählen','Strg+A (im Hüllkurven-Modus)')}${row('Ganze Auswahl lauter/leiser','In Auswahl hoch/runter ziehen')}
   <h5>Projekt</h5>${row('Projekt speichern / unter …','Strg+S','Strg+Shift+S')}${row('Seitenleiste ein/aus','Tab')}
@@ -3102,6 +3229,10 @@ window.addEventListener('drop',e=>{e.preventDefault();dragN=0;document.body.clas
 /* ============================== Tastatur ============================== */
 /* Nach einer Auswahl in einem Dropdown den Fokus abgeben – sonst schluckt das Dropdown Leertaste & Tastenkürzel */
 document.addEventListener('change',e=>{if(e.target instanceof HTMLSelectElement&&!e.target.closest('#modal'))setTimeout(()=>e.target.blur(),0)},true);
+/* Leertaste beendet eine laufende Aufnahme immer – auch mit Umschalt, mit Fokus auf einem Dropdown, Regler oder Knopf; nur beim Tippen in Textfeldern nicht */
+document.addEventListener('keydown',e=>{if(e.key!==' '||e.ctrlKey||e.metaKey||e.altKey||!(R.on||R.starting))return;const tg=e.target instanceof Element?e.target:document.body;
+  if(tg.matches('input[type=text],input[type=number],input[type=search],input:not([type]),textarea')||tg.isContentEditable)return;
+  e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;hideCtx();if(tg.matches('select,button,input'))tg.blur();if(R.starting)R.cancel=true;else stopRec()},true);
 document.addEventListener('keydown',e=>{const tg=e.target instanceof Element?e.target:document.body;
   if(tg.matches('input[type=text],input[type=number],textarea,select')||tg.isContentEditable)return;
   if((e.ctrlKey||e.metaKey)&&/^[ca]$/i.test(e.key)&&trHasSel())return;/* Text im Transkript kopieren */
@@ -3140,7 +3271,7 @@ $$('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',I[e.dataset.i]));
 $('#bImport').onclick=$('#wImport').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{importFiles(e.target.files);e.target.value=''};
 $('#bNew').onclick=newProject;$('#bPlay').onclick=togglePlay;$('#bPause').onclick=togglePause;$('#bStop').onclick=()=>{if(R.starting)R.cancel=true;else if(R.on)stopRec();else stopAll()};
-$('#bAuto').onclick=bkMenu;$('#bOpen').onclick=openProjectPicker;$('#bSave').onclick=()=>{hoverMenuClose(true);saveProject(false)};hoverMenu($('#bSave'),saveMenu);$('#pname').onclick=renameProject;$('#bEnv').onclick=toggleEnv;
+$('#bAuto').onclick=bkMenu;$('#bOpen').onclick=()=>{hoverMenuClose(true);openProjectPicker()};hoverMenu($('#bOpen'),openMenu);$('#bSave').onclick=()=>{hoverMenuClose(true);saveProject(false)};hoverMenu($('#bSave'),saveMenu);$('#pname').onclick=renameProject;$('#bEnv').onclick=toggleEnv;
 $('#bRec').onclick=$('#wRec').onclick=toggleRec;$('#wEmpty').onclick=()=>{addTrack();toast('Leeres Projekt – jetzt aufnehmen (R), Dateien hineinziehen, einfügen (Strg+V) oder Kapitel/Untertitel anlegen',5000)};$('#bStart').onclick=()=>moveCur(0);$('#bEnd').onclick=()=>moveCur(projDur());
 $('#bLoop').onclick=()=>{S.loop=!S.loop;updTransport()};$('#bSync').onclick=toggleSync;$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
 $('#bZIn').onclick=()=>zoomAt(1.6);$('#bZOut').onclick=()=>zoomAt(1/1.6);$('#bFit').onclick=fit;$('#bZSel').onclick=zoomSel;$('#bHelp').onclick=showHelp;$('#bExport').onclick=openExport;$('#bAddTrack').onclick=addTrackMenu;

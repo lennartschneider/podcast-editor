@@ -1359,5 +1359,19 @@ window.I18N={
 "2:1 bis 4:1 für Sprache.": "2:1 a 4:1 para voz.",
 "(„alle behalten“ kann die Festplatte füllen)": "(“conservar todas” puede llenar el disco)",
 "(Länge geschätzt – Zeiten können verschoben sein)": "(duración estimada: los tiempos pueden estar desplazados)",
-"Alles andere funktioniert – für den vollen Umfang Chrome oder Edge verwenden.": "Todo lo demás funciona; para todas las funciones usa Chrome o Edge."
+"Alles andere funktioniert – für den vollen Umfang Chrome oder Edge verwenden.": "Todo lo demás funciona; para todas las funciones usa Chrome o Edge.",
+"Ordner: …/{0}": "Carpeta: …/{0}",
+"Ordner unbekannt: Der Browser verrät nur den Dateinamen. Liegt das Projekt im Sicherungs- oder Export-Ordner, steht hier der Weg.": "Carpeta desconocida: el navegador solo revela el nombre del archivo. Si el proyecto está en la carpeta de copias o de exportación, aquí aparece la ruta.",
+"Ordner, in den direkt exportiert wird – ohne Nachfrage. Es ist derselbe Ordner wie für die automatische Sicherung: Änderst du ihn hier, gilt er auch dort. Speichern und Öffnen starten ebenfalls hier. <span class=\"rec\"><b>Tipp:</b> der Projektordner der Folge.</span>": "Carpeta a la que se exporta directamente, sin preguntar. Es la misma carpeta que la de la copia automática: si la cambias aquí, también cambia allí. Guardar y abrir también empiezan aquí. <span class=\"rec\"><b>Consejo:</b> la carpeta del proyecto del episodio.</span>",
+"Wähle einen Ordner – dort landen die Sicherungen als .podcast-Dateien. Derselbe Ordner gilt für den Export, und Speichern/Öffnen starten dort. Empfehlung: der Projektordner der Folge.": "Elige una carpeta: ahí se guardan las copias como archivos .podcast. La misma carpeta sirve para exportar, y guardar/abrir empiezan ahí. Recomendación: la carpeta del proyecto del episodio.",
+"Datei ersetzen?": "¿Reemplazar archivo?",
+"„{0}“ gibt es im Ordner „{1}“ schon. Ersetzen? (Zum Umbenennen: oben auf den Projektnamen klicken.)": "“{0}” ya existe en la carpeta “{1}”. ¿Reemplazarlo? (Para renombrar: haz clic en el nombre del proyecto arriba.)",
+"Ersetzen": "Reemplazar",
+"Ordner …/{0}/ – Sicherungen und Exporte landen jetzt auch dort": "carpeta …/{0}/ – las copias y exportaciones también van ahí",
+"📁 Projekt in einem Ordner speichern – Sicherung startet dort …": "📁 Guardar el proyecto en una carpeta – la copia empieza ahí …",
+"📁 In anderem Ordner speichern …": "📁 Guardar en otra carpeta …",
+"Die automatische Sicherung startet, sobald du das Projekt mit „Speichern unter“ (Strg+Shift+S) in einem Ordner speicherst.": "La copia automática empieza en cuanto guardas el proyecto en una carpeta con “Guardar como” (Ctrl+Mayús+S).",
+"Automatische Sicherung wartet auf einen Ordner – sie startet, sobald du das Projekt mit „Speichern unter“ in einem Ordner speicherst · Klick: Menü": "La copia automática espera una carpeta: empieza en cuanto guardas el proyecto en una carpeta con “Guardar como” · clic: menú",
+"In einen Ordner speichern – dort laufen danach auch die automatische Sicherung und der Export. Der Dateiname ist der Projektname (oben anklicken zum Umbenennen). Empfehlung: der Projektordner der Folge.": "Guardar en una carpeta: después la copia automática y la exportación también la usan. El nombre del archivo es el nombre del proyecto (haz clic arriba para renombrarlo). Recomendación: la carpeta del proyecto del episodio.",
+"Welche Sicherungen bleiben im Ordner? Die neueste immer – dazu je Haken die neueste, die mindestens so alt ist. So kommst du auch an einen Stand von vor einer Stunde oder gestern. Jeder Haken ist eine Datei mehr im Ordner. <span class=\"rec\"><b>Empfehlung:</b> 5 und 30 Min. – mehr nur bei sehr langen Sitzungen.</span>": "¿Qué copias se quedan en la carpeta? Siempre la más reciente y, por cada casilla, la más reciente que tenga al menos esa antigüedad. Así puedes volver también a un estado de hace una hora o de ayer. Cada casilla es un archivo más en la carpeta. <span class=\"rec\"><b>Recomendación:</b> 5 y 30 min; más solo en sesiones muy largas.</span>"
 };

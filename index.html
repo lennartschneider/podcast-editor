@@ -287,7 +287,7 @@ body.busy #foot #status{color:#e7e7ea}
 #ctx{position:fixed;z-index:45;min-width:220px;display:none}
 #ctx button{display:flex;width:100%;gap:10px;padding:6px 10px;text-align:left;align-items:center}
 #ctx button kbd{margin-left:auto}
-#ctx .rp{display:flex;align-items:baseline;gap:14px;width:100%}#ctx .rp .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}#ctx .rp .rt{margin-left:auto;color:var(--ds-text-dim);font-size:11.5px;white-space:nowrap}#ctx button>span:first-child{flex:1;min-width:0}
+#ctx .rp{display:flex;align-items:baseline;gap:14px;width:100%}#ctx .rp .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px}#ctx .rp .rf{color:var(--ds-text-dim,#8a8a93);margin-right:1px}#ctx .rp .rt{margin-left:auto;color:var(--ds-text-dim);font-size:11.5px;white-space:nowrap}#ctx button>span:first-child{flex:1;min-width:0}
 #ctx .icr{display:flex;gap:2px;padding:2px 4px}#ctx .icr button{width:auto;flex:1;justify-content:center;padding:7px 0;min-width:0}#ctx .icr button svg{width:16px;height:16px}#ctx .icr button:disabled{opacity:.3}
 #ctx .swl{font-size:11px;color:#74747c;padding:6px 10px 2px}
 #ctx .swr{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 8px;max-width:210px}
@@ -661,7 +661,7 @@ function redo(){if(S.busy||R.on)return;if(!S.redo.length)return toast(_t("Nichts
 function changed(struct){if(S.resume)setTimeout(editResume,0);if(struct)renderTracks();else updRows();renderTextUI();clampView();invalidate();updUI();scheduleSave();bkHint()}
 /* einmal pro Sitzung erinnern, wenn die Sicherung an ist, aber noch kein Ordner gewählt wurde */
 let bkHinted=false;function bkHint(){try{if(bkHinted||!S.tracks.some(t=>tLen(t))||!BK.on||bkDir||!window.showDirectoryPicker)return}catch{return}bkHinted=true;
-  setTimeout(()=>toast(_t("Automatische Sicherung ist an – bitte einmal auf das gelbe Uhr-Symbol oben klicken und einen Ordner wählen."),7000),1200)}
+  setTimeout(()=>toast(_t("Die automatische Sicherung startet, sobald du das Projekt mit „Speichern unter“ (Strg+Shift+S) in einem Ordner speicherst."),7000),1200)}
 
 /* ============================== Wellenform-Cache ============================== */
 /* Spitzenwerte je Block (Schlüssel: Puffer + Startposition) – gleiche Daten werden nie doppelt berechnet, wachsende Aufnahmen nur ergänzt */
@@ -2037,7 +2037,7 @@ function textFile(k){const cl=s=>(s||'…').replace(/\n\s*\n/g,'\n');
   if(k==='notes')return{data:S.notes.map(n=>`${n.a.toFixed(6)}\t${n.b.toFixed(6)}\t${(n.text||'').replace(/\s*\n\s*/g,' ')}`).join('\n')+'\n',suffix:(' '+_t("Kommentare.txt")),mime:'text/plain'};
   return{data:S.notes.map(n=>`[${fmtT(n.a)} – ${fmtT(n.b)}] ${(n.text||'').replace(/\s*\n\s*/g,' ')}`).join('\n')+'\n',suffix:(' '+_t("Kommentare (Liste).txt")),mime:'text/plain'}}
 async function saveBlob(blob,name,mime){const ext=name.slice(name.lastIndexOf('.'));
-  if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:ext.slice(1).toUpperCase()+_t("-Datei"),accept:{[mime]:[ext]}}]});const w=await h.createWritable();await w.write(blob);await w.close();toast('„'+h.name+'“ gespeichert');return true}catch(e){if(e.name==='AbortError')return false}}
+  if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:name,...startAt(),types:[{description:ext.slice(1).toUpperCase()+_t("-Datei"),accept:{[mime]:[ext]}}]});const w=await h.createWritable();await w.write(blob);await w.close();toast('„'+h.name+'“ gespeichert');return true}catch(e){if(e.name==='AbortError')return false}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);toast('„'+name+'“ gespeichert');return true}
 async function copyChapters(){if(!S.marks.length)return toast(_t("Noch keine Kapitel"));const t=chapText();try{await navigator.clipboard.writeText(t);toast(_t("Kapitel kopiert")+(S.marks[0].a>.5?(' '+_t("· Hinweis: YouTube braucht ein Kapitel bei 00:00")):''),4000)}catch{openTextExport('chtxt')}}
 function openTextExport(pre){const n={marks:S.marks.length,notes:S.notes.length,subs:S.subs.length};if(!n.marks&&!n.notes&&!n.subs)return toast(_t("Noch keine Kapitel, Kommentare oder Untertitel"));
@@ -2810,11 +2810,14 @@ async function makeSink(handle,dir,name,mime){if(handle||dir){const fh=handle||a
 const safeName=s=>(s||_t("Export")).replace(/[\\/:*?"<>|]+/g,'_').trim()||_t("Export");
 /* Export-Ordner: zuletzt gewählter, sonst der Sicherungsordner. Exportiert wird direkt hinein (ohne Speichern-Dialog) */
 let exDir=null;
+/* Ein Ordner für alles: Sicherungen, Export und als Startpunkt für Speichern/Öffnen (bkDir, gespeichert als 'bkdir') */
+const homeDir=()=>bkDir||exDir||null,startAt=h=>{const d=h||homeDir();return d?{startIn:d}:{}};
+async function setHomeDir(d){bkDir=exDir=d;bkNeed=false;try{await idb.set('bkdir',d);await idb.set('exdir',d)}catch{}try{updBk()}catch{}}
 const exDirTxt=d=>d?`📁 …/${d.name}/`:_t("Noch kein Ordner");
 async function exCheck(){const h=$('#exExist');if(!h)return;const d=exDir,nm=safeName($('#exName').value)+'.'+($('#exFmt').value.startsWith('mp3')?'mp3':'wav'),each=$('input[name=exT]:checked')?.value==='each';
   let ex=false;if(d&&!each){try{if(await d.queryPermission({mode:'readwrite'})==='granted'){await d.getFileHandle(nm);ex=true}}catch{}}h.style.display=ex?'':'none';if(ex)h.textContent=_tf("„{0}“ gibt es dort schon – Exportieren ersetzt die Datei.",(nm))}
 async function openExport(){if(!S.tracks.some(t=>tLen(t)))return toast(_t("Nichts zu exportieren"));if(R.on||S.busy)return;stopAll();
-  const canDir=!!window.showDirectoryPicker;if(canDir){let d=null;try{d=await idb.get('exdir')}catch{}exDir=d||exDir||bkDir||null}const ex=lsGet('export',{fmt:'mp3-320',tr:'mix',ch:'2',sr:'0',v2:1});if(!ex.v2){ex.fmt='mp3-320';ex.v2=1}/* Standard: MP3 in hoher Qualität (einmalige Umstellung) */
+  const canDir=!!window.showDirectoryPicker;if(canDir){let d=null;try{d=await idb.get('exdir')}catch{}exDir=bkDir||d||exDir||null}const ex=lsGet('export',{fmt:'mp3-320',tr:'mix',ch:'2',sr:'0',v2:1});if(!ex.v2){ex.fmt='mp3-320';ex.v2=1}/* Standard: MP3 in hoher Qualität (einmalige Umstellung) */
   modal(`<h3>${_t("Exportieren")}</h3>
   <div class="fld"><label>${_t("Format")}</label><select id="exFmt" style="width:100%"><option value="wav16">${_t("WAV · 16 Bit (Standard)")}</option><option value="wav24">${_t("WAV · 24 Bit")}</option><option value="wav32">${_t("WAV · 32 Bit Float (verlustfrei für Weiterbearbeitung)")}</option><option value="mp3-128">${_t("MP3 · 128 kbit/s (Sprache/Podcast)")}</option><option value="mp3-192">MP3 · 192 kbit/s</option><option value="mp3-320">MP3 · 320 kbit/s</option></select></div>
   <div class="fld"><label>${_t("Bereich")}</label><div class="opts"><label>${_tf("<input type=\"radio\" name=\"exR\" value=\"all\" {0}> Ganzes Projekt ({1})",(hasSel()?'':'checked'),(fmtShort(projDur())))}</label><label>${_tf("<input type=\"radio\" name=\"exR\" value=\"sel\" {0}> Nur Auswahl{1}",(hasSel()?'checked':'disabled'),(hasSel()?' ('+nf(S.sel.b-S.sel.a,1)+' s)':''))}</label></div></div>
@@ -2827,8 +2830,8 @@ async function openExport(){if(!S.tracks.some(t=>tLen(t)))return toast(_t("Nicht
   <div class="btns"><button id="exCancel">${_t("Abbrechen")}</button><button class="primary" id="exGo">${_t("Exportieren")}</button></div>`);
   $('#exFmt').value=ex.fmt;$('#exCh').value=ex.ch;$('#exSr').value=ex.sr;($(`input[name=exT][value=${ex.tr}]`)||$('input[name=exT]')).checked=true;
   if(canDir){const upd=()=>{const n=$('#exDirN');n.textContent=exDirTxt(exDir);n.title=exDir?_tf("Ordner „{0}“ – den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus",(exDir.name)):_t("Beim Exportieren wirst du nach dem Speicherort gefragt");$('#exDirB').textContent=exDir?_t("Ändern …"):_t("Ordner wählen …");exCheck()};upd();
-    $('#exDirB').dataset.tip=_t("Ordner, in den direkt exportiert wird – ohne Nachfrage. Der Editor merkt sich die Wahl. <span class=\"rec\"><b>Tipp:</b> der Projektordner der Folge.</span>");
-    $('#exDirB').onclick=async()=>{try{const d=await showDirectoryPicker({id:'ae-export',mode:'readwrite',...(exDir?{startIn:exDir}:{})});exDir=d;try{await idb.set('exdir',d)}catch{}upd()}catch(e){if(e.name!=='AbortError')toast(e.message)}};
+    $('#exDirB').dataset.tip=_t("Ordner, in den direkt exportiert wird – ohne Nachfrage. Es ist derselbe Ordner wie für die automatische Sicherung: Änderst du ihn hier, gilt er auch dort. Speichern und Öffnen starten ebenfalls hier. <span class=\"rec\"><b>Tipp:</b> der Projektordner der Folge.</span>");
+    $('#exDirB').onclick=async()=>{try{const d=await showDirectoryPicker({id:'ae-backup',mode:'readwrite',...(exDir?{startIn:exDir}:{})});await setHomeDir(d);upd()}catch(e){if(e.name!=='AbortError')toast(e.message)}};
     for(const x of['#exName','#exFmt'])$(x).addEventListener('input',exCheck);$('#exFmt').addEventListener('change',exCheck);$$('input[name=exT]').forEach(r=>r.addEventListener('change',exCheck))}
   $('#exCancel').onclick=closeModal;$('#exGo').onclick=()=>doExport({fmt:$('#exFmt').value,range:$('input[name=exR]:checked').value,tr:$('input[name=exT]:checked').value,ch:+$('#exCh').value,sr:+$('#exSr').value||SR,name:$('#exName').value,chap:!!$('#exChap')?.checked})}
 async function doExport(o){lsSet('export',{fmt:o.fmt,tr:o.tr,ch:String(o.ch),sr:String(o.sr===SR?0:o.sr),v2:1});lsSet('exName',o.name);if($('#exChap'))lsSet('exChap',o.chap);
@@ -2839,7 +2842,7 @@ async function doExport(o){lsSet('export',{fmt:o.fmt,tr:o.tr,ch:String(o.ch),sr:
   let handle=null,dir=null;
   /* gewählter Export-Ordner: direkt hinein speichern (Zugriff ggf. einmal bestätigen) */
   if(exDir&&$('#exDirN')){try{let pm=await exDir.queryPermission({mode:'readwrite'});if(pm!=='granted')pm=await exDir.requestPermission({mode:'readwrite'});if(pm==='granted')dir=exDir}catch{}}
-  if(!dir)try{if(jobs.length>1&&window.showDirectoryPicker)dir=await showDirectoryPicker({mode:'readwrite'});else if(jobs.length===1&&window.showSaveFilePicker)handle=await showSaveFilePicker({suggestedName:jobs[0].name,types:[{description:ext.toUpperCase()+_t("-Audio"),accept:{[mime]:['.'+ext]}}]})}
+  if(!dir)try{if(jobs.length>1&&window.showDirectoryPicker)dir=await showDirectoryPicker({mode:'readwrite',...startAt()});else if(jobs.length===1&&window.showSaveFilePicker)handle=await showSaveFilePicker({suggestedName:jobs[0].name,...startAt(),types:[{description:ext.toUpperCase()+_t("-Audio"),accept:{[mime]:['.'+ext]}}]})}
   catch(e){if(e.name==='AbortError')return;handle=dir=null}
   const bar=$('#exProg b');$('#exProg').style.display='';$('#exGo').disabled=true;let clipped=0;
   try{for(let j=0;j<jobs.length;j++){const jb=jobs[j],pg=f=>bar.style.width=((j+f)/jobs.length*100)+'%';pg(.02);
@@ -2879,15 +2882,24 @@ async function writeProject(write,onp,only){const order=[],tracks=[];let off=0;
   await flush();return 16+js.length+off}
 async function projectBlob(){const parts=[];await writeProject(x=>{parts.push(x)});return new Blob(parts,{type:'application/octet-stream'})}
 async function saveProject(as){if(!S.tracks.length)return toast(_t("Noch keine Spuren zum Speichern"));if(R.on||S.busy)return;let h=as?null:S.projHandle,name=(S.projName||safeName(S.tracks[0].name))+PEXT;
-  if(!h&&window.showSaveFilePicker){try{h=await showSaveFilePicker({suggestedName:name,...(S.projOld?{startIn:S.projOld}:{}),types:[{description:_t("Podcast-Editor-Projekt"),accept:{'application/octet-stream':[PEXT]}}]})}catch(e){if(e.name==='AbortError')return;h=null}}
+  /* Speichern unter (und erstes Speichern): einen ORDNER wählen – dort liegen dann Projektdatei, Sicherungen und Exporte zusammen.
+     Erst damit startet die automatische Sicherung. Ohne Ordner-Dialog (Firefox/Safari): normaler Speichern-Dialog bzw. Download. */
+  let dir=null;
+  if(!h&&window.showDirectoryPicker){try{dir=await showDirectoryPicker({id:'ae-backup',mode:'readwrite',...startAt()})}catch(e){if(e.name==='AbortError')return;dir=null}
+    if(dir){let fh=null;try{fh=await dir.getFileHandle(name)}catch{}
+      if(fh){let same=false;try{same=!!S.projHandle&&await fh.isSameEntry(S.projHandle)}catch{}
+        if(!same&&!await confirmBox(_t("Datei ersetzen?"),_tf("„{0}“ gibt es im Ordner „{1}“ schon. Ersetzen? (Zum Umbenennen: oben auf den Projektnamen klicken.)",name,dir.name),_t("Ersetzen")))return}
+      h=fh||await dir.getFileHandle(name,{create:true})}}
+  if(!h&&!dir&&window.showSaveFilePicker){try{h=await showSaveFilePicker({suggestedName:name,...startAt(),types:[{description:_t("Podcast-Editor-Projekt"),accept:{'application/octet-stream':[PEXT]}}]})}catch(e){if(e.name==='AbortError')return;h=null}}
   setBusy(true,_t("Speichere Projekt …"));try{let size;
     if(h){const w=await h.createWritable();S.saving=true;try{size=await writeProject(x=>w.write(x),progress);await w.close()}catch(e){try{await w.abort()}catch{}throw e}finally{S.saving=false}S.projHandle=h;S.projOld=null;S.projName=h.name.replace(PEXT_RE,'');rpAdd(h)}
     else{const blob=await projectBlob();size=blob.size;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);S.projName=name.replace(PEXT_RE,'')}
-    S.dirty=false;updTitle();lsSet('exName',S.projName);toast(_tf("Projekt „{0}“ gespeichert · {1} MB",(S.projName),(nf(size/1048576,1))))}
+    S.dirty=false;updTitle();lsSet('exName',S.projName);toast(_tf("Projekt „{0}“ gespeichert · {1} MB",(S.projName),(nf(size/1048576,1)))+(dir?' · '+_tf("Ordner …/{0}/ – Sicherungen und Exporte landen jetzt auch dort",dir.name):''),dir?6000:2800)
+    if(dir){await setHomeDir(dir);if(!BK.on){BK.on=true;$('#bkOn').checked=true;saveBk()}bkSchedule();updBk();S.dirtyBk=false}}
   catch(e){console.error(e);toast((_t("Speichern fehlgeschlagen:")+' ')+e.message+(' '+_t("– die Datei ist evtl. leer, bitte erneut speichern")),7000)}finally{setBusy(false)}}
 /* Nur eine Spur als .podcast speichern (Audio, Hüllkurve, Schnitte, Farben, ausgeblendete Stellen) – z. B. Anfangsmusik für spätere Folgen */
 async function saveTrack(t){if(!t||!tLen(t))return toast(_t("Erst eine Audiospur anklicken"));if(R.on||S.busy)return;const name=safeName(t.name)+PEXT;let h=null;
-  if(window.showSaveFilePicker){try{h=await showSaveFilePicker({suggestedName:name,...(S.projHandle?{startIn:S.projHandle}:{}),types:[{description:_t("Podcast-Editor-Spur"),accept:{'application/octet-stream':[PEXT]}}]})}catch(e){if(e.name==='AbortError')return;h=null}}
+  if(window.showSaveFilePicker){try{h=await showSaveFilePicker({suggestedName:name,...startAt(),types:[{description:_t("Podcast-Editor-Spur"),accept:{'application/octet-stream':[PEXT]}}]})}catch(e){if(e.name==='AbortError')return;h=null}}
   setBusy(true,_t("Speichere Spur …"));try{let size;
     if(h){const w=await h.createWritable();try{size=await writeProject(x=>w.write(x),progress,[t]);await w.close()}catch(e){try{await w.abort()}catch{}throw e}}
     else{const parts=[];size=await writeProject(x=>{parts.push(x)},progress,[t]);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
@@ -2900,7 +2912,7 @@ function hoverMenu(btn,open){btn.addEventListener('mouseenter',()=>{if(HM&&HM.bt
 $('#ctx').addEventListener('mouseenter',()=>{if(HM)clearTimeout(HM.t)});$('#ctx').addEventListener('mouseleave',e=>{if(HM&&!(e.relatedTarget&&HM.btn.contains(e.relatedTarget)))hoverMenuClose()});
 function saveMenu(){const r=$('#bSave').getBoundingClientRect(),t=byId(S.focus)&&tLen(byId(S.focus))?byId(S.focus):S.tracks.find(x=>x.sel&&tLen(x));
   ctxMenu(r.left,r.bottom+6,[[S.projHandle?_tf("Speichern <span style=\"opacity:.55\">· überschreibt „{0}“</span>",(esc(S.projHandle.name))):_t("Ganzes Projekt speichern …"),()=>saveProject(false),_t("Strg+S"),S.tracks.length>0,_t("Alle Spuren mit Kapiteln, Kommentaren und Untertiteln als .podcast-Datei – ein Klick auf das Symbol macht dasselbe")],
-    [_t("Projekt speichern unter …"),()=>saveProject(true),_t("Strg+Shift+S"),S.tracks.length>0,_t("Als neue Datei mit anderem Namen oder an anderem Ort")],'-',
+    [_t("Projekt speichern unter …"),()=>saveProject(true),_t("Strg+Shift+S"),S.tracks.length>0,_t("In einen Ordner speichern – dort laufen danach auch die automatische Sicherung und der Export. Der Dateiname ist der Projektname (oben anklicken zum Umbenennen). Empfehlung: der Projektordner der Folge.")],'-',
     [t?_tf("Aktuelle Spur „{0}“ speichern …",(esc(t.name))):_t("Aktuelle Spur speichern …"),()=>saveTrack(t),'',!!t,_t("Nur diese Audiospur samt Hüllkurve, Schnitten und Farben – z. B. die Anfangsmusik. In einem anderen Projekt über „Importieren“ als Spur einfügen.")]])}
 /* Spuren aus einer .podcast-Datei ins offene Projekt einfügen (Kapitel, Kommentare, Untertitel der Datei bleiben draußen) */
 async function addTracksFrom(file){if(!editable())return;let r;setBusy(true,_t("Lese „")+file.name+'“ …');try{r=await readProjectFile(file)}catch(e){setBusy(false);return toast((_t("Lesen fehlgeschlagen:")+' ')+e.message,5000)}setBusy(false);
@@ -2920,14 +2932,18 @@ async function rpAdd(h){if(!h||!h.isSameEntry)return;try{const o=[];for(const e 
 async function rpOpen(e){try{let p=await e.h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await e.h.requestPermission({mode:'readwrite'});if(p!=='granted')return toast(_t("Ohne deine Erlaubnis kann der Browser die Datei nicht öffnen"));
     return openProject(await e.h.getFile(),e.h)}
   catch(err){if(err.name==='NotFoundError'){await idb.set('recentProj',(await rpList()).filter(x=>x.at!==e.at));return toast(_tf("„{0}“ gibt es dort nicht mehr (verschoben oder gelöscht) – aus der Liste entfernt",(e.name.replace(PEXT_RE,''))),5000)}console.error(err);toast((_t("Öffnen fehlgeschlagen:")+' ')+err.message,5000)}}
-async function openMenu(){const b=$('#bOpen'),L=await rpList(),cur=[];for(const e of L){let c=false;try{c=!!S.projHandle&&await e.h.isSameEntry(S.projHandle)}catch{}cur.push(c)}if(!HM||HM.btn!==b)return;
+/* Ordnerweg einer Projektdatei: Der Browser verrät bei Dateien nur den Namen – liegt sie aber in einem Ordner, den der Editor kennt
+   (Sicherungs- oder Export-Ordner), lässt sich der Weg ab diesem Ordner bestimmen, z. B. „Fun Facts/Folge 3“ */
+async function rpDirs(){const ds=[];try{const x=await idb.get('exdir');if(x)ds.push(x)}catch{}if(bkDir)ds.push(bkDir);const u=[];for(const d of ds){let dup=false;for(const v of u){try{if(await v.isSameEntry(d))dup=true}catch{}}if(!dup)u.push(d)}return u}
+async function rpPath(h,ds){let best=null;for(const d of ds){try{const p=await d.resolve(h);if(p&&(!best||p.length<best.length))best=[d.name,...p.slice(0,-1)]}catch{}}return best?best.join('/')+'/':''}
+async function openMenu(){const b=$('#bOpen'),L=await rpList(),cur=[],dirs=window.showDirectoryPicker?await rpDirs():[],pth=[];for(const e of L){let c=false;try{c=!!S.projHandle&&await e.h.isSameEntry(S.projHandle)}catch{}cur.push(c);pth.push(dirs.length?await rpPath(e.h,dirs):'')}if(!HM||HM.btn!==b)return;
   const r=b.getBoundingClientRect(),ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?_t("gerade eben"):m<60?_tf("vor {0} Min.",(m)):m<1440?_tf("vor {0} Std.",(Math.floor(m/60))):m<2880?_t("gestern"):new Date(t).toLocaleDateString(LOC,{day:'numeric',month:'short'})},
     items=[[_t("Projekt öffnen …"),openProjectPicker,'',true,_t("Wählt eine Projektdatei (.podcast) auf deinem Rechner – ein Klick auf das Ordnersymbol macht dasselbe.")]];
-  if(L.length){items.push('-',{head:_t("Zuletzt verwendet")});L.forEach((e,i)=>{const n=esc(e.name.replace(PEXT_RE,''));items.push([`<span class="rp"><span class="rn">${n}</span><span class="rt">${cur[i]?_t("geöffnet"):ago(e.at)}</span></span>`,()=>rpOpen(e),'',true,_tf("„{0}“ öffnen – zuletzt geöffnet oder gespeichert: {1}. Beim ersten Öffnen nach einem Neustart fragt der Browser kurz nach Erlaubnis.",(e.name.replace(PEXT_RE,'')),(new Date(e.at).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})))])});
+  if(L.length){items.push('-',{head:_t("Zuletzt verwendet")});L.forEach((e,i)=>{const n=esc(e.name.replace(PEXT_RE,''));items.push([`<span class="rp"><span class="rn">${pth[i]?`<span class="rf">…/${esc(pth[i])}</span>`:''}${n}</span><span class="rt">${cur[i]?_t("geöffnet"):ago(e.at)}</span></span>`,()=>rpOpen(e),'',true,_tf("„{0}“ öffnen – zuletzt geöffnet oder gespeichert: {1}. Beim ersten Öffnen nach einem Neustart fragt der Browser kurz nach Erlaubnis.",(e.name.replace(PEXT_RE,'')),(new Date(e.at).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})))+(pth[i]?'\n'+_tf("Ordner: …/{0}",pth[i]):'\n'+_t("Ordner unbekannt: Der Browser verrät nur den Dateinamen. Liegt das Projekt im Sicherungs- oder Export-Ordner, steht hier der Weg."))])});
     items.push('-',[_t("<span style=\"opacity:.7\">Liste leeren</span>"),async()=>{await idb.set('recentProj',[]);toast(_t("Liste der zuletzt verwendeten Projekte geleert"))},'',true,_t("Entfernt nur die Einträge aus dieser Liste – die Projektdateien bleiben unverändert.")])}
   else items.push('-',{head:window.showOpenFilePicker?_t("Hier erscheinen die zuletzt geöffneten und gespeicherten Projekte."):_t("Zuletzt verwendete Projekte gibt es nur in Chrome und Edge.")});
   ctxMenu(r.left,r.bottom+6,items)}
-async function openProjectPicker(){if(window.showOpenFilePicker){try{const[h]=await showOpenFilePicker({types:[{description:_t("Podcast-Editor-Projekt"),accept:{'application/octet-stream':[PEXT,'.aeproj']}}]});return openProject(await h.getFile(),h)}catch(e){if(e.name==='AbortError')return}}
+async function openProjectPicker(){if(window.showOpenFilePicker){try{const[h]=await showOpenFilePicker({...startAt(),types:[{description:_t("Podcast-Editor-Projekt"),accept:{'application/octet-stream':[PEXT,'.aeproj']}}]});return openProject(await h.getFile(),h)}catch(e){if(e.name==='AbortError')return}}
   const f=el('input');f.type='file';f.accept=PEXT+',.aeproj';f.onchange=()=>f.files[0]&&openProject(f.files[0],null);f.click()}
 /* Projektdatei lesen: Kopf + Spuren (jeder Kanal einzeln, nie die ganze Datei doppelt im Speicher) */
 async function readProjectFile(file){const hb=await file.slice(0,16).arrayBuffer();if(new TextDecoder().decode(new Uint8Array(hb,0,8))!==PMAGIC)throw new Error(_t("Keine Podcast-Editor-Projektdatei"));
@@ -2948,7 +2964,9 @@ async function openProject(file,handle){if(!editable())return;if(S.tracks.length
 
 /* ---- Automatische Sicherung in einen lokalen Ordner ---- */
 const BK=(()=>{const s=lsGet('backup',{}),b=Object.assign({on:true,min:5,keep:5},s);if(!s.v2){b.on=true;b.v2=1;lsSet('backup',{...b})}/* standardmäßig an (einmalige Umstellung) */
-  if(!Array.isArray(b.ages)){b.ages=[5,15,30,60,1440];b.all=b.keep===0}return b})();
+  if(!Array.isArray(b.ages)){b.ages=[5,30];b.all=b.keep===0}
+  /* einmalig: die frühere Vorauswahl (alle fünf Haken) auf 5 und 30 Min. umstellen – erzeugt weniger Sicherungsdateien */
+  if(!b.v3){if(!b.all&&String(b.ages)==='5,15,30,60,1440')b.ages=[5,30];b.v3=1;lsSet('backup',{...b})}return b})();
 /* Behalten: immer die neueste Sicherung, dazu je Haken die neueste, die mindestens so alt ist (z. B. „vor 1 Std.“). all = nichts löschen */
 const BK_AGES=[[5,_t("vor 5 Min.")],[15,_t("vor 15 Min.")],[30,_t("vor 30 Min.")],[60,_t("vor 1 Std.")],[1440,_t("vor 24 Std.")]];
 const projBytes=()=>S.tracks.reduce((s,t)=>s+tLen(t)*t.ch.length*4,0);
@@ -2974,8 +2992,8 @@ function bkKeepMenu(){let m=$('#bkKeepDD');if(m){m.remove();$('#bkKeepB').classL
 document.addEventListener('mousedown',e=>{const m=$('#bkKeepDD');if(m&&!m.contains(e.target)&&!e.target.closest('#bkKeepB')){m.remove();$('#bkKeepB').classList.remove('ds-open')}},true);
 const fmtStamp=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}-${String(d.getMinutes()).padStart(2,'0')}-${String(d.getSeconds()).padStart(2,'0')}`;
 async function bkInit(){if(!window.showDirectoryPicker){$('#bkInfo').textContent=_t("Automatische Sicherung braucht Chrome oder Edge.");$$('#secBk input,#secBk select,#secBk button').forEach(x=>x.disabled=true);return}
-  bkDir=(await idb.get('bkdir'))||null;if(bkDir&&BK.on)bkNeed=!(await bkPerm(false));$('#bkOn').checked=BK.on;$('#bkMin').value=String(BK.min);updKeepBtn();bkSchedule();updBk()}
-async function bkPick(){try{bkDir=await showDirectoryPicker({id:'ae-backup',mode:'readwrite'});await idb.set('bkdir',bkDir);bkNeed=false;BK.on=true;$('#bkOn').checked=true;saveBk();bkSchedule();updBk();toast((_t("Sicherungsordner:")+' ')+bkDir.name);S.dirtyBk=true;runBackup(false)}catch(e){if(e.name!=='AbortError')toast(e.message);updBk()}}
+  bkDir=(await idb.get('bkdir'))||null;if(!bkDir){try{const x=await idb.get('exdir');if(x){bkDir=x;await idb.set('bkdir',x)}}catch{}}if(bkDir&&BK.on)bkNeed=!(await bkPerm(false));$('#bkOn').checked=BK.on;$('#bkMin').value=String(BK.min);updKeepBtn();bkSchedule();updBk()}
+async function bkPick(){if(S.tracks.length&&window.showDirectoryPicker)return saveProject(true);try{await setHomeDir(await showDirectoryPicker({id:'ae-backup',mode:'readwrite',...(bkDir?{startIn:bkDir}:{})}));BK.on=true;$('#bkOn').checked=true;saveBk();bkSchedule();updBk();toast((_t("Sicherungsordner:")+' ')+bkDir.name);S.dirtyBk=true;runBackup(false)}catch(e){if(e.name!=='AbortError')toast(e.message);updBk()}}
 async function bkPerm(ask){if(!bkDir)return false;try{let p=await bkDir.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await bkDir.requestPermission({mode:'readwrite'});return p==='granted'}catch{return false}}
 function bkSchedule(){clearInterval(bkT);if(BK.on)bkT=setInterval(()=>runBackup(false),BK.min*60000)}
 let bkBusy=false;
@@ -2999,18 +3017,18 @@ function updBkIcon(){const a=$('#bAuto');if(!a)return;const tm=bkLast?new Date(b
   /* Text neben dem Symbol: aus → Hinweis, aktiv → wie lange die letzte Sicherung her ist */
   {const has=!!window.showDirectoryPicker,off=(!bkDir||!BK.on)&&has,ago=bkAgo(),txt=!has?'':off?_t("Keine automatische Sicherung"):bkNeed?_t("Zugriff erlauben"):ago?ago.charAt(0).toUpperCase()+ago.slice(1):_t("Sicherung aktiv");
    let l=a.querySelector('.bkt');if(txt&&!l){l=el('span','bkt');a.append(l)}if(l){if(txt)l.textContent=txt;else l.remove()}}
-  a.title=!window.showDirectoryPicker?_t("Automatische Sicherung: braucht Chrome oder Edge"):!bkDir?(BK.on?_t("Automatische Sicherung ist an, aber es fehlt noch ein Ordner – Klick: Menü (Ordner wählen)"):_t("Automatische Sicherung aus – Klick: Menü (Ordner wählen und einschalten)")):bkNeed?_t("Sicherung pausiert – Klick: Menü (Zugriff erlauben, jetzt sichern …)"):
+  a.title=!window.showDirectoryPicker?_t("Automatische Sicherung: braucht Chrome oder Edge"):!bkDir?(BK.on?_t("Automatische Sicherung wartet auf einen Ordner – sie startet, sobald du das Projekt mit „Speichern unter“ in einem Ordner speicherst · Klick: Menü"):_t("Automatische Sicherung aus – Klick: Menü (Ordner wählen und einschalten)")):bkNeed?_t("Sicherung pausiert – Klick: Menü (Zugriff erlauben, jetzt sichern …)"):
     BK.on?_tf("Automatische Sicherung aktiv: alle {0} Min. nach „{1}“{2}\nKlick: Jetzt sichern · deaktivieren",(BK.min),(bkDir.name),(tm?' · '+_t("letzte")+' '+bkAgo()+' ('+tm+(' '+_t("Uhr)")):'')):_tf("Automatische Sicherung aus (Ordner „{0}“)\nKlick: aktivieren · jetzt sichern",(bkDir.name))}
 /* Klick auf das Sicherungs-Symbol: kleines Menü je nach Zustand */
 function bkMenu(){if(!window.showDirectoryPicker)return toast(_t("Automatische Sicherung braucht Chrome oder Edge"));const r=$('#bAuto').getBoundingClientRect(),on=BK.on&&!!bkDir;
   const setOn=v=>{BK.on=v;$('#bkOn').checked=v;saveBk();bkSchedule();updBk();toast(v?_tf("Automatische Sicherung an – alle {0} Min. nach „{1}“",(BK.min),(bkDir.name)):_t("Automatische Sicherung aus"));if(v){S.dirtyBk=true;runBackup(false)}};
   ctxMenu(r.left,r.bottom+6,[
-    !bkDir?[_t("📁 Ordner wählen und Sicherung starten …"),bkPick]:null,
+    !bkDir?[_t("📁 Projekt in einem Ordner speichern – Sicherung startet dort …"),bkPick]:null,
     bkDir&&bkNeed?[_t("Zugriff auf „")+bkDir.name+'“ erlauben',toggleAutoBk]:null,
     bkDir?[_t("Jetzt sichern"),()=>runBackup(true),'',S.tracks.length>0]:null,
     bkDir&&!BK.on?[_t("Automatische Sicherung aktivieren"),()=>setOn(true)]:null,
     on?[_t("Automatische Sicherung deaktivieren"),()=>setOn(false)]:null,
-    bkDir?'-':null,bkDir?[_t("📁 Anderen Ordner wählen …"),bkPick]:null].filter(Boolean))}
+    bkDir?'-':null,bkDir?[_t("📁 In anderem Ordner speichern …"),bkPick]:null].filter(Boolean))}
 async function toggleAutoBk(){if(!window.showDirectoryPicker)return toast(_t("Automatische Sicherung braucht Chrome oder Edge"));
   if(!bkDir)return bkPick();if(bkNeed){if(await bkPerm(true)){bkNeed=false;BK.on=true;saveBk();bkSchedule();updBk();runBackup(false);toast(_t("Sicherung läuft wieder"))}return}
   BK.on=!BK.on;$('#bkOn').checked=BK.on;saveBk();bkSchedule();updBk();toast(BK.on?_tf("Automatische Sicherung an – alle {0} Min. nach „{1}“",(BK.min),(bkDir.name)):_t("Automatische Sicherung aus"));if(BK.on){S.dirtyBk=true;runBackup(false)}}
@@ -3020,7 +3038,7 @@ function updBkSt(){const e=$('#secBk .bkst');if(!e)return;const no=!window.showD
 function updBk(){updBkIcon();updBkSt();const b=$('#bkDirB');if(!b)return;b.textContent=bkNeed?_t("Zugriff erlauben"):bkDir?'📁 …/'+bkDir.name+'/':_t("Ordner wählen …");b.title=bkDir&&!bkNeed?_tf("Sicherungsordner „{0}“ – den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus · Klick: anderen Ordner wählen",(bkDir.name)):'';b.classList.toggle('on',bkNeed);
   const tm=bkLast?new Date(bkLast).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):null;
   const pb=projBytes(),est=pb?_tf("<br>Je Sicherung ca. <b>{0}</b> · belegt höchstens ca. <b>{1}</b>{2}",(fmtMB(pb)),(!BK.all?fmtMB(pb*(1+BK.ages.length)):_t("unbegrenzt")),(BK.all?' <span class="warn">'+_t("(„alle behalten“ kann die Festplatte füllen)")+'</span>':'')):'';
-  $('#bkInfo').innerHTML=(!bkDir?_t("Wähle einen Ordner – dort landen die Sicherungen als .podcast-Dateien."):bkNeed?_t("<span style=\"color:#f5b942\">Sicherung pausiert: Der Browser braucht nach dem Neustart einmal deine Erlaubnis – „Zugriff erlauben“ klicken.</span>"):
+  $('#bkInfo').innerHTML=(!bkDir?_t("Wähle einen Ordner – dort landen die Sicherungen als .podcast-Dateien. Derselbe Ordner gilt für den Export, und Speichern/Öffnen starten dort. Empfehlung: der Projektordner der Folge."):bkNeed?_t("<span style=\"color:#f5b942\">Sicherung pausiert: Der Browser braucht nach dem Neustart einmal deine Erlaubnis – „Zugriff erlauben“ klicken.</span>"):
     (BK.on?_tf("Sichert alle {0} Min. (nur bei Änderungen)",(BK.min)):_t("Automatische Sicherung aus"))+(tm?_tf("<br>Letzte Sicherung: <b>{0}</b> ({1} Uhr)",(bkAgo()),(tm)):''))+est}
 
 /* ============================== Sitzung (Autospeichern) ============================== */
@@ -3370,7 +3388,7 @@ if(Math.min(screen.width||innerWidth,screen.height||innerHeight)<700||innerWidth
         lsSet('secorder',secs().map(x=>x.dataset.k));sec.scrollIntoView({block:'nearest'})};
       addEventListener('pointermove',mv,true);addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);addEventListener('blur',end)})}})();
 $('#bkOn').onchange=e=>{BK.on=e.target.checked;saveBk();if(BK.on&&!bkDir)bkPick();bkSchedule();updBk()};
-$('#bkMin').onchange=e=>{BK.min=+e.target.value;saveBk();bkSchedule();updBk()};$('#bkKeepB').onclick=bkKeepMenu;updKeepBtn();$('#bkKeepRow').dataset.tip=_t("Welche Sicherungen bleiben im Ordner? Die neueste immer – dazu je Haken die neueste, die mindestens so alt ist. So kommst du auch an einen Stand von vor einer Stunde oder gestern. <span class=\"rec\"><b>Empfehlung:</b> alle fünf Haken.</span>");
+$('#bkMin').onchange=e=>{BK.min=+e.target.value;saveBk();bkSchedule();updBk()};$('#bkKeepB').onclick=bkKeepMenu;updKeepBtn();$('#bkKeepRow').dataset.tip=_t("Welche Sicherungen bleiben im Ordner? Die neueste immer – dazu je Haken die neueste, die mindestens so alt ist. So kommst du auch an einen Stand von vor einer Stunde oder gestern. Jeder Haken ist eine Datei mehr im Ordner. <span class=\"rec\"><b>Empfehlung:</b> 5 und 30 Min. – mehr nur bei sehr langen Sitzungen.</span>");
 $('#bStoreClr').onclick=clearStore;updStore();
 $('#bkDirB').onclick=async()=>{if(bkNeed){if(await bkPerm(true)){bkNeed=false;updBk();runBackup(false)}}else bkPick()};$('#bkNow').onclick=()=>runBackup(true);
 (()=>{const box=$('#tsearch'),inp=$('input',box);$('.cl',box).innerHTML=I.x;inp.addEventListener('input',()=>runSearch(inp.value));

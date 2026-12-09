@@ -1345,5 +1345,19 @@ window.I18N={
 "2:1 bis 4:1 für Sprache.": "2:1 to 4:1 for speech.",
 "(„alle behalten“ kann die Festplatte füllen)": "(“keep all” can fill up the disk)",
 "(Länge geschätzt – Zeiten können verschoben sein)": "(length estimated – times may be shifted)",
-"Alles andere funktioniert – für den vollen Umfang Chrome oder Edge verwenden.": "Everything else works – use Chrome or Edge for the full feature set."
+"Alles andere funktioniert – für den vollen Umfang Chrome oder Edge verwenden.": "Everything else works – use Chrome or Edge for the full feature set.",
+"Ordner: …/{0}": "Folder: …/{0}",
+"Ordner unbekannt: Der Browser verrät nur den Dateinamen. Liegt das Projekt im Sicherungs- oder Export-Ordner, steht hier der Weg.": "Folder unknown: the browser only reveals the file name. If the project is in the backup or export folder, the path appears here.",
+"Ordner, in den direkt exportiert wird – ohne Nachfrage. Es ist derselbe Ordner wie für die automatische Sicherung: Änderst du ihn hier, gilt er auch dort. Speichern und Öffnen starten ebenfalls hier. <span class=\"rec\"><b>Tipp:</b> der Projektordner der Folge.</span>": "Folder to export to directly – without asking. It’s the same folder as for auto backup: if you change it here, it applies there too. Saving and opening also start here. <span class=\"rec\"><b>Tip:</b> the project folder of the episode.</span>",
+"Wähle einen Ordner – dort landen die Sicherungen als .podcast-Dateien. Derselbe Ordner gilt für den Export, und Speichern/Öffnen starten dort. Empfehlung: der Projektordner der Folge.": "Choose a folder – the backups are stored there as .podcast files. The same folder is used for export, and saving/opening start there. Recommendation: the project folder of the episode.",
+"Datei ersetzen?": "Replace file?",
+"„{0}“ gibt es im Ordner „{1}“ schon. Ersetzen? (Zum Umbenennen: oben auf den Projektnamen klicken.)": "“{0}” already exists in the folder “{1}”. Replace it? (To rename: click the project name at the top.)",
+"Ersetzen": "Replace",
+"Ordner …/{0}/ – Sicherungen und Exporte landen jetzt auch dort": "folder …/{0}/ – backups and exports now go there too",
+"📁 Projekt in einem Ordner speichern – Sicherung startet dort …": "📁 Save project in a folder – backup starts there …",
+"📁 In anderem Ordner speichern …": "📁 Save in another folder …",
+"Die automatische Sicherung startet, sobald du das Projekt mit „Speichern unter“ (Strg+Shift+S) in einem Ordner speicherst.": "Auto backup starts as soon as you save the project in a folder with “Save as” (Ctrl+Shift+S).",
+"Automatische Sicherung wartet auf einen Ordner – sie startet, sobald du das Projekt mit „Speichern unter“ in einem Ordner speicherst · Klick: Menü": "Auto backup is waiting for a folder – it starts as soon as you save the project in a folder with “Save as” · click: menu",
+"In einen Ordner speichern – dort laufen danach auch die automatische Sicherung und der Export. Der Dateiname ist der Projektname (oben anklicken zum Umbenennen). Empfehlung: der Projektordner der Folge.": "Save in a folder – auto backup and export will then use it too. The file name is the project name (click it at the top to rename). Recommendation: the project folder of the episode.",
+"Welche Sicherungen bleiben im Ordner? Die neueste immer – dazu je Haken die neueste, die mindestens so alt ist. So kommst du auch an einen Stand von vor einer Stunde oder gestern. Jeder Haken ist eine Datei mehr im Ordner. <span class=\"rec\"><b>Empfehlung:</b> 5 und 30 Min. – mehr nur bei sehr langen Sitzungen.</span>": "Which backups stay in the folder? Always the newest – plus, for each tick, the newest one that is at least that old. This way you can also get back to a state from an hour ago or yesterday. Each tick means one more file in the folder. <span class=\"rec\"><b>Recommendation:</b> 5 and 30 min – more only for very long sessions.</span>"
 };

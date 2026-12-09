@@ -915,7 +915,8 @@ const saveCfg=()=>lsSet('cfg',cfg);
 const canSink=typeof AC.setSinkId==='function'||('setSinkId' in HTMLMediaElement.prototype);
 let sinkEl=null;
 async function refreshDevices(){const md=navigator.mediaDevices;if(!md?.enumerateDevices){$('#outHint').textContent='Gerätewahl nur über http://localhost (Start.bat) möglich.';return}let ds=[];try{ds=await md.enumerateDevices()}catch{}
-  const fill=(sel,kind,cur,def,pre)=>{sel.innerHTML='';sel.append(new Option(def,''));let i=0;for(const d of ds.filter(d=>d.kind===kind)){if(d.deviceId==='default'||!d.deviceId)continue;i++;sel.append(new Option(d.label||pre+' '+i,d.deviceId))}sel.value=[...sel.options].some(o=>o.value===cur)?cur:''};
+  /* Standardgerät mit Namen: Chrome/Edge melden es als „Standard - Name“ (deviceId default); ohne Namen (z. B. Firefox, keine Erlaubnis) nur „Standard-…“ */
+  const fill=(sel,kind,cur,def,pre)=>{sel.innerHTML='';const dd=ds.find(d=>d.kind===kind&&d.deviceId==='default'&&d.label),dn=dd?dd.label.replace(/^\s*(Standard|Default)\s*[-–:]\s*/i,''):'';sel.append(new Option(dn?`${def} (${dn})`:def,''));let i=0;for(const d of ds.filter(d=>d.kind===kind)){if(d.deviceId==='default'||!d.deviceId)continue;i++;sel.append(new Option(d.label||pre+' '+i,d.deviceId))}sel.value=[...sel.options].some(o=>o.value===cur)?cur:''};
   fill($('#selOut'),'audiooutput',cfg.outDev,'Standard-Ausgabe','Ausgabe');fill($('#selIn'),'audioinput',cfg.inDev,'Standard-Mikrofon','Mikrofon');
   $('#bPerm').style.display=ds.some(d=>(d.kind==='audioinput'||d.kind==='audiooutput')&&!d.label)?'':'none';
   if(!canSink){$('#selOut').disabled=true;$('#outHint').textContent='Ausgabegerät wählen: bitte Chrome oder Edge verwenden.'}}

@@ -27,7 +27,7 @@
 #bAuto .bkt{font-size:12.5px;font-weight:600;white-space:nowrap}#bAuto.on .bkt{font-weight:500}
 #bAuto.warn{color:#f5b942;background:#2a2412}
 #bAuto.run svg{animation:spin 1s linear infinite}
-#pname{font-weight:600;color:#cfcfd6;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:0 6px 0 4px}
+#pname{font-weight:600;color:#cfcfd6;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:0 4px 0 6px}
 #pname:hover{color:#fff}
 #pname b{color:#f5b942;font-weight:700;margin-left:3px}
 #pname .pnin{font:600 13px Inter,system-ui,sans-serif;color:#fff;background:#1f1f22;border:1px solid #3a3a40;border-radius:8px;padding:3px 8px;width:170px;outline:none}#pname .pnin:focus{border-color:#5b8def}
@@ -239,6 +239,9 @@ body.sideoff #side{display:none}
 .sl output{text-align:right;color:#9d9da5;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fsel{display:grid;grid-template-columns:100px 1fr;gap:6px;align-items:center;margin:7px 0}
 .fsel select{width:100%;min-width:0}
+#exExist{color:#f5b942}#modal .exdir{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--ds-field);border-radius:999px;padding:6px 12px;color:var(--ds-text-soft)}
+.bkkeep{width:100%;min-width:0;display:flex;align-items:center;gap:8px;background:var(--ds-field);border-radius:999px;padding:5px 10px;color:var(--ds-text-soft);text-align:left}.bkkeep:hover,.bkkeep.ds-open{background:var(--ds-field-hover)}.bkkeep span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bkdd{padding:8px 6px}.bkdd .grp{font-size:11px;color:#74747c;padding:2px 8px 4px}.bkdd .fchk{margin:0;padding:6px 8px;border-radius:8px;color:var(--ds-text-soft);font-size:13px}.bkdd .fchk:hover{background:var(--ds-hover-strong)}.bkdd .fchk.dis{opacity:.45}.bkdd hr{border:0;border-top:1px solid #2a2a2e;margin:4px 2px}
 #secBk .bkdir button{justify-self:stretch;width:100%;min-width:0;text-align:left;justify-content:flex-start;background:#1a1a1c;padding:5px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}/* Ordner-Pille bündig mit den Auswahlfeldern darüber */
 #secBk .bknow{display:block;width:100%;margin-top:8px}
 .fchk{display:flex;gap:8px;align-items:center;margin:7px 0;color:#b9b9c0;font-size:12px;cursor:pointer}
@@ -299,12 +302,12 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 <body>
 <div id="app">
   <div id="top">
-    <button id="bImport" class="primary ib" data-i="import" title="Importieren (Strg+O): Audio, Audacity-Projekte (.aup3), Schnittprojekte, Untertitel" aria-label="Importieren"></button>
+    <button id="bImport" class="primary ib" data-i="import" title="Importieren (Strg+O): Audio, Spuren aus .podcast-Dateien, Audacity-Projekte (.aup3), Untertitel" aria-label="Importieren"></button>
     <button id="bNew" class="ib" data-i="new" title="Neues Projekt"></button>
     <button id="bOpen" class="ib" data-i="open" title="Schnittprojekt öffnen (.podcast)"></button>
-    <button id="bSave" class="ib" data-i="save" title="Schnittprojekt speichern (Strg+S) · Strg+Shift+S: unter neuem Namen"></button>
-    <button id="bAuto" class="ib" data-i="autobk" title="Automatische Sicherung" aria-label="Automatische Sicherung"></button>
+    <button id="bSave" class="ib" data-i="save" aria-label="Speichern (Strg+S) – Maus darauf halten: weitere Optionen"></button>
     <span id="pname" title="Klick: Projekt umbenennen"></span>
+    <button id="bAuto" class="ib" data-i="autobk" title="Automatische Sicherung" aria-label="Automatische Sicherung"></button>
     <span class="vs"></span>
     <div class="seg" id="transport">
       <button id="bStart" data-i="start" title="Zum Anfang (Pos1)"></button>
@@ -398,7 +401,7 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
       <div class="sec" id="secBk"><h4>Sicherung<span class="r bkst"></span></h4>
         <label class="fchk"><input type="checkbox" id="bkOn"> Projekt automatisch sichern</label>
         <div class="fsel"><label>Intervall</label><select id="bkMin"><option value="2">alle 2 Minuten</option><option value="5">alle 5 Minuten</option><option value="10">alle 10 Minuten</option><option value="15">alle 15 Minuten</option><option value="30">alle 30 Minuten</option></select></div>
-        <div class="fsel"><label>Behalten</label><select id="bkKeep"><option value="1">nur die letzte</option><option value="2">die letzten 2</option><option value="3">die letzten 3</option><option value="5">die letzten 5</option><option value="10">die letzten 10</option><option value="20">die letzten 20</option><option value="0">alle</option></select></div>
+        <div class="fsel" id="bkKeepRow"><label>Behalten</label><button id="bkKeepB" class="bkkeep" aria-haspopup="true"></button></div>
         <div class="fsel bkdir"><label>Ordner</label><button id="bkDirB">Ordner wählen …</button></div>
         <button id="bkNow" class="primary bknow">Jetzt sichern</button>
         <div class="hint" id="bkInfo" style="margin-top:6px"></div>
@@ -2514,7 +2517,7 @@ $('#logApply').dataset.tip='Wiederholt ein gespeichertes Rezept oder das Protoko
 $('#logClr').dataset.tip='Löscht das Protokoll dieser Spur (das Audio bleibt unverändert). Mit Strg+Z rückgängig.';
 
 /* ============================== Import ============================== */
-async function importFiles(files){files=[...files].filter(f=>f&&f.size);const rz=files.find(f=>/\.aerezept$/i.test(f.name));if(rz)return openRecipeFile(rz);const pj=files.find(f=>PEXT_RE.test(f.name));if(pj)return openProject(pj,null);
+async function importFiles(files){files=[...files].filter(f=>f&&f.size);const rz=files.find(f=>/\.aerezept$/i.test(f.name));if(rz)return openRecipeFile(rz);const pj=files.find(f=>PEXT_RE.test(f.name));if(pj)return S.tracks.some(t=>tLen(t))?addTracksFrom(pj):openProject(pj,null);/* Projekt offen → Spuren daraus einfügen; Öffnen-Knopf ersetzt das Projekt */
   const au=files.find(f=>/\.aup3$/i.test(f.name));if(au)return importAup3(au,files.find(f=>f.name.toLowerCase()===au.name.toLowerCase()+'-wal'));
   if(files.some(f=>/\.aup3-wal$/i.test(f.name)))return toast('Die .aup3-wal-Datei gehört zu einem Audacity-Projekt – bitte zusammen mit der passenden .aup3-Datei auswählen.',6000);if(files.some(f=>/\.aup$/i.test(f.name)))return toast('Alte Audacity-Projekte (.aup, bis Version 2.4) bitte in Audacity 3 öffnen und als .aup3 speichern – dann hier importieren.',7000);
   const txt=files.filter(f=>/\.(srt|vtt|txt|json)$/i.test(f.name));for(const f of txt)await importTextFile(f);files=files.filter(f=>!txt.includes(f));if(!files.length)return;
@@ -2663,17 +2666,28 @@ async function renderChunks(ts,from,to,sr,nch,ign,onChunk,onp){const total=Math.
 async function makeSink(handle,dir,name,mime){if(handle||dir){const fh=handle||await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();return{write:x=>w.write(x),close:()=>w.close(),name:fh.name}}
   const parts=[];return{write:x=>{parts.push(x)},close:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)},name}}
 const safeName=s=>(s||'Export').replace(/[\\/:*?"<>|]+/g,'_').trim()||'Export';
-function openExport(){if(!S.tracks.some(t=>tLen(t)))return toast('Nichts zu exportieren');if(R.on||S.busy)return;stopAll();const ex=lsGet('export',{fmt:'mp3-320',tr:'mix',ch:'2',sr:'0',v2:1});if(!ex.v2){ex.fmt='mp3-320';ex.v2=1}/* Standard: MP3 in hoher Qualität (einmalige Umstellung) */
+/* Export-Ordner: zuletzt gewählter, sonst der Sicherungsordner. Exportiert wird direkt hinein (ohne Speichern-Dialog) */
+let exDir=null;
+const exDirTxt=d=>d?`📁 …/${d.name}/`:'Noch kein Ordner';
+async function exCheck(){const h=$('#exExist');if(!h)return;const d=exDir,nm=safeName($('#exName').value)+'.'+($('#exFmt').value.startsWith('mp3')?'mp3':'wav'),each=$('input[name=exT]:checked')?.value==='each';
+  let ex=false;if(d&&!each){try{if(await d.queryPermission({mode:'readwrite'})==='granted'){await d.getFileHandle(nm);ex=true}}catch{}}h.style.display=ex?'':'none';if(ex)h.textContent=`„${nm}“ gibt es dort schon – Exportieren ersetzt die Datei.`}
+async function openExport(){if(!S.tracks.some(t=>tLen(t)))return toast('Nichts zu exportieren');if(R.on||S.busy)return;stopAll();
+  const canDir=!!window.showDirectoryPicker;if(canDir){let d=null;try{d=await idb.get('exdir')}catch{}exDir=d||exDir||bkDir||null}const ex=lsGet('export',{fmt:'mp3-320',tr:'mix',ch:'2',sr:'0',v2:1});if(!ex.v2){ex.fmt='mp3-320';ex.v2=1}/* Standard: MP3 in hoher Qualität (einmalige Umstellung) */
   modal(`<h3>Exportieren</h3>
   <div class="fld"><label>Format</label><select id="exFmt" style="width:100%"><option value="wav16">WAV · 16 Bit (Standard)</option><option value="wav24">WAV · 24 Bit</option><option value="wav32">WAV · 32 Bit Float (verlustfrei für Weiterbearbeitung)</option><option value="mp3-128">MP3 · 128 kbit/s (Sprache/Podcast)</option><option value="mp3-192">MP3 · 192 kbit/s</option><option value="mp3-320">MP3 · 320 kbit/s</option></select></div>
   <div class="fld"><label>Bereich</label><div class="opts"><label><input type="radio" name="exR" value="all" ${hasSel()?'':'checked'}> Ganzes Projekt (${fmtShort(projDur())})</label><label><input type="radio" name="exR" value="sel" ${hasSel()?'checked':'disabled'}> Nur Auswahl${hasSel()?' ('+nf(S.sel.b-S.sel.a,1)+' s)':''}</label></div></div>
   <div class="fld"><label>Spuren</label><div class="opts"><label><input type="radio" name="exT" value="mix"> Mix aller hörbaren Spuren</label><label><input type="radio" name="exT" value="selmix"> Mix der ausgewählten</label><label><input type="radio" name="exT" value="each"> Jede Spur als eigene Datei</label></div></div>
   <div class="fld"><label>Kanäle &amp; Abtastrate</label><div class="row"><select id="exCh"><option value="2">Stereo</option><option value="1">Mono</option></select><select id="exSr"><option value="0">${SR} Hz (Projekt)</option><option value="44100">44100 Hz</option><option value="48000">48000 Hz</option></select></div></div>
   ${S.marks.length?`<div class="fld"><label class="fchk" style="margin:0"><input type="checkbox" id="exChap" ${lsGet('exChap',true)?'checked':''}> ${S.marks.length} Kapitelmarken in MP3 einbetten <span class="hint" style="margin:0">(ID3-Kapitel · Untertitel/Kommentare über „Kapitel &amp; Text → Exportieren“)</span></label></div>`:''}
-  <div class="fld"><label>Dateiname</label><input type="text" id="exName" value="${esc(lsGet('exName','')||S.tracks.find(t=>tLen(t)).name)}"></div>
+  ${canDir?`<div class="fld" id="exDirRow"><label>Speicherort</label><div class="row" style="align-items:center"><span id="exDirN" class="exdir"></span><button id="exDirB">Ändern …</button></div></div>`:''}
+  <div class="fld"><label>Dateiname</label><input type="text" id="exName" value="${esc(lsGet('exName','')||S.tracks.find(t=>tLen(t)).name)}"><div class="hint warn" id="exExist" style="display:none;margin-top:4px"></div></div>
   <div class="fld" id="exProg" style="display:none"><div class="bar"><b></b></div></div>
   <div class="btns"><button id="exCancel">Abbrechen</button><button class="primary" id="exGo">Exportieren</button></div>`);
   $('#exFmt').value=ex.fmt;$('#exCh').value=ex.ch;$('#exSr').value=ex.sr;($(`input[name=exT][value=${ex.tr}]`)||$('input[name=exT]')).checked=true;
+  if(canDir){const upd=()=>{const n=$('#exDirN');n.textContent=exDirTxt(exDir);n.title=exDir?`Ordner „${exDir.name}“ – den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus`:'Beim Exportieren wirst du nach dem Speicherort gefragt';$('#exDirB').textContent=exDir?'Ändern …':'Ordner wählen …';exCheck()};upd();
+    $('#exDirB').dataset.tip='Ordner, in den direkt exportiert wird – ohne Nachfrage. Der Editor merkt sich die Wahl. <span class="rec"><b>Tipp:</b> der Projektordner der Folge.</span>';
+    $('#exDirB').onclick=async()=>{try{const d=await showDirectoryPicker({id:'ae-export',mode:'readwrite',...(exDir?{startIn:exDir}:{})});exDir=d;try{await idb.set('exdir',d)}catch{}upd()}catch(e){if(e.name!=='AbortError')toast(e.message)}};
+    for(const x of['#exName','#exFmt'])$(x).addEventListener('input',exCheck);$('#exFmt').addEventListener('change',exCheck);$$('input[name=exT]').forEach(r=>r.addEventListener('change',exCheck))}
   $('#exCancel').onclick=closeModal;$('#exGo').onclick=()=>doExport({fmt:$('#exFmt').value,range:$('input[name=exR]:checked').value,tr:$('input[name=exT]:checked').value,ch:+$('#exCh').value,sr:+$('#exSr').value||SR,name:$('#exName').value,chap:!!$('#exChap')?.checked})}
 async function doExport(o){lsSet('export',{fmt:o.fmt,tr:o.tr,ch:String(o.ch),sr:String(o.sr===SR?0:o.sr),v2:1});lsSet('exName',o.name);if($('#exChap'))lsSet('exChap',o.chap);
   const mp3=o.fmt.startsWith('mp3'),ext=mp3?'mp3':'wav',mime=mp3?'audio/mpeg':'audio/wav';let from=0,to=projDur();if(o.range==='sel'&&hasSel()){from=S.sel.a;to=S.sel.b}
@@ -2681,7 +2695,9 @@ async function doExport(o){lsSet('export',{fmt:o.fmt,tr:o.tr,ch:String(o.ch),sr:
   if(!ts.length)return toast('Keine hörbaren Spuren');
   const jobs=o.tr==='each'?ts.map(t=>({name:safeName(t.name)+'.'+ext,ts:[t],ign:true})):[{name:safeName(o.name)+'.'+ext,ts,ign:o.tr!=='mix'}];
   let handle=null,dir=null;
-  try{if(jobs.length>1&&window.showDirectoryPicker)dir=await showDirectoryPicker({mode:'readwrite'});else if(jobs.length===1&&window.showSaveFilePicker)handle=await showSaveFilePicker({suggestedName:jobs[0].name,types:[{description:ext.toUpperCase()+'-Audio',accept:{[mime]:['.'+ext]}}]})}
+  /* gewählter Export-Ordner: direkt hinein speichern (Zugriff ggf. einmal bestätigen) */
+  if(exDir&&$('#exDirN')){try{let pm=await exDir.queryPermission({mode:'readwrite'});if(pm!=='granted')pm=await exDir.requestPermission({mode:'readwrite'});if(pm==='granted')dir=exDir}catch{}}
+  if(!dir)try{if(jobs.length>1&&window.showDirectoryPicker)dir=await showDirectoryPicker({mode:'readwrite'});else if(jobs.length===1&&window.showSaveFilePicker)handle=await showSaveFilePicker({suggestedName:jobs[0].name,types:[{description:ext.toUpperCase()+'-Audio',accept:{[mime]:['.'+ext]}}]})}
   catch(e){if(e.name==='AbortError')return;handle=dir=null}
   const bar=$('#exProg b');$('#exProg').style.display='';$('#exGo').disabled=true;let clipped=0;
   try{for(let j=0;j<jobs.length;j++){const jb=jobs[j],pg=f=>bar.style.width=((j+f)/jobs.length*100)+'%';pg(.02);
@@ -2693,7 +2709,7 @@ async function doExport(o){lsSet('export',{fmt:o.fmt,tr:o.tr,ch:String(o.ch),sr:
         const e=enc.flush();if(e.length)await sink.write(new Uint8Array(e))}
       else{const bits=+o.fmt.slice(3);await sink.write(wavHeader(Math.max(1,Math.round((to-from)*o.sr)),o.ch,o.sr,bits));await renderChunks(jb.ts,from,to,o.sr,o.ch,jb.ign,async chs=>{peak(chs);await sink.write(wavChunk(chs,bits))},pg)}
       await sink.close();if(pk>1)clipped=Math.max(clipped,lin2db(pk));pg(1)}
-    closeModal();toast((jobs.length>1?jobs.length+' Dateien':'„'+(handle?handle.name:jobs[0].name)+'“')+' exportiert'+(clipped>0?` · Achtung: Mix übersteuert um ${fmtDb(clipped)} dB – vorher normalisieren`:''),clipped>0?6000:3000)}
+    closeModal();toast((jobs.length>1?jobs.length+' Dateien':'„'+(handle?handle.name:jobs[0].name)+'“')+' exportiert'+(dir?` nach …/${dir.name}/`:'')+(clipped>0?` · Achtung: Mix übersteuert um ${fmtDb(clipped)} dB – vorher normalisieren`:''),clipped>0?6000:3000)}
   catch(e){console.error(e);toast('Export fehlgeschlagen: '+e.message,5000);$('#exGo').disabled=false}}
 
 /* Projektdateien heißen .podcast; die frühere Endung .aeproj (gleicher Inhalt) bleibt lesbar, wird aber nicht mehr geschrieben oder angezeigt */
@@ -2709,10 +2725,10 @@ function renameProject(){const pn=$('#pname');if(pn.querySelector('input'))retur
   inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true);inp.onclick=e=>e.stopPropagation()}
 function updTitle(){const n=S.projName||'Unbenannt';if($('#pname input'))return;$('#pname').innerHTML=esc(n)+(S.dirty&&S.tracks.length?'<b title="Ungespeicherte Änderungen">•</b>':'');document.title=(S.dirty&&S.tracks.length?'• ':'')+n+' – Podcast Editor'}
 /* Projektdatei stückweise schreiben (Kopf, dann jeden Block) – nie das ganze Projekt auf einmal im Speicher */
-async function writeProject(write,onp){const order=[],tracks=[];let off=0;
-  for(const t of S.tracks){tracks.push({id:t.id,name:t.name,off:t.off,vol:t.vol,pan:t.pan,mute:t.mute,solo:t.solo,color:t.color,h:t.h,cuts:t.cuts||[],env:t.env||[],log:t.log||[],lock:!!t.lock,umm:t.umm||null,clr:t.clr||[],ch:t.ch.map(s=>{const o={o:off,n:s.length};off+=s.length*4;order.push(s);return o}),
+async function writeProject(write,onp,only){const order=[],tracks=[];let off=0;
+  for(const t of only||S.tracks){tracks.push({id:t.id,name:t.name,off:t.off,vol:t.vol,pan:t.pan,mute:t.mute,solo:t.solo,color:t.color,h:t.h,cuts:t.cuts||[],env:t.env||[],log:t.log||[],lock:!!t.lock,umm:t.umm||null,clr:t.clr||[],ch:t.ch.map(s=>{const o={o:off,n:s.length};off+=s.length*4;order.push(s);return o}),
     hid:(t.hid||[]).map(h=>({gid:h.gid,tag:h.tag,efx:h.efx,at:h.at,len:h.len,clr:h.clr||[],env:h.env||[],txt:h.txt||null,ch:h.seg.map(s=>{const o={o:off,n:s.length};off+=s.length*4;order.push(s);return o})}))})}
-  const head={app:'Audio Editor',v:1,sr:SR,saved:new Date().toISOString(),tid:TID,mid:MID,sel:S.sel,view:S.view,sync:S.sync,marks:S.marks,notes:S.notes,subs:S.subs,subLink:S.subLink||'spk',lanes:S.lanesOn,noise:S.noise?{dur:S.noise.dur,pow:Array.from(S.noise.pow)}:null,tracks};
+  const head={app:'Audio Editor',v:1,sr:SR,saved:new Date().toISOString(),tid:TID,mid:MID,sel:S.sel,view:S.view,sync:S.sync,...(only?{kind:'tracks',marks:[],notes:[],subs:[]}:{marks:S.marks,notes:S.notes,subs:S.subs}),subLink:S.subLink||'spk',lanes:S.lanesOn,noise:S.noise?{dur:S.noise.dur,pow:Array.from(S.noise.pow)}:null,tracks};
   const js=new TextEncoder().encode(JSON.stringify(head)),pre=new Uint8Array(16);pre.set(new TextEncoder().encode(PMAGIC));new DataView(pre.buffer).setUint32(8,js.length,true);
   await write(pre);await write(js);await write(new Uint8Array((4-(16+js.length)%4)%4));let done=0;
   /* Audio in 8-MB-Paketen schreiben: nach vielen Schnitten besteht eine Spur aus tausenden kleinen Blöcken – einzeln geschrieben dauert das Minuten */
@@ -2727,16 +2743,47 @@ async function saveProject(as){if(!S.tracks.length)return toast('Noch keine Spur
     else{const blob=await projectBlob();size=blob.size;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);S.projName=name.replace(PEXT_RE,'')}
     S.dirty=false;updTitle();lsSet('exName',S.projName);toast(`Projekt „${S.projName}“ gespeichert · ${nf(size/1048576,1)} MB`)}
   catch(e){console.error(e);toast('Speichern fehlgeschlagen: '+e.message+' – die Datei ist evtl. leer, bitte erneut speichern',7000)}finally{setBusy(false)}}
+/* Nur eine Spur als .podcast speichern (Audio, Hüllkurve, Schnitte, Farben, ausgeblendete Stellen) – z. B. Anfangsmusik für spätere Folgen */
+async function saveTrack(t){if(!t||!tLen(t))return toast('Erst eine Audiospur anklicken');if(R.on||S.busy)return;const name=safeName(t.name)+PEXT;let h=null;
+  if(window.showSaveFilePicker){try{h=await showSaveFilePicker({suggestedName:name,...(S.projHandle?{startIn:S.projHandle}:{}),types:[{description:'Podcast-Editor-Spur',accept:{'application/octet-stream':[PEXT]}}]})}catch(e){if(e.name==='AbortError')return;h=null}}
+  setBusy(true,'Speichere Spur …');try{let size;
+    if(h){const w=await h.createWritable();try{size=await writeProject(x=>w.write(x),progress,[t]);await w.close()}catch(e){try{await w.abort()}catch{}throw e}}
+    else{const parts=[];size=await writeProject(x=>{parts.push(x)},progress,[t]);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    toast(`Spur „${t.name}“ gespeichert · ${nf(size/1048576,1)} MB – in einem anderen Projekt über „Importieren“ einfügen`,5000)}
+  catch(e){console.error(e);toast('Speichern fehlgeschlagen: '+e.message,6000)}finally{setBusy(false)}}
+/* Menü beim Darüberfahren (kurz verzögert); schließt, wenn die Maus Knopf und Menü verlässt */
+let HM=null;function hoverMenuClose(now){if(!HM)return;clearTimeout(HM.t);if(now){if(HM.open)hideCtx();HM=null;return}HM.t=setTimeout(()=>{if(HM&&HM.open)hideCtx();HM=null},250)}
+function hoverMenu(btn,open){btn.addEventListener('mouseenter',()=>{if(HM&&HM.btn===btn){clearTimeout(HM.t);return}hoverMenuClose(true);HM={btn,open:false,t:setTimeout(()=>{if(!HM||S.busy)return;open();HM.open=true},350)}});
+  btn.addEventListener('mouseleave',e=>{if(HM&&HM.btn===btn&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#ctx')))hoverMenuClose()})}
+$('#ctx').addEventListener('mouseenter',()=>{if(HM)clearTimeout(HM.t)});$('#ctx').addEventListener('mouseleave',e=>{if(HM&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#bSave')))hoverMenuClose()});
+function saveMenu(){const r=$('#bSave').getBoundingClientRect(),t=byId(S.focus)&&tLen(byId(S.focus))?byId(S.focus):S.tracks.find(x=>x.sel&&tLen(x));
+  ctxMenu(r.left,r.bottom+6,[[S.projHandle?`Speichern <span style="opacity:.55">· überschreibt „${esc(S.projHandle.name)}“</span>`:'Ganzes Projekt speichern …',()=>saveProject(false),'Strg+S',S.tracks.length>0,'Alle Spuren mit Kapiteln, Kommentaren und Untertiteln als .podcast-Datei – ein Klick auf das Symbol macht dasselbe'],
+    ['Projekt speichern unter …',()=>saveProject(true),'Strg+Shift+S',S.tracks.length>0,'Als neue Datei mit anderem Namen oder an anderem Ort'],'-',
+    [t?`Aktuelle Spur „${esc(t.name)}“ speichern …`:'Aktuelle Spur speichern …',()=>saveTrack(t),'',!!t,'Nur diese Audiospur samt Hüllkurve, Schnitten und Farben – z. B. die Anfangsmusik. In einem anderen Projekt über „Importieren“ als Spur einfügen.']])}
+/* Spuren aus einer .podcast-Datei ins offene Projekt einfügen (Kapitel, Kommentare, Untertitel der Datei bleiben draußen) */
+async function addTracksFrom(file){if(!editable())return;let r;setBusy(true,'Lese „'+file.name+'“ …');try{r=await readProjectFile(file)}catch(e){setBusy(false);return toast('Lesen fehlgeschlagen: '+e.message,5000)}setBusy(false);
+  const T=r.tracks.filter(t=>tLen(t));if(!T.length)return toast('Keine Audiospuren in „'+file.name+'“');const o0=Math.min(...T.map(t=>t.off)),cur=S.sel.a;
+  modal(`<h3>Spuren einfügen</h3><div class="hint" style="margin-bottom:8px">aus „${esc(file.name)}“</div>
+    <div class="fld"><label>Welche Spuren?</label>${T.map((t,i)=>`<label class="fchk"><input type="checkbox" data-i="${i}" checked> ${esc(t.name)} <span style="opacity:.55">· ${fmtShort(tLen(t)/SR)}${t.env&&t.env.length?' · mit Hüllkurve':''}</span></label>`).join('')}</div>
+    <div class="fld"><label>Wohin?</label><label class="fchk"><input type="radio" name="ptPos" value="orig" checked> Wie in der Datei (ab ${fmtT(o0)})</label><label class="fchk"><input type="radio" name="ptPos" value="cur"> Ab dem Cursor (${fmtT(cur)})</label></div>
+    <div class="hint">Kapitel, Kommentare und Untertitel aus der Datei werden nicht übernommen.</div><div class="btns"><button id="ptN">Abbrechen</button><button class="primary" id="ptY">Einfügen</button></div>`);
+  $('#ptN').onclick=closeModal;$('#ptY').onclick=()=>{const pick=$$('#modal input[data-i]').filter(c=>c.checked).map(c=>T[+c.dataset.i]);if(!pick.length)return toast('Keine Spur ausgewählt');
+    const atCur=$('#modal input[name=ptPos]:checked').value==='cur',sh=atCur?cur-Math.min(...pick.map(t=>t.off)):0;closeModal();pushUndo('Spuren einfügen');S.tracks.forEach(x=>x.sel=false);
+    const add=pick.map(t=>newTrack({name:t.name,ch:t.ch,off:Math.max(0,t.off+sh),vol:t.vol||0,pan:t.pan||0,cuts:t.cuts||[],env:(t.env||[]).map(q=>({...q})),clr:t.clr||[],hid:t.hid||[],log:t.log||[],h:t.h,umm:t.umm||null,sel:true}));
+    S.tracks.push(...add);S.focus=add[add.length-1].id;subForget();changed(true);toast(add.length===1?`Spur „${add[0].name}“ eingefügt`:`${add.length} Spuren eingefügt`)}}
 async function openProjectPicker(){if(window.showOpenFilePicker){try{const[h]=await showOpenFilePicker({types:[{description:'Podcast-Editor-Projekt',accept:{'application/octet-stream':[PEXT,'.aeproj']}}]});return openProject(await h.getFile(),h)}catch(e){if(e.name==='AbortError')return}}
   const f=el('input');f.type='file';f.accept=PEXT+',.aeproj';f.onchange=()=>f.files[0]&&openProject(f.files[0],null);f.click()}
-async function openProject(file,handle){if(!editable())return;if(S.tracks.length&&S.dirty&&!await confirmBox('Projekt öffnen?','Die aktuellen Spuren werden ersetzt. Ungespeicherte Änderungen gehen verloren (Strg+S speichert vorher).','Öffnen'))return;
-  setBusy(true,'Öffne Projekt …');try{const hb=await file.slice(0,16).arrayBuffer();if(new TextDecoder().decode(new Uint8Array(hb,0,8))!==PMAGIC)throw new Error('Keine Podcast-Editor-Projektdatei');
+/* Projektdatei lesen: Kopf + Spuren (jeder Kanal einzeln, nie die ganze Datei doppelt im Speicher) */
+async function readProjectFile(file){const hb=await file.slice(0,16).arrayBuffer();if(new TextDecoder().decode(new Uint8Array(hb,0,8))!==PMAGIC)throw new Error('Keine Podcast-Editor-Projektdatei');
     const jl=new DataView(hb).getUint32(8,true),head=JSON.parse(await file.slice(16,16+jl).text());let ds=16+jl;ds+=(4-ds%4)%4;
     /* jeden Kanal einzeln lesen → nie die ganze Datei doppelt im Speicher */
     const tracks=[];for(const t of head.tracks){const ch=[];for(const c of t.ch)ch.push(new Float32Array(await file.slice(ds+c.o,ds+c.o+c.n*4).arrayBuffer()));progress(tracks.length/head.tracks.length);
       let chs=ch;if(head.sr!==SR)chs=await resample(ch,head.sr,SR);
       const hid=[];for(const h of t.hid||[]){let sg=[];for(const c of h.ch)sg.push(new Float32Array(await file.slice(ds+c.o,ds+c.o+c.n*4).arrayBuffer()));if(head.sr!==SR)sg=await resample(sg,head.sr,SR);hid.push({...h,ch:undefined,seg:sg.map(sq)})}
       tracks.push({...t,ch:chs.map(sq),hid,sel:false,cuts:t.cuts||[],env:t.env||[]})}
+  return{head,tracks}}
+async function openProject(file,handle){if(!editable())return;if(S.tracks.length&&S.dirty&&!await confirmBox('Projekt öffnen?','Die aktuellen Spuren werden ersetzt. Ungespeicherte Änderungen gehen verloren (Strg+S speichert vorher).','Öffnen'))return;
+  setBusy(true,'Öffne Projekt …');try{const{head,tracks}=await readProjectFile(file);
     stopAll();S.tracks=tracks;TID=Math.max(head.tid||1,...tracks.map(t=>t.id+1));MID=Math.max(head.mid||1,1);for(const k of TKEYS)S[k]=(head[k]||[]).map(x=>({...x}));
     MID=Math.max(MID,...TKEYS.flatMap(k=>S[k].map(x=>x.id+1)));S.sel=head.sel||{a:0,b:0};S.view=head.view||S.view;S.noise=head.noise?{dur:head.noise.dur,pow:Float32Array.from(head.noise.pow)}:null;
     S.subLink=head.subLink||'spk';if(head.lanes){S.lanesOn=head.lanes;lsSet('lanes',S.lanesOn)}S.undo=[];S.redo=[];S.tsel=null;S.focus=null;{const old=/\.aeproj$/i.test(file.name);S.projHandle=old?null:handle||null;S.projOld=old?handle||null:null}S.projName=file.name.replace(PEXT_RE,'');S.sid=null;/* eigene Sitzung im Verlauf */
@@ -2744,7 +2791,10 @@ async function openProject(file,handle){if(!editable())return;if(S.tracks.length
   catch(e){setBusy(false);console.error(e);toast('Öffnen fehlgeschlagen: '+e.message,5000)}}
 
 /* ---- Automatische Sicherung in einen lokalen Ordner ---- */
-const BK=(()=>{const s=lsGet('backup',{}),b=Object.assign({on:true,min:5,keep:5},s);if(!s.v2){b.on=true;b.v2=1;lsSet('backup',{...b})}return b})();/* standardmäßig an (einmalige Umstellung) */
+const BK=(()=>{const s=lsGet('backup',{}),b=Object.assign({on:true,min:5,keep:5},s);if(!s.v2){b.on=true;b.v2=1;lsSet('backup',{...b})}/* standardmäßig an (einmalige Umstellung) */
+  if(!Array.isArray(b.ages)){b.ages=[5,15,30,60,1440];b.all=b.keep===0}return b})();
+/* Behalten: immer die neueste Sicherung, dazu je Haken die neueste, die mindestens so alt ist (z. B. „vor 1 Std.“). all = nichts löschen */
+const BK_AGES=[[5,'vor 5 Min.'],[15,'vor 15 Min.'],[30,'vor 30 Min.'],[60,'vor 1 Std.'],[1440,'vor 24 Std.']];
 const projBytes=()=>S.tracks.reduce((s,t)=>s+tLen(t)*t.ch.length*4,0);
 const fmtMB=b=>b>=1e9?nf(b/1e9,1)+' GB':Math.max(1,Math.round(b/1e6))+' MB';
 async function updStore(){const el2=$('#storeInfo');if(!el2)return;let used=null;try{const e=await navigator.storage.estimate();used=e.usage}catch{}
@@ -2754,10 +2804,21 @@ async function clearStore(){if(!await confirmBox('Browser-Zwischenspeicher leere
 /* „vor 3 Min.“ – wie lange die letzte Sicherung her ist */
 function bkAgo(){if(!bkLast)return null;const m=Math.floor((Date.now()-bkLast)/60000);return m<1?'gerade eben':m<60?`vor ${m} Min.`:m<60*24?`vor ${Math.floor(m/60)} Std.${m%60?' '+(m%60)+' Min.':''}`:'vor '+Math.floor(m/1440)+(m<2880?' Tag':' Tagen')}
 setInterval(()=>{try{updBk()}catch{}},30000);/* Anzeige frisch halten */
-const saveBk=()=>lsSet('backup',{on:BK.on,min:BK.min,keep:BK.keep,v2:1});
+const saveBk=()=>lsSet('backup',{on:BK.on,min:BK.min,ages:BK.ages,all:!!BK.all,v2:1});
+function bkKeepTxt(){if(BK.all)return'alle';const a=BK_AGES.filter(([m])=>BK.ages.includes(m)).map(([m])=>m),mi=a.filter(m=>m<60),h=a.filter(m=>m>=60).map(m=>m/60);if(!a.length)return'nur die neueste';
+  return'neueste + '+[mi.length?mi.join(', ')+' Min.':'',h.length?h.join(', ')+' Std.':''].filter(Boolean).join(', ')}
+function updKeepBtn(){const b=$('#bkKeepB');if(b)b.innerHTML=`<span>${bkKeepTxt()}</span>${I.chev}`}
+/* Menü mit Checkboxen (Stil wie die Auswahllisten des Design-Systems); bleibt beim Anhaken offen */
+function bkKeepMenu(){let m=$('#bkKeepDD');if(m){m.remove();$('#bkKeepB').classList.remove('ds-open');return}const b=$('#bkKeepB'),r=b.getBoundingClientRect();b.classList.add('ds-open');m=el('div','ds-dd bkdd');m.id='bkKeepDD';
+  const row=(txt,on,tip,fn,dis)=>{const l=el('label','fchk'+(dis?' dis':''));const c=el('input');c.type='checkbox';c.checked=on;c.disabled=!!dis;c.onchange=()=>{fn(c.checked);saveBk();updKeepBtn();updBk();bkKeepMenu();bkKeepMenu()};l.append(c,document.createTextNode(' '+txt));l.dataset.tip=tip;m.append(l)};
+  m.append(el('div','grp','Zusätzlich zur neuesten behalten:'));
+  for(const[min,txt]of BK_AGES)row(txt,BK.all||BK.ages.includes(min),`Behält zusätzlich die neueste Sicherung, die mindestens ${txt.replace('vor ','')} alt ist – um zu einem früheren Stand zurückzukehren, wenn dir ein Fehler erst später auffällt.`,on=>{BK.ages=on?[...new Set([...BK.ages,min])].sort((x,y)=>x-y):BK.ages.filter(x=>x!==min)},BK.all);
+  m.append(el('hr'));row('Alle behalten (nichts löschen)',!!BK.all,'Löscht nie eine Sicherung. Achtung: Bei großen Projekten füllt das schnell die Festplatte.',on=>{BK.all=on});
+  document.body.append(m);m.style.minWidth=r.width+'px';const h=m.offsetHeight;m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=(innerHeight-r.bottom-10>=h?r.bottom+4:Math.max(8,r.top-h-4))+'px'}
+document.addEventListener('mousedown',e=>{const m=$('#bkKeepDD');if(m&&!m.contains(e.target)&&!e.target.closest('#bkKeepB')){m.remove();$('#bkKeepB').classList.remove('ds-open')}},true);
 const fmtStamp=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}-${String(d.getMinutes()).padStart(2,'0')}-${String(d.getSeconds()).padStart(2,'0')}`;
 async function bkInit(){if(!window.showDirectoryPicker){$('#bkInfo').textContent='Automatische Sicherung braucht Chrome oder Edge.';$$('#secBk input,#secBk select,#secBk button').forEach(x=>x.disabled=true);return}
-  bkDir=(await idb.get('bkdir'))||null;if(bkDir&&BK.on)bkNeed=!(await bkPerm(false));$('#bkOn').checked=BK.on;$('#bkMin').value=String(BK.min);$('#bkKeep').value=String(BK.keep);bkSchedule();updBk()}
+  bkDir=(await idb.get('bkdir'))||null;if(bkDir&&BK.on)bkNeed=!(await bkPerm(false));$('#bkOn').checked=BK.on;$('#bkMin').value=String(BK.min);updKeepBtn();bkSchedule();updBk()}
 async function bkPick(){try{bkDir=await showDirectoryPicker({id:'ae-backup',mode:'readwrite'});await idb.set('bkdir',bkDir);bkNeed=false;BK.on=true;$('#bkOn').checked=true;saveBk();bkSchedule();updBk();toast('Sicherungsordner: '+bkDir.name);S.dirtyBk=true;runBackup(false)}catch(e){if(e.name!=='AbortError')toast(e.message);updBk()}}
 async function bkPerm(ask){if(!bkDir)return false;try{let p=await bkDir.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await bkDir.requestPermission({mode:'readwrite'});return p==='granted'}catch{return false}}
 function bkSchedule(){clearInterval(bkT);if(BK.on)bkT=setInterval(()=>runBackup(false),BK.min*60000)}
@@ -2766,9 +2827,13 @@ async function runBackup(manual){if(bkBusy){if(manual)toast('Eine Sicherung läu
   if(!await bkPerm(manual)){bkNeed=true;updBk();return}bkNeed=false;
   $('#bAuto').classList.add('run');bkBusy=true;const base=safeName(S.projName||'Unbenannt')+' Backup ',nm=base+fmtStamp(new Date())+PEXT;let w=null,made=false;
   try{const fh=await bkDir.getFileHandle(nm,{create:true});made=true;w=await fh.createWritable();await writeProject(x=>w.write(x));await w.close();w=null;S.dirtyBk=false;bkLast=Date.now();lsSet('bkLast',bkLast);
-    /* Aufräumen: leere Dateien (abgebrochene Sicherungen) entfernen und nicht mitzählen, dann nur die neuesten BK.keep behalten */
-    if(BK.keep>0){const list=[];for await(const[n,h]of bkDir.entries())if(h.kind==='file'&&n.startsWith(base)&&PEXT_RE.test(n)&&n!==nm){let sz=1;try{sz=(await h.getFile()).size}catch{}if(sz===0){try{await bkDir.removeEntry(n)}catch{}}else list.push(n)}
-      list.push(nm);list.sort();while(list.length>BK.keep){const x=list.shift();if(x!==nm)await bkDir.removeEntry(x)}}
+    /* Aufräumen: leere Dateien (abgebrochene Sicherungen) entfernen; behalten werden die neueste und je Haken die neueste, die mindestens so alt ist.
+       Das Alter steht im Dateinamen; Dateien ohne lesbare Zeit bleiben sicherheitshalber liegen */
+    if(!BK.all){const list=[];for await(const[n,h]of bkDir.entries())if(h.kind==='file'&&n.startsWith(base)&&PEXT_RE.test(n)&&n!==nm){let sz=1;try{sz=(await h.getFile()).size}catch{}if(sz===0){try{await bkDir.removeEntry(n)}catch{}}else list.push(n)}
+      const stamp=n=>{const m=/(\d{4})-(\d\d)-(\d\d) (\d\d)-(\d\d)-(\d\d)\.\w+$/.exec(n);return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime():null};
+      const now=Date.now(),L=list.map(n=>({n,t:stamp(n)})).filter(x=>x.t!=null).sort((x,y)=>y.t-x.t),keep=new Set();
+      for(const a of BK.ages){const c=L.find(x=>x.t<=now-a*60000+30000);if(c)keep.add(c.n)}/* 30 s Spielraum: die Sicherung von vor genau 5 Min. zählt mit */
+      for(const x of L)if(!keep.has(x.n))await bkDir.removeEntry(x.n)}
     updBk();if(manual)toast('Backup gespeichert: '+nm,3500)}
   catch(e){console.warn(e);if(w){try{await w.abort()}catch{}}if(made){try{await bkDir.removeEntry(nm)}catch{}}/* keine leere Datei zurücklassen */
     setStatus('Backup fehlgeschlagen: '+e.message);toast('Sicherung fehlgeschlagen: '+e.message,6000)}
@@ -2796,9 +2861,9 @@ async function toggleAutoBk(){if(!window.showDirectoryPicker)return toast('Autom
 /* Zustand der Sicherung in der Überschrift (sichtbar, wenn der Abschnitt eingeklappt ist) */
 function updBkSt(){const e=$('#secBk .bkst');if(!e)return;const no=!window.showDirectoryPicker,[c,t]=no?['off','in diesem Browser nicht verfügbar']:!BK.on?['bad','aus']:!bkDir?['bad','kein Ordner gewählt']:bkNeed?['warn','Zugriff erlauben']:['ok',bkLast?`letzte Sicherung ${bkAgo()}`:`aktiv · noch keine Sicherung`];
   e.className='r bkst '+c;e.innerHTML=`<i></i>${t}`}
-function updBk(){updBkIcon();updBkSt();const b=$('#bkDirB');if(!b)return;b.textContent=bkNeed?'Zugriff erlauben':bkDir?'📁 '+bkDir.name:'Ordner wählen …';b.classList.toggle('on',bkNeed);
+function updBk(){updBkIcon();updBkSt();const b=$('#bkDirB');if(!b)return;b.textContent=bkNeed?'Zugriff erlauben':bkDir?'📁 …/'+bkDir.name+'/':'Ordner wählen …';b.title=bkDir&&!bkNeed?`Sicherungsordner „${bkDir.name}“ – den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus · Klick: anderen Ordner wählen`:'';b.classList.toggle('on',bkNeed);
   const tm=bkLast?new Date(bkLast).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):null;
-  const pb=projBytes(),est=pb?`<br>Je Sicherung ca. <b>${fmtMB(pb)}</b> · belegt höchstens ca. <b>${BK.keep?fmtMB(pb*BK.keep):'unbegrenzt'}</b>${!BK.keep?' <span class="warn">(„alle behalten“ kann die Festplatte füllen)</span>':''}`:'';
+  const pb=projBytes(),est=pb?`<br>Je Sicherung ca. <b>${fmtMB(pb)}</b> · belegt höchstens ca. <b>${!BK.all?fmtMB(pb*(1+BK.ages.length)):'unbegrenzt'}</b>${BK.all?' <span class="warn">(„alle behalten“ kann die Festplatte füllen)</span>':''}`:'';
   $('#bkInfo').innerHTML=(!bkDir?'Wähle einen Ordner – dort landen die Sicherungen als .podcast-Dateien.':bkNeed?'<span style="color:#f5b942">Sicherung pausiert: Der Browser braucht nach dem Neustart einmal deine Erlaubnis – „Zugriff erlauben“ klicken.</span>':
     (BK.on?`Sichert alle ${BK.min} Min. (nur bei Änderungen)`:'Automatische Sicherung aus')+(tm?`<br>Letzte Sicherung: <b>${bkAgo()}</b> (${tm} Uhr)`:''))+est}
 
@@ -3074,7 +3139,7 @@ $$('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',I[e.dataset.i]));
 $('#bImport').onclick=$('#wImport').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{importFiles(e.target.files);e.target.value=''};
 $('#bNew').onclick=newProject;$('#bPlay').onclick=togglePlay;$('#bPause').onclick=togglePause;$('#bStop').onclick=()=>{if(R.starting)R.cancel=true;else if(R.on)stopRec();else stopAll()};
-$('#bAuto').onclick=bkMenu;$('#bOpen').onclick=openProjectPicker;$('#bSave').onclick=()=>saveProject(false);$('#pname').onclick=renameProject;$('#bEnv').onclick=toggleEnv;
+$('#bAuto').onclick=bkMenu;$('#bOpen').onclick=openProjectPicker;$('#bSave').onclick=()=>{hoverMenuClose(true);saveProject(false)};hoverMenu($('#bSave'),saveMenu);$('#pname').onclick=renameProject;$('#bEnv').onclick=toggleEnv;
 $('#bRec').onclick=$('#wRec').onclick=toggleRec;$('#wEmpty').onclick=()=>{addTrack();toast('Leeres Projekt – jetzt aufnehmen (R), Dateien hineinziehen, einfügen (Strg+V) oder Kapitel/Untertitel anlegen',5000)};$('#bStart').onclick=()=>moveCur(0);$('#bEnd').onclick=()=>moveCur(projDur());
 $('#bLoop').onclick=()=>{S.loop=!S.loop;updTransport()};$('#bSync').onclick=toggleSync;$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
 $('#bZIn').onclick=()=>zoomAt(1.6);$('#bZOut').onclick=()=>zoomAt(1/1.6);$('#bFit').onclick=fit;$('#bZSel').onclick=zoomSel;$('#bHelp').onclick=showHelp;$('#bExport').onclick=openExport;$('#bAddTrack').onclick=addTrackMenu;
@@ -3144,7 +3209,7 @@ if(Math.min(screen.width||innerWidth,screen.height||innerHeight)<700||innerWidth
         lsSet('secorder',secs().map(x=>x.dataset.k));sec.scrollIntoView({block:'nearest'})};
       addEventListener('pointermove',mv,true);addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);addEventListener('blur',end)})}})();
 $('#bkOn').onchange=e=>{BK.on=e.target.checked;saveBk();if(BK.on&&!bkDir)bkPick();bkSchedule();updBk()};
-$('#bkMin').onchange=e=>{BK.min=+e.target.value;saveBk();bkSchedule();updBk()};$('#bkKeep').onchange=e=>{BK.keep=+e.target.value;saveBk()};
+$('#bkMin').onchange=e=>{BK.min=+e.target.value;saveBk();bkSchedule();updBk()};$('#bkKeepB').onclick=bkKeepMenu;updKeepBtn();$('#bkKeepRow').dataset.tip='Welche Sicherungen bleiben im Ordner? Die neueste immer – dazu je Haken die neueste, die mindestens so alt ist. So kommst du auch an einen Stand von vor einer Stunde oder gestern. <span class="rec"><b>Empfehlung:</b> alle fünf Haken.</span>';
 $('#bStoreClr').onclick=clearStore;updStore();
 $('#bkDirB').onclick=async()=>{if(bkNeed){if(await bkPerm(true)){bkNeed=false;updBk();runBackup(false)}}else bkPick()};$('#bkNow').onclick=()=>runBackup(true);
 (()=>{const box=$('#tsearch'),inp=$('input',box);$('.cl',box).innerHTML=I.x;inp.addEventListener('input',()=>runSearch(inp.value));

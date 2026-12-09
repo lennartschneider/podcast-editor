@@ -90,8 +90,8 @@
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || '') || /Mac OS X/.test(navigator.userAgent) || /[?&]mac=1/.test(location.search);
   if (!mac) return;
   document.documentElement.classList.add('ds-mac');
-  const fix = s => s.replace(/\bStrg\s*\+\s*/g, '⌘').replace(/\bStrg\b/g, '⌘').replace(/\bAlt\s*\+\s*/g, '⌥').replace(/^\s*Alt\s*$/, '⌥');
-  const need = s => s && (s.includes('Strg') || /\bAlt\b/.test(s));
+  const fix = s => s.replace(/\b(Strg|Ctrl)\s*\+\s*/g, '⌘').replace(/\b(Strg|Ctrl)\b/g, '⌘').replace(/\bAlt\s*\+\s*/g, '⌥').replace(/^\s*Alt\s*$/, '⌥');
+  const need = s => s && (/Strg|Ctrl/.test(s) || /\bAlt\b/.test(s));
   const attr = el => { for (const a of ['title', 'data-tip', 'aria-label']) { const v = el.getAttribute && el.getAttribute(a); if (need(v)) { const f = fix(v); if (f !== v) el.setAttribute(a, f); } } };
   const walk = n => {
     if (n.nodeType === 3) { if (need(n.nodeValue)) { const f = fix(n.nodeValue); if (f !== n.nodeValue) n.nodeValue = f; } return; }

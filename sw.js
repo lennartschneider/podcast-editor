@@ -1,7 +1,7 @@
 /* Service Worker des Podcast Editors: macht die App installierbar und startet sie auch ohne Internet.
    Immer erst das Netz fragen, damit neue Versionen sofort ankommen; der Zwischenspeicher dient nur als Rückfall. Fremde Adressen (z. B. cdnjs) fasst er nicht an. */
-const CACHE = 'podcast-editor-app-v3';
-const FILES = ['./', './index.html', './design-system.css', './design-system.js', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3', './icon-maskable-512.png?v=3'];
+const CACHE = 'podcast-editor-app-v4';
+const FILES = ['./', './index.html', './design-system.css', './design-system.js', './lang/en.js', './lang/es.js', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3', './icon-maskable-512.png?v=3'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

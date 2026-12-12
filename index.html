@@ -693,15 +693,15 @@ function invalidate(){dirtyAll=true;schedDraw()}
 function invalidateTrack(t){if(t)dirtyT.add(t.id);schedDraw()}
 /* Wellenform als Bild zwischenspeichern – neu berechnet nur, wenn sich Audio, Ansicht, Größe, Farbe oder Hüllkurve ändern */
 const WAVE=new Map();
-const VIS={mono:true,rim:true};/* Darstellung: einfarbige Welle (statt hellerem Kern), Rand um jede Passage statt weißer Schnittlinien */
+const VIS={mono:true,rim:true};const WTOP=19;/* Welle beginnt unter der Greifleiste (13 px) mit etwas Luft *//* Darstellung: einfarbige Welle (statt hellerem Kern), Rand um jede Passage statt weißer Schnittlinien */
 function waveBitmap(t,w,h,d){const n=tLen(t),aud=audible(t),k=[t.ch[0],t.ch.length,n,t.off,S.view.t0,S.view.pps,w,h,aud,t.color,t.env,t.clr,(t.cuts||[]).join(),VIS.mono];let c=WAVE.get(t.id);
   if(c&&c.k&&c.k.every((v,i)=>v===k[i]))return c.cv;if(!c){c={cv:document.createElement('canvas'),k:null};WAVE.set(t.id,c)}
   const cv=c.cv;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const g=cv.getContext('2d');g.clearRect(0,0,w,h);c.k=k;if(!n)return cv;
   const pps=S.view.pps*d,t0=S.view.t0,X=tm=>(tm-t0)*pps,xa=Math.max(0,Math.floor(X(t.off))),xb=Math.min(w,Math.ceil(X(t.off+n/SR)));if(xb<=xa)return cv;
-  const nc=t.ch.length,lh=h/nc,col=aud?t.color:'#4a4a52',colR=VIS.mono?(aud?t.color:'#4a4a52'):aud?mixHex(t.color,'#ffffff',.38):'#62626a',he=t.env&&t.env.length,spp=SR/pps;
+  const nc=t.ch.length,WT=WTOP*d,lh=(h-WT-3*d)/nc,col=aud?t.color:'#4a4a52',colR=VIS.mono?(aud?t.color:'#4a4a52'):aud?mixHex(t.color,'#ffffff',.38):'#62626a',he=t.env&&t.env.length,spp=SR/pps;
   /* Abschnitte gleicher Farbe (Passagenfarben, sonst Spurfarbe; stumm = grau) */
   const segs=[];{let cx=xa;for(const q of(aud?t.clr||[]:[])){const x0=Math.max(xa,Math.floor(X(t.off+q.a))),x1=Math.min(xb,Math.ceil(X(t.off+q.b)));if(x1<=x0)continue;if(x0>cx)segs.push({x0:cx,x1:x0,col,colR});segs.push({x0,x1,col:q.c,colR:VIS.mono?q.c:mixHex(q.c,'#ffffff',.38)});cx=x1}if(cx<xb)segs.push({x0:cx,x1:xb,col,colR})}
-  for(let ci=0;ci<nc;ci++){const mid=Math.round(lh*ci+lh/2),amp=lh/2-2*d,a=t.ch[ci];
+  for(let ci=0;ci<nc;ci++){const mid=Math.round(WT+lh*ci+lh/2),amp=lh/2-d,a=t.ch[ci];
     if(spp<1){const i0=Math.max(0,Math.floor((t0+xa/pps-t.off)*SR)-1),i1=Math.min(n-1,Math.ceil((t0+xb/pps-t.off)*SR)+1),win=a.slice(i0,i1+1);/* nur das sichtbare Stück holen */
       for(const sg of segs){g.save();g.beginPath();g.rect(sg.x0,0,sg.x1-sg.x0,h);g.clip();
       g.strokeStyle=sg.col;g.lineWidth=Math.max(1,d);g.beginPath();for(let i=i0;i<=i1;i++){const x=X(t.off+i/SR),y=mid-clamp(win[i-i0]*envAt(t,i/SR),-1.05,1.05)*amp;i===i0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();
@@ -712,7 +712,7 @@ function waveBitmap(t,w,h,d){const n=tLen(t),aud=audible(t),k=[t.ch[0],t.ch.leng
       Y1[i]=Math.floor(mid-Math.min(STmx,1)*amp);Y2[i]=Math.ceil(mid-Math.max(STmn,-1)*amp);RM[i]=Math.sqrt(STms)*amp}
     /* Digitale Stille (exakt 0, z. B. Lücke nach dem Verschieben) ab 0,1 s als LEERE zeichnen – wie außerhalb der Spur, ohne Wellenlinie.
        Nur wenn sie an einen Schnitt grenzt: Stille mitten in einer Passage ist eine Pause und soll nicht wie eine Trennung aussehen */
-    {const minPx=Math.max(2,.1*pps),cx=(t.cuts||[]).map(c=>X(t.off+c)-xa),atCut=(i,j)=>cx.some(x=>x>=i-2&&x<=j+2);for(let i=0;i<N;){if(!Z[i]){i++;continue}let j=i;while(j<N&&Z[j])j++;if(j-i>=minPx&&atCut(i,j)){for(let k=i;k<j;k++)FL[k]=0;const y0=Math.round(lh*ci);g.fillStyle='#0c0c0d';g.fillRect(xa+i,y0,j-i,Math.round(lh));g.fillStyle='#26262b';g.fillRect(xa+i,mid,j-i,1)}i=j}}
+    {const minPx=Math.max(2,.1*pps),cx=(t.cuts||[]).map(c=>X(t.off+c)-xa),atCut=(i,j)=>cx.some(x=>x>=i-2&&x<=j+2);for(let i=0;i<N;){if(!Z[i]){i++;continue}let j=i;while(j<N&&Z[j])j++;if(j-i>=minPx&&atCut(i,j)){for(let k=i;k<j;k++)FL[k]=0;const y0=Math.round(WT+lh*ci);g.fillStyle='#0c0c0d';g.fillRect(xa+i,y0,j-i,Math.round(lh));g.fillStyle='#26262b';g.fillRect(xa+i,mid,j-i,1)}i=j}}
     for(const sg of segs){g.fillStyle=sg.col;g.beginPath();for(let i=sg.x0-xa;i<sg.x1-xa;i++)if(FL[i])g.rect(xa+i,Y1[i],1,Math.max(1,Y2[i]-Y1[i]));g.fill();
       g.fillStyle=sg.colR;g.beginPath();for(let i=sg.x0-xa;i<sg.x1-xa;i++)if(FL[i]&&RM[i]>=1){const r1=Math.max(Y1[i],mid-RM[i]),r2=Math.min(Y2[i],mid+RM[i]);if(r2>r1)g.rect(xa+i,r1,1,r2-r1)}g.fill()}
     g.fillStyle='#ff4d4dcc';g.beginPath();let any=false;for(let i=0;i<N;i++)if(FL[i]&2){g.rect(xa+i,mid-amp,1,amp*2);any=true}if(any)g.fill()}
@@ -724,12 +724,12 @@ function drawTrack(t){const r=ROWS.get(t.id);if(!r)return;const cv=r.cv,W=cv.cli
   const g=cv.getContext('2d');g.fillStyle='#0c0c0d';g.fillRect(0,0,w,h);
   const pps=S.view.pps*d,t0=S.view.t0,n=tLen(t),X=tm=>(tm-t0)*pps;
   const xa=Math.max(0,Math.floor(X(t.off))),xb=Math.min(w,Math.ceil(X(t.off+n/SR)));
-  if(n&&xb>xa){const bg=t.sel?'#1a1a1e':'#151517',aud=audible(t),tint=c=>aud?mixHex(bg,c,t.sel?.07:.05):bg;/* Hintergrund dezent in Spur- bzw. Passagenfarbe getönt (wie die Untertitel, nur schwächer, damit die Wellenform lesbar bleibt); stumm = grau */
+  if(n&&xb>xa){const bg=t.sel?'#1a1a1e':'#151517',aud=audible(t),tint=c=>'#0c0c0d';/* Passagen ohne eigenen Hintergrund: nur Rahmen und Welle *//* Hintergrund dezent in Spur- bzw. Passagenfarbe getönt (wie die Untertitel, nur schwächer, damit die Wellenform lesbar bleibt); stumm = grau */
     g.fillStyle=tint(t.color);g.fillRect(xa,0,xb-xa,h);if(aud)for(const q of t.clr||[]){const x0=Math.max(xa,Math.floor(X(t.off+q.a))),x1=Math.min(xb,Math.ceil(X(t.off+q.b)));if(x1>x0){g.fillStyle=tint(q.c);g.fillRect(x0,0,x1-x0,h)}}}
   const pm=pselOn(),showSel=t.sel&&hasSel()&&!pm,ghost=!t.sel&&S.sync&&hasSel()&&!t.lock&&!pm;let sa=0,sb=0;
   if(showSel||ghost){sa=Math.max(0,Math.floor(X(S.sel.a)));sb=Math.min(w,Math.ceil(X(S.sel.b)));if(sb>sa){g.fillStyle=showSel?'#2b2b31':'#1e1e24';g.fillRect(sa,0,sb-sa,h)}}
-  const nc=t.ch.length,lh=h/nc;
-  for(let c=0;c<nc;c++){if(c>0){g.fillStyle='#232327';g.fillRect(0,Math.round(lh*c),w,1)}g.fillStyle='#26262b';g.fillRect(0,Math.round(lh*c+lh/2),w,1)}
+  const nc=t.ch.length,WT=WTOP*d,lh=(h-WT-3*d)/nc;
+  for(let c=0;c<nc;c++){if(c>0){g.fillStyle='#232327';g.fillRect(0,Math.round(WT+lh*c),w,1)}g.fillStyle='#26262b';g.fillRect(0,Math.round(WT+lh*c+lh/2),w,1)}
   if(n&&xb>xa)g.drawImage(waveBitmap(t,w,h,d),0,0);
   if(showSel&&sb>sa){g.fillStyle='#ffffff16';g.fillRect(sa,0,sb-sa,h)}
   if(pm)for(const q of S.psel)if(q.t===t.id){const x0=Math.max(0,Math.floor(X(q.a))),x1=Math.min(w,Math.ceil(X(q.b)));if(x1>x0){g.fillStyle='#ffffff1c';g.fillRect(x0,0,x1-x0,h)}

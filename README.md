@@ -60,3 +60,5 @@ Audacity-Projekte (`.aup3`, auch größer als 2 GB) liest der Editor mit einem e
 ## Lizenz
 
 [MIT](LICENSE) – frei nutzbar, veränderbar und weitergebbar.
+
+Ausgenommen ist der Ordner `demo/` (Beispielprojekt): Ton, Musik und Texte darin sind urheberrechtlich geschützt und dürfen nur im Editor zum Ausprobieren genutzt werden.

@@ -15,6 +15,8 @@
 *.aup3-shm
 *.srt
 *.vtt
+# Ausnahme: Beispielprojekt zum Ausprobieren (nicht MIT, siehe demo/README.md)
+!demo/*.mp3
 Backups/
 Backup*/
 

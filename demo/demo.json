@@ -1,0 +1,1467 @@
+{
+"name": "Subscribe Now Podcast: Fun Facts",
+"bytes": 10486139,
+"tracks": [
+{
+"file": "intro.mp3",
+"name": {
+"de": "Einleitung",
+"en": "Introduction",
+"es": "Introducción",
+"fr": "Introduction"
+},
+"off": 3.5741,
+"dur": 110.7079,
+"color": "#f472b6",
+"env": []
+},
+{
+"file": "lennart.mp3",
+"name": "Lennart",
+"off": 115.4582,
+"dur": 421.54179999999997,
+"color": "#5b8def",
+"env": [],
+"umm": {
+"vec": [
+17.56,
+12.01,
+8.74,
+8.28,
+11.1,
+10.77,
+5.6,
+-0.25,
+-3.65,
+-3.91,
+-3.13,
+2.81,
+-0.92,
+-9.9,
+-12.73,
+-6.52,
+-1.63,
+-10.43,
+-12.79,
+-11.02
+],
+"st": 3.83
+}
+},
+{
+"file": "robin.mp3",
+"name": "Robin",
+"off": 115.4582,
+"dur": 421.54179999999997,
+"color": "#fb923c",
+"env": [
+{
+"t": 0,
+"db": 0
+},
+{
+"t": 0.2,
+"db": -48
+},
+{
+"t": 1.265,
+"db": -48
+},
+{
+"t": 1.27,
+"db": 0
+},
+{
+"t": 2.93,
+"db": 0
+},
+{
+"t": 3.13,
+"db": -48
+},
+{
+"t": 10.135,
+"db": -48
+},
+{
+"t": 10.14,
+"db": 0
+},
+{
+"t": 11.13,
+"db": 0
+},
+{
+"t": 11.33,
+"db": -48
+},
+{
+"t": 21.995,
+"db": -48
+},
+{
+"t": 22,
+"db": 0
+},
+{
+"t": 42.52,
+"db": 0
+},
+{
+"t": 42.585,
+"db": -15.6
+},
+{
+"t": 42.59,
+"db": 0
+},
+{
+"t": 111.16,
+"db": 0
+},
+{
+"t": 111.36,
+"db": -48
+},
+{
+"t": 112.155,
+"db": -48
+},
+{
+"t": 112.16,
+"db": 0
+},
+{
+"t": 112.43,
+"db": 0
+},
+{
+"t": 112.63,
+"db": -48
+},
+{
+"t": 125.455,
+"db": -48
+},
+{
+"t": 125.46,
+"db": 0
+},
+{
+"t": 127.6,
+"db": 0
+},
+{
+"t": 127.8,
+"db": -48
+},
+{
+"t": 128.675,
+"db": -48
+},
+{
+"t": 128.68,
+"db": 0
+},
+{
+"t": 129.42,
+"db": 0
+},
+{
+"t": 129.6109,
+"db": -45.8
+},
+{
+"t": 129.6159,
+"db": -48
+},
+{
+"t": 130.9574,
+"db": -48
+},
+{
+"t": 130.9624,
+"db": -48
+},
+{
+"t": 131.3013,
+"db": -48
+},
+{
+"t": 131.3063,
+"db": -48
+},
+{
+"t": 132.335,
+"db": -48
+},
+{
+"t": 132.34,
+"db": -48
+},
+{
+"t": 133.08,
+"db": -48
+},
+{
+"t": 133.28,
+"db": -48
+},
+{
+"t": 133.505,
+"db": -48
+},
+{
+"t": 133.51,
+"db": -48
+},
+{
+"t": 133.96,
+"db": -48
+},
+{
+"t": 134.16,
+"db": -48
+},
+{
+"t": 134.175,
+"db": -48
+},
+{
+"t": 134.18,
+"db": -48
+},
+{
+"t": 134.74,
+"db": -48
+},
+{
+"t": 134.94,
+"db": -48
+},
+{
+"t": 135.455,
+"db": -48
+},
+{
+"t": 135.46,
+"db": -48
+},
+{
+"t": 135.81,
+"db": -48
+},
+{
+"t": 136.01,
+"db": -48
+},
+{
+"t": 140.4333,
+"db": -48
+},
+{
+"t": 140.4383,
+"db": -48
+},
+{
+"t": 145.565,
+"db": -48
+},
+{
+"t": 145.57,
+"db": 0
+},
+{
+"t": 210.32,
+"db": 0
+},
+{
+"t": 210.52,
+"db": -48
+},
+{
+"t": 210.745,
+"db": -48
+},
+{
+"t": 210.75,
+"db": 0
+},
+{
+"t": 213.67,
+"db": 0
+},
+{
+"t": 213.845,
+"db": -42
+},
+{
+"t": 213.85,
+"db": 0
+},
+{
+"t": 217.4,
+"db": 0
+},
+{
+"t": 217.455,
+"db": -13.2
+},
+{
+"t": 217.46,
+"db": 0
+},
+{
+"t": 234.11,
+"db": 0
+},
+{
+"t": 234.31,
+"db": -48
+},
+{
+"t": 244.105,
+"db": -48
+},
+{
+"t": 244.11,
+"db": 0
+},
+{
+"t": 244.77,
+"db": 0
+},
+{
+"t": 244.97,
+"db": -48
+},
+{
+"t": 267.615,
+"db": -48
+},
+{
+"t": 267.62,
+"db": 0
+},
+{
+"t": 391.77,
+"db": 0
+},
+{
+"t": 391.97,
+"db": -48
+},
+{
+"t": 397.955,
+"db": -48
+},
+{
+"t": 397.96,
+"db": 0
+},
+{
+"t": 421.29,
+"db": 0
+},
+{
+"t": 421.49,
+"db": -48
+}
+],
+"umm": {
+"vec": [
+23.38,
+24.86,
+14.55,
+15.15,
+11.71,
+5.09,
+0.67,
+0.22,
+-1.79,
+-4.22,
+-3.01,
+-2.49,
+-7.79,
+-9.19,
+-5.88,
+-7.42,
+-7.72,
+-9.9,
+-16.66,
+-19.59
+],
+"st": 0.93
+}
+},
+{
+"file": "musik.mp3",
+"name": {
+"de": "Musik",
+"en": "Music",
+"es": "Música",
+"fr": "Musique"
+},
+"off": 0,
+"dur": 178.3,
+"color": "#4ade80",
+"env": [
+{
+"t": 3.5524,
+"db": 0
+},
+{
+"t": 4.5087,
+"db": -27.6
+},
+{
+"t": 110.2226,
+"db": -27.6
+},
+{
+"t": 112.401,
+"db": -26.2
+},
+{
+"t": 115.0042,
+"db": -9.2
+},
+{
+"t": 116.4652,
+"db": -24.5
+},
+{
+"t": 133.854,
+"db": -41.8
+},
+{
+"t": 178.2523,
+"db": -48
+}
+]
+}
+],
+"marks": [
+{
+"a": 0,
+"b": 0,
+"text": "Intro"
+},
+{
+"a": 115.46,
+"b": 115.46,
+"text": "Was ist Fun Facts?"
+},
+{
+"a": 245.2,
+"b": 245.2,
+"text": "Warum Humor?"
+},
+{
+"a": 349.1,
+"b": 349.1,
+"text": "Daily Show und andere Vorbilder"
+},
+{
+"a": 506.5,
+"b": 506.5,
+"text": "So ist Fun Facts organisiert"
+}
+],
+"notes": [
+{
+"a": 5,
+"b": 30,
+"text": {
+"de": "💡 Musik leiser machen: Drücke H. Die Linie in der Musikspur zeigt, wie die Musik unter der Stimme absinkt – zieh an den Punkten.",
+"en": "💡 Fade the music: press H. The line in the music track shows how the music drops under the voice – drag the points.",
+"es": "💡 Bajar la música: pulsa H. La línea de la pista de música muestra cómo baja bajo la voz: arrastra los puntos.",
+"fr": "💡 Baisser la musique : appuyez sur H. La ligne de la piste musicale montre comment elle baisse sous la voix – faites glisser les points."
+}
+},
+{
+"a": 137.2,
+"b": 157,
+"text": {
+"de": "✂️ Schneiden: Zieh über die Wellenform, um eine Stelle zu markieren, und drücke Entf. Mit „Sync“ (oben) werden alle Spuren gemeinsam gekürzt. Strg+Z macht es rückgängig.",
+"en": "✂️ Cut: drag across the waveform to select a passage and press Delete. With “Sync” (top) all tracks are shortened together. Ctrl+Z undoes it.",
+"es": "✂️ Cortar: arrastra sobre la onda para seleccionar un fragmento y pulsa Supr. Con “Sync” (arriba) se acortan todas las pistas a la vez. Ctrl+Z lo deshace.",
+"fr": "✂️ Couper : glissez sur la forme d’onde pour sélectionner un passage et appuyez sur Suppr. Avec « Sync » (en haut), toutes les pistes sont raccourcies ensemble. Ctrl+Z annule."
+}
+},
+{
+"a": 227,
+"b": 244,
+"text": {
+"de": "🎉 Klang verbessern: Klicke links auf die Spur „Lennart“ und dann rechts auf „Sprache optimieren“. „Vorschau“ lässt dich vorher reinhören.",
+"en": "🎉 Improve the sound: click the “Lennart” track on the left, then “Enhance speech” on the right. “Preview” lets you listen first.",
+"es": "🎉 Mejorar el sonido: haz clic en la pista “Lennart” a la izquierda y luego en “Optimizar voz” a la derecha. “Vista previa” te permite escuchar antes.",
+"fr": "🎉 Améliorer le son : cliquez sur la piste « Lennart » à gauche, puis sur « Optimiser la voix » à droite. « Aperçu » permet d’écouter avant."
+}
+},
+{
+"a": 349.2,
+"b": 374,
+"text": {
+"de": "💡 Transkript: Rechts unten steht der ganze Text. Klick auf eine Zeile springt dorthin, die Suche findet jedes Wort.",
+"en": "💡 Transcript: the full text is at the bottom right. Click a line to jump there; the search finds any word.",
+"es": "💡 Transcripción: el texto completo está abajo a la derecha. Haz clic en una línea para ir allí; la búsqueda encuentra cualquier palabra.",
+"fr": "💡 Transcription : le texte complet se trouve en bas à droite. Cliquez sur une ligne pour y aller ; la recherche trouve chaque mot."
+}
+},
+{
+"a": 514.8,
+"b": 536.5,
+"text": {
+"de": "📢 Fertig? Strg+E exportiert alles als MP3 – die Kapitel kommen gleich mit in die Datei.",
+"en": "📢 Done? Ctrl+E exports everything as an MP3 – including the chapters.",
+"es": "📢 ¿Listo? Ctrl+E lo exporta todo como MP3, con los capítulos incluidos.",
+"fr": "📢 Terminé ? Ctrl+E exporte le tout en MP3 – chapitres compris."
+}
+}
+],
+"subs": [
+{
+"a": 3.57,
+"b": 5.99,
+"text": "Willkommen zu Subscribe Now, dem Podcast über alles,",
+"spk": 0
+},
+{
+"a": 6.01,
+"b": 9.85,
+"text": "was man abonnieren kann. Mein Name ist Lennart Schneider und eigentlich wollte ich die",
+"spk": 0
+},
+{
+"a": 9.87,
+"b": 12.25,
+"text": "heutige Episode erst nächste Woche veröffentlichen,",
+"spk": 0
+},
+{
+"a": 12.27,
+"b": 15.07,
+"text": "aber aus aktuellem Anlass ziehe ich sie mal vor.",
+"spk": 0
+},
+{
+"a": 15.09,
+"b": 18.95,
+"text": "Nachdem gestern nämlich der erste rechtsextreme Ministerpräsident in der Geschichte der",
+"spk": 0
+},
+{
+"a": 18.97,
+"b": 22.83,
+"text": "Bundesrepublik gewählt wurde, fühlen sich wahrscheinlich viele wie ich,",
+"spk": 0
+},
+{
+"a": 22.85,
+"b": 26.71,
+"text": "nämlich enttäuscht, besorgt und auch ziemlich ratlos,",
+"spk": 0
+},
+{
+"a": 26.73,
+"b": 30.05,
+"text": "was man gegen diesen fortschreitenden Rechtsdruck unternehmen kann.",
+"spk": 0
+},
+{
+"a": 30.07,
+"b": 34.93,
+"text": "Mein heutiger Gast ist schon vor langer Zeit in die Offensive gegangen und er hat einen",
+"spk": 0
+},
+{
+"a": 34.95,
+"b": 39.99,
+"text": "kreativen Weg gewählt. Robin Alef ist Aktivist und Geschäftsführer von Fun Facts,",
+"spk": 0
+},
+{
+"a": 40.01,
+"b": 44.65,
+"text": "einer Satireshow, die online erscheint, aber auch live auf Tour geht.",
+"spk": 0
+},
+{
+"a": 44.67,
+"b": 49.27,
+"text": "Mit prominenten Hosts wollen sie Fakten und progressive Positionen in die sozialen Medien",
+"spk": 0
+},
+{
+"a": 49.29,
+"b": 54.27,
+"text": "bringen und damit ein Gegengewicht zu Hetze und Desinformation setzen.",
+"spk": 0
+},
+{
+"a": 54.29,
+"b": 58.73,
+"text": "Wir sprechen darüber, ob man damit wirklich etwas bewegen kann oder ob man nur die",
+"spk": 0
+},
+{
+"a": 58.75,
+"b": 62.25,
+"text": "erreicht, die ohnehin schon überzeugt sind, wie sie damit umgehen,",
+"spk": 0
+},
+{
+"a": 62.27,
+"b": 66.49,
+"text": "dass sie genau die Plattformen bespielen, die sie eigentlich lieber entmachten würden.",
+"spk": 0
+},
+{
+"a": 66.51,
+"b": 71.01,
+"text": "Und ja, es geht auch um Abos, denn sie werden finanziert von ihrer Bande an",
+"spk": 0
+},
+{
+"a": 71.03,
+"b": 74.17,
+"text": "Unterstützern. Aber darum geht's diesmal eher am Rande,",
+"spk": 0
+},
+{
+"a": 74.19,
+"b": 78.37,
+"text": "denn Robin sagt am Ende, dass er Abos eigentlich Scheiße findet.",
+"spk": 0
+},
+{
+"a": 79.09,
+"b": 82.47,
+"text": "Und passend dazu sprechen wir auch noch über einen etwas ungewöhnlichen Teil ihres",
+"spk": 0
+},
+{
+"a": 82.49,
+"b": 85.35,
+"text": "Geschäftsmodells, nämlich Klopapier.",
+"spk": 0
+},
+{
+"a": 85.37,
+"b": 90.41,
+"text": "Aber dazu später mehr. Ich hoffe, dass euch das Gespräch inspiriert und ein wenig",
+"spk": 0
+},
+{
+"a": 90.43,
+"b": 92.15,
+"text": "Hoffnung in diesen Zeiten gibt.",
+"spk": 0
+},
+{
+"a": 92.77,
+"b": 96.19,
+"text": "Und noch ein kleiner Hinweis: Wir haben das Gespräch nämlich schon am 14. Oktober",
+"spk": 0
+},
+{
+"a": 96.21,
+"b": 99.05,
+"text": "aufgenommen, deswegen scherzen wir auch ein bisschen darüber,",
+"spk": 0
+},
+{
+"a": 99.07,
+"b": 102.51,
+"text": "dass die Zeitangaben zu den Live-Events etwas verwirrend sein könnten.",
+"spk": 0
+},
+{
+"a": 102.53,
+"b": 106.23,
+"text": "Unter anderem erwähne ich am Anfang, dass sie für den Grimme Online Award nominiert sind,",
+"spk": 0
+},
+{
+"a": 106.25,
+"b": 109.83,
+"text": "und inzwischen kann ich ergänzen, dass sie dort mit einem Preis für Idee,",
+"spk": 0
+},
+{
+"a": 109.85,
+"b": 112.43,
+"text": "Umsetzung und Community Building ausgezeichnet wurden.",
+"spk": 0
+},
+{
+"a": 113.19,
+"b": 114.05,
+"text": "Also, herzlichen Glückwunsch!",
+"spk": 0
+},
+{
+"a": 115.46,
+"b": 116.16,
+"text": "Hallo Robin!",
+"spk": 1
+},
+{
+"a": 116.51,
+"b": 117.63,
+"text": "Hallo Lennart!",
+"spk": 2
+},
+{
+"a": 118.41,
+"b": 123.35,
+"text": "Ihr habt Fun Facts im März gestartet und jetzt seid ihr schon für den Grimme Online Award",
+"spk": 1
+},
+{
+"a": 123.37,
+"b": 125.41,
+"text": "nominiert. Also erst mal herzlichen Glückwunsch dafür.",
+"spk": 1
+},
+{
+"a": 125.41,
+"b": 126.11,
+"text": "Vielen Dank.",
+"spk": 2
+},
+{
+"a": 126.29,
+"b": 130.93,
+"text": "Ich glaube, viele haben euch schon gesehen, haben schon von dem Projekt gehört.",
+"spk": 1
+},
+{
+"a": 130.95,
+"b": 134.49,
+"text": "Kannst du vielleicht trotzdem mal in drei Sätzen kurz erklären,",
+"spk": 1
+},
+{
+"a": 134.51,
+"b": 135.87,
+"text": "was Fun Facts genau ist?",
+"spk": 1
+},
+{
+"a": 137.21,
+"b": 140.91,
+"text": "Es ist immer schwierig, so ein riesiges Projekt in drei Sätzen zu beschreiben.",
+"spk": 2
+},
+{
+"a": 140.93,
+"b": 145.05,
+"text": "Aber wir haben natürlich … die Idee dahinter ist, ein Late-Night-ähnliches Format",
+"spk": 2
+},
+{
+"a": 145.07,
+"b": 148.37,
+"text": "aufzubauen mit wechselnden prominenten Hosts.",
+"spk": 2
+},
+{
+"a": 148.39,
+"b": 154.33,
+"text": "Die Idee dahinter ist, Nachrichten zu vermitteln oder News-Inhalte zu vermitteln auf eine",
+"spk": 2
+},
+{
+"a": 154.35,
+"b": 157.49,
+"text": "humorige Art und Weise. Denn wir haben uns ein bisschen so gefragt,",
+"spk": 2
+},
+{
+"a": 157.51,
+"b": 161.11,
+"text": "also, die Zielsetzung ist ein bisschen, gegen die Fake News zu arbeiten,",
+"spk": 2
+},
+{
+"a": 161.79,
+"b": 165.09,
+"text": "die überall auf Social Media stattfinden und da natürlich auch Platz einzunehmen.",
+"spk": 2
+},
+{
+"a": 165.11,
+"b": 167.79,
+"text": "Und wir haben uns gedacht: Was haben Rechtsextreme nicht?",
+"spk": 2
+},
+{
+"a": 168.89,
+"b": 175.47,
+"text": "Und wir haben gedacht: Humor. Und wir haben ein wahnsinnig volles Kontaktbuch und kennen viele",
+"spk": 2
+},
+{
+"a": 175.49,
+"b": 179.89,
+"text": "Promis und machen das dann ein bisschen anders, nicht mit einem oder einer Host,",
+"spk": 2
+},
+{
+"a": 179.91,
+"b": 181.67,
+"text": "sondern mit wechselnden Hosts.",
+"spk": 2
+},
+{
+"a": 181.69,
+"b": 188.35,
+"text": "Und wir starten aber auch Kampagnen über diese Folgen,",
+"spk": 2
+},
+{
+"a": 188.37,
+"b": 189.65,
+"text": "die wir aufzeichnen.",
+"spk": 2
+},
+{
+"a": 189.67,
+"b": 193.39,
+"text": "Wir arbeiten mit Organisationen teilweise zusammen und sehen uns auch so ein bisschen als",
+"spk": 2
+},
+{
+"a": 193.41,
+"b": 197.41,
+"text": "Plattform, also Reichweitenverstärkung von Inhalten,",
+"spk": 2
+},
+{
+"a": 197.43,
+"b": 202.13,
+"text": "die schon existieren. Wir arbeiten da zum Beispiel auch sehr eng mit Correctiv zusammen,",
+"spk": 2
+},
+{
+"a": 202.15,
+"b": 206.27,
+"text": "aber auch mit ganz vielen anderen Organisationen. Genau, das Format soll lustig,",
+"spk": 2
+},
+{
+"a": 206.29,
+"b": 212.25,
+"text": "kurzweilig und so ein bisschen angenehmer genießbar sein als so klassische Nachrichten.",
+"spk": 2
+},
+{
+"a": 213.95,
+"b": 216.19,
+"text": "Ich weiß nicht, ob du das auch schon mal gedacht hast,",
+"spk": 2
+},
+{
+"a": 216.21,
+"b": 219.93,
+"text": "meine Güte, wenn ich jetzt die Tagesschau gucke oder die heute-Nachrichten,",
+"spk": 2
+},
+{
+"a": 219.95,
+"b": 223.37,
+"text": "danach habe ich schlechte Laune, das mache ich vielleicht heute mal nicht,",
+"spk": 2
+},
+{
+"a": 223.39,
+"b": 226.29,
+"text": "damit ich noch einen schönen Abend habe. Und Fun Facts soll genau das nicht sein.",
+"spk": 2
+},
+{
+"a": 226.97,
+"b": 228.43,
+"text": "Ich kann das sehr gut nachvollziehen.",
+"spk": 1
+},
+{
+"a": 228.45,
+"b": 230.41,
+"text": "Ich höre es vor allem ganz oft aus meinem Bekanntenkreis,",
+"spk": 1
+},
+{
+"a": 230.43,
+"b": 231.65,
+"text": "dass es vielen Menschen so geht.",
+"spk": 1
+},
+{
+"a": 231.67,
+"b": 236.21,
+"text": "Also ich persönlich schlafe auch gerne mit dem heute-journal-Podcast im Ohr ein und habe",
+"spk": 1
+},
+{
+"a": 236.23,
+"b": 238.91,
+"text": "danach trotzdem jetzt nicht die aller-, allerdesaströseste Laune.",
+"spk": 1
+},
+{
+"a": 238.93,
+"b": 240.89,
+"text": "Aber ich kann das Gefühl sehr gut nachvollziehen.",
+"spk": 1
+},
+{
+"a": 240.61,
+"b": 241.99,
+"text": "Muss man trainieren.",
+"spk": 2
+},
+{
+"a": 242.51,
+"b": 243.77,
+"text": "Ja, genau, richtig.",
+"spk": 1
+},
+{
+"a": 245.27,
+"b": 248.69,
+"text": "Du hast ja gerade auch schon gesagt, dass ihr mit Fun Facts gegen einige",
+"spk": 1
+},
+{
+"a": 248.71,
+"b": 251.51,
+"text": "gesellschaftliche Probleme so einen Gegenpunkt setzen wollt,",
+"spk": 1
+},
+{
+"a": 251.53,
+"b": 256.59,
+"text": "also gesellschaftliche Spaltung, der Rechtsruck, vielleicht auch Klimaleugner und Ähnliches.",
+"spk": 1
+},
+{
+"a": 256.61,
+"b": 260.15,
+"text": "Wann habt ihr denn gemerkt, dass Humor ein Teil der Antwort sein könnte?",
+"spk": 1
+},
+{
+"a": 260.81,
+"b": 264.11,
+"text": "Es war Teil des Konzeptes von vornherein.",
+"spk": 2
+},
+{
+"a": 264.13,
+"b": 268.69,
+"text": "Also wir haben uns halt überlegt, wie man die Angst vor den Krisen so ein bisschen auf",
+"spk": 2
+},
+{
+"a": 268.71,
+"b": 273.79,
+"text": "einer Metaebene nehmen kann, ohne dass man aber die Wahrhaftigkeit hinter unseren",
+"spk": 2
+},
+{
+"a": 273.81,
+"b": 278.37,
+"text": "Aussagen verliert. Also der Facts-Part ist natürlich auch wahnsinnig wichtig oder der",
+"spk": 2
+},
+{
+"a": 278.39,
+"b": 280.01,
+"text": "zentrale Part bei Fun Facts.",
+"spk": 2
+},
+{
+"a": 281.19,
+"b": 284.29,
+"text": "Allerdings, wir haben einfach nach einem Vehikel gesucht,",
+"spk": 2
+},
+{
+"a": 284.31,
+"b": 285.21,
+"text": "wie man das verarbeiten kann.",
+"spk": 2
+},
+{
+"a": 285.23,
+"b": 289.51,
+"text": "Und da hat natürlich auch die Sicht ein bisschen oder der Blick auf die USA geholfen,",
+"spk": 2
+},
+{
+"a": 289.53,
+"b": 294.25,
+"text": "wo Stephen Colbert und Jimmy Kimmel in der Gründungsphase gerade gekündigt wurden.",
+"spk": 2
+},
+{
+"a": 295.09,
+"b": 296.45,
+"text": "Da gab es ja dann noch weitere Entwicklungen.",
+"spk": 2
+},
+{
+"a": 296.47,
+"b": 299.13,
+"text": "Stephen Colbert hat ja mittlerweile ganz aufgehört.",
+"spk": 2
+},
+{
+"a": 299.15,
+"b": 300.69,
+"text": "Jimmy Kimmel ist ja noch dabei.",
+"spk": 2
+},
+{
+"a": 301.83,
+"b": 303.93,
+"text": "Aber das war so ein bisschen so die Motivation.",
+"spk": 2
+},
+{
+"a": 303.95,
+"b": 306.75,
+"text": "Und wir haben uns auch gefragt, also ich erinnere mich noch ziemlich genau an dieses",
+"spk": 2
+},
+{
+"a": 306.77,
+"b": 311.47,
+"text": "Gespräch auch mit Marc-Uwe Kling, der von Anfang an auch dabei war,",
+"spk": 2
+},
+{
+"a": 311.49,
+"b": 314.53,
+"text": "wo wir darüber gesprochen haben, wie konsumierst du eigentlich Nachrichten?",
+"spk": 2
+},
+{
+"a": 314.55,
+"b": 320.61,
+"text": "Und gerade internationale Nachrichten aus den USA haben wir über diese Talkshow-",
+"spk": 2
+},
+{
+"a": 320.63,
+"b": 324.73,
+"text": "und Late-Night-Formate konsumiert, gerade auch über John Oliver.",
+"spk": 2
+},
+{
+"a": 325.41,
+"b": 326.31,
+"text": "Last Week Tonight.",
+"spk": 1
+},
+{
+"a": 325.89,
+"b": 329.27,
+"text": "Und wir haben versucht, uns ein bisschen daran zu orientieren.",
+"spk": 2
+},
+{
+"a": 329.29,
+"b": 330.71,
+"text": "Last Week Tonight, großartig.",
+"spk": 2
+},
+{
+"a": 329.91,
+"b": 331.07,
+"text": "Absolut fantastisch.",
+"spk": 1
+},
+{
+"a": 332.23,
+"b": 334.59,
+"text": "Und da funktioniert das über Humor.",
+"spk": 2
+},
+{
+"a": 334.61,
+"b": 337.07,
+"text": "Und wir haben uns ein bisschen selbst beobachtet und gefragt:",
+"spk": 2
+},
+{
+"a": 337.09,
+"b": 338.41,
+"text": "Warum gucken wir das eigentlich gerne?",
+"spk": 2
+},
+{
+"a": 339.05,
+"b": 342.21,
+"text": "Und das ist einfach, weil es auf eine andere Art aufbereitet ist.",
+"spk": 2
+},
+{
+"a": 342.23,
+"b": 347.95,
+"text": "Und es ist einfacher zu konsumieren, obwohl es genau die gleichen Nachrichten sind,",
+"spk": 2
+},
+{
+"a": 347.97,
+"b": 349.23,
+"text": "die man auch über andere Kanäle hört.",
+"spk": 2
+},
+{
+"a": 349.19,
+"b": 353.61,
+"text": "Da fällt mir lustigerweise ein, eine meiner am schlechtesten bewerteten Studienarbeiten",
+"spk": 1
+},
+{
+"a": 353.63,
+"b": 357.07,
+"text": "war über Satirenachrichten. Ist jetzt schon ein paar Jährchen her,",
+"spk": 1
+},
+{
+"a": 357.09,
+"b": 361.17,
+"text": "aber damals war die Daily Show in den USA nicht mehr brandaktuell,",
+"spk": 1
+},
+{
+"a": 359.31,
+"b": 360.01,
+"text": "Spannend!",
+"spk": 2
+},
+{
+"a": 361.41,
+"b": 365.21,
+"text": "aber selbst da hat man schon gesagt, dass viele Amerikaner ihre Nachrichten vor allem",
+"spk": 1
+},
+{
+"a": 365.23,
+"b": 369.85,
+"text": "über Jon Stewart konsumieren und über seine Daily Show.",
+"spk": 1
+},
+{
+"a": 369.87,
+"b": 373.21,
+"text": "Die heute-show war in Deutschland zu dem Zeitpunkt auch schon ein paar Jahre alt und",
+"spk": 1
+},
+{
+"a": 373.23,
+"b": 376.77,
+"text": "ein großer Nachrichtenkanal.",
+"spk": 1
+},
+{
+"a": 376.79,
+"b": 379.05,
+"text": "Du hast gerade so ein paar von den Vorbildern angedeutet.",
+"spk": 1
+},
+{
+"a": 379.07,
+"b": 382.13,
+"text": "Was habt ihr euch denn von denen so abgeschaut und was macht ihr anders?",
+"spk": 1
+},
+{
+"a": 382.81,
+"b": 385.97,
+"text": "Ich glaube, das war eher die Motivation auch.",
+"spk": 2
+},
+{
+"a": 385.99,
+"b": 390.17,
+"text": "Also, es ist eigentlich eine lustige Story, wie ich zu Fun Facts gekommen bin.",
+"spk": 2
+},
+{
+"a": 390.19,
+"b": 395.83,
+"text": "Ich war auf dem Reeperbahn Festival in Hamburg, damals auch noch anderweitig beruflich.",
+"spk": 2
+},
+{
+"a": 396.69,
+"b": 402.25,
+"text": "Und da kam mein lieber Kollege und Freund Michael Fritz von Viva con Agua auf mich zu und",
+"spk": 2
+},
+{
+"a": 402.27,
+"b": 404.77,
+"text": "meinte so, ey Robin, wir müssen jetzt eine Late-Night-Show gründen.",
+"spk": 2
+},
+{
+"a": 404.79,
+"b": 406.71,
+"text": "Und der hat immer so ein bisschen so wahnsinnige Ideen,",
+"spk": 2
+},
+{
+"a": 406.73,
+"b": 408.73,
+"text": "damit geht er auch offen um.",
+"spk": 2
+},
+{
+"a": 408.75,
+"b": 411.11,
+"text": "Und ich dachte so, ja klar, wir gründen eine Late-Night-Show,",
+"spk": 2
+},
+{
+"a": 411.13,
+"b": 411.83,
+"text": "klar, kein Ding.",
+"spk": 2
+},
+{
+"a": 412.57,
+"b": 415.43,
+"text": "Und es ging dann aber relativ schnell.",
+"spk": 2
+},
+{
+"a": 415.45,
+"b": 420.47,
+"text": "Und ich glaube, die Motivation, warum viele Leute auch in dem Kontext darüber nachgedacht",
+"spk": 2
+},
+{
+"a": 420.49,
+"b": 423.81,
+"text": "haben, in der Zeit darüber nachgedacht haben, Late-Night-Shows zu gründen,",
+"spk": 2
+},
+{
+"a": 423.83,
+"b": 426.03,
+"text": "also es kam nicht nur aus unserer Perspektive. War halt wirklich,",
+"spk": 2
+},
+{
+"a": 426.05,
+"b": 429.97,
+"text": "dass Jimmy Kimmel und Stephen Colbert gekündigt wurden in den USA und das dadurch einfach",
+"spk": 2
+},
+{
+"a": 429.99,
+"b": 430.69,
+"text": "Thema war.",
+"spk": 2
+},
+{
+"a": 431.59,
+"b": 436.61,
+"text": "Vorbild, wir haben uns jetzt nicht irgendwie Folgen von Jimmy Kimmel und Stephen Colbert",
+"spk": 2
+},
+{
+"a": 436.63,
+"b": 439.29,
+"text": "angeschaut oder John Oliver und haben gesagt, so müssen wir es machen,",
+"spk": 2
+},
+{
+"a": 439.31,
+"b": 441.13,
+"text": "sondern dann haben wir eher so gesagt, okay,",
+"spk": 2
+},
+{
+"a": 442.27,
+"b": 445.09,
+"text": "jetzt mal auf null setzen: Wie würden wir das denn eigentlich machen?",
+"spk": 2
+},
+{
+"a": 446.09,
+"b": 449.43,
+"text": "Und jede Folge von uns ist ja auch so ein bisschen anders.",
+"spk": 2
+},
+{
+"a": 449.45,
+"b": 453.55,
+"text": "Also es kann mal eine Kampagne daraus entstehen, es kann mal irgendwie mehr oberflächlich",
+"spk": 2
+},
+{
+"a": 453.57,
+"b": 457.83,
+"text": "lustig sein, es kann irgendwie eine eigene Recherche dahinterstecken,",
+"spk": 2
+},
+{
+"a": 458.45,
+"b": 459.89,
+"text": "wie zum Beispiel mit Jean Peters.",
+"spk": 2
+},
+{
+"a": 461.23,
+"b": 465.55,
+"text": "Das sind ganz unterschiedliche Ansätze und ich glaube auch gerade diese Variabilität in",
+"spk": 2
+},
+{
+"a": 465.57,
+"b": 468.93,
+"text": "den Folgen ist auch so ein bisschen ein Alleinstellungsmerkmal.",
+"spk": 2
+},
+{
+"a": 468.95,
+"b": 471.11,
+"text": "Nicht nur durch die wechselnden Hosts, die wechselnden Gesichter,",
+"spk": 2
+},
+{
+"a": 471.13,
+"b": 472.83,
+"text": "die natürlich auch unterschiedliche Bubbles ansprechen sollen",
+"spk": 2
+},
+{
+"a": 472.85,
+"b": 476.51,
+"text": "und somit so ein bisschen so ein kollektivierendes Mittel sind,",
+"spk": 2
+},
+{
+"a": 477.17,
+"b": 479.07,
+"text": "sondern auch die Art, wie geschrieben wird.",
+"spk": 2
+},
+{
+"a": 479.09,
+"b": 481.47,
+"text": "Also unsere WriterInnen sind auch nicht immer die gleichen,",
+"spk": 2
+},
+{
+"a": 481.49,
+"b": 483.49,
+"text": "die im Hintergrund arbeiten, auch die GrafikerInnen nicht,",
+"spk": 2
+},
+{
+"a": 483.51,
+"b": 486.75,
+"text": "sondern wir sind ein riesiger Fundus, eine riesige Bande,",
+"spk": 2
+},
+{
+"a": 486.77,
+"b": 489.45,
+"text": "wie wir das nennen, die daran mitarbeiten.",
+"spk": 2
+},
+{
+"a": 489.47,
+"b": 492.69,
+"text": "Und jede Folge kann theoretisch anders sein, weil wir auch komplett unabhängig sind.",
+"spk": 2
+},
+{
+"a": 492.71,
+"b": 495.45,
+"text": "Also niemand sagt, so muss das Formatkonzept aussehen,",
+"spk": 2
+},
+{
+"a": 496.19,
+"b": 501.67,
+"text": "weil kein Sender dahinter ist, kein Investor oder Investorin,",
+"spk": 2
+},
+{
+"a": 501.69,
+"b": 502.87,
+"text": "niemand kann uns da reinreden.",
+"spk": 2
+},
+{
+"a": 502.89,
+"b": 505.45,
+"text": "Wir machen, was wir wollen im Rechtsrahmen.",
+"spk": 2
+},
+{
+"a": 506.53,
+"b": 510.81,
+"text": "Also eher so ein dezentral organisierter Haufen aus Kreativen?",
+"spk": 1
+},
+{
+"a": 514.81,
+"b": 517.05,
+"text": "Zentral organisiert, aber dezentral umgesetzt.",
+"spk": 2
+},
+{
+"a": 517.73,
+"b": 521.75,
+"text": "Also wir zeichnen ja in ganz vielen Orten auf.",
+"spk": 2
+},
+{
+"a": 521.77,
+"b": 524.05,
+"text": "Wir haben, glaube ich, schon in über 30 Orten aufgezeichnet jetzt mittlerweile.",
+"spk": 2
+},
+{
+"a": 524.07,
+"b": 526.93,
+"text": "Hauptsächlich in Hamburg, Köln, München, Berlin vor Live-Publikum,",
+"spk": 2
+},
+{
+"a": 526.95,
+"b": 528.11,
+"text": "in Theatern.",
+"spk": 2
+},
+{
+"a": 528.13,
+"b": 531.23,
+"text": "Aber wir waren auch schon häufiger in Leipzig und wir waren ja auf Tour durch",
+"spk": 2
+},
+{
+"a": 531.25,
+"b": 532.85,
+"text": "Sachsen-Anhalt und Mecklenburg-Vorpommern.",
+"spk": 2
+},
+{
+"a": 532.87,
+"b": 536.39,
+"text": "Also wir sind sehr mobil, aber wir sind zentral dann doch organisiert aus Berlin.",
+"spk": 2
+}
+]
+}

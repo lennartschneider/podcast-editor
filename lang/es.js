@@ -1523,5 +1523,16 @@ window.I18N={
 "Vorhandene Untertitel von „{0}“: {1} in der ganzen Spur, {2} in der Markierung": "Subtítulos existentes de «{0}»: {1} en toda la pista, {2} en la selección",
 "Weitere Optionen …": "Más opciones …",
 "automatisch erkennen (mit Bestätigung)": "detectar automáticamente (con confirmación)",
-"{0} Spuren": "{0} pistas"
+"{0} Spuren": "{0} pistas",
+"Automatisch transkribieren": "Transcribir automáticamente",
+"Aktuelle Auswahl": "Selección actual",
+"Aktuelle Spur": "Pista actual",
+"Ganzes Projekt": "Proyecto completo",
+"Die markierte Stelle in {0} in Untertitel umwandeln": "Convertir en subtítulos el fragmento seleccionado de {0}",
+"Erst eine Stelle markieren": "Selecciona primero un fragmento",
+"Die ganze Spur {0} in Untertitel umwandeln": "Convertir en subtítulos toda la pista {0}",
+"Erst eine Spur anklicken": "Haz clic primero en una pista",
+"Alle Audiospuren ({0}) komplett in Untertitel umwandeln – jede Spur wird ihrem Sprecher zugeordnet": "Convertir en subtítulos todas las pistas de audio ({0}); cada pista se asigna a su persona",
+"Text eingeben – Enter fügt ihn für die Markierung ein": "Escribe el texto; Intro lo inserta para la selección",
+"Text eingeben – Enter fügt ihn am Cursor ein": "Escribe el texto; Intro lo inserta en el cursor"
 };

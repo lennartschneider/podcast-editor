@@ -1520,5 +1520,16 @@ window.I18N={
 "Vorhandene Untertitel von „{0}“: {1} in der ganzen Spur, {2} in der Markierung": "Sous-titres existants de « {0} » : {1} sur toute la piste, {2} dans la sélection",
 "Weitere Optionen …": "Plus d'options …",
 "automatisch erkennen (mit Bestätigung)": "détecter automatiquement (avec confirmation)",
-"{0} Spuren": "{0} pistes"
+"{0} Spuren": "{0} pistes",
+"Automatisch transkribieren": "Transcrire automatiquement",
+"Aktuelle Auswahl": "Sélection actuelle",
+"Aktuelle Spur": "Piste actuelle",
+"Ganzes Projekt": "Projet entier",
+"Die markierte Stelle in {0} in Untertitel umwandeln": "Convertir en sous-titres le passage sélectionné de {0}",
+"Erst eine Stelle markieren": "Sélectionnez d'abord un passage",
+"Die ganze Spur {0} in Untertitel umwandeln": "Convertir en sous-titres toute la piste {0}",
+"Erst eine Spur anklicken": "Cliquez d'abord sur une piste",
+"Alle Audiospuren ({0}) komplett in Untertitel umwandeln – jede Spur wird ihrem Sprecher zugeordnet": "Convertir en sous-titres toutes les pistes audio ({0}) – chaque piste est attribuée à son intervenant",
+"Text eingeben – Enter fügt ihn für die Markierung ein": "Saisissez le texte – Entrée l'insère pour la sélection",
+"Text eingeben – Enter fügt ihn am Cursor ein": "Saisissez le texte – Entrée l'insère au curseur"
 };

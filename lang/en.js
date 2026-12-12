@@ -1510,5 +1510,16 @@ window.I18N={
 "Vorhandene Untertitel von „{0}“: {1} in der ganzen Spur, {2} in der Markierung": "Existing subtitles of “{0}”: {1} in the whole track, {2} in the selection",
 "Weitere Optionen …": "More options …",
 "automatisch erkennen (mit Bestätigung)": "detect automatically (with confirmation)",
-"{0} Spuren": "{0} tracks"
+"{0} Spuren": "{0} tracks",
+"Automatisch transkribieren": "Transcribe automatically",
+"Aktuelle Auswahl": "Current selection",
+"Aktuelle Spur": "Current track",
+"Ganzes Projekt": "Whole project",
+"Die markierte Stelle in {0} in Untertitel umwandeln": "Turn the selected passage in {0} into subtitles",
+"Erst eine Stelle markieren": "Select a passage first",
+"Die ganze Spur {0} in Untertitel umwandeln": "Turn the whole track {0} into subtitles",
+"Erst eine Spur anklicken": "Click a track first",
+"Alle Audiospuren ({0}) komplett in Untertitel umwandeln – jede Spur wird ihrem Sprecher zugeordnet": "Turn all audio tracks ({0}) into subtitles – each track is assigned to its speaker",
+"Text eingeben – Enter fügt ihn für die Markierung ein": "Type text – Enter inserts it for the selection",
+"Text eingeben – Enter fügt ihn am Cursor ein": "Type text – Enter inserts it at the cursor"
 };

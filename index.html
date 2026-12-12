@@ -2961,6 +2961,8 @@ async function openDemo(){if(!editable())return;if(S.tracks.length)return;setBus
     const tracks=[];for(let i=0;i<d.tracks.length;i++){const t=d.tracks[i],b=await AC.decodeAudioData(bufs[i]),ch=[];for(let c=0;c<Math.min(2,b.numberOfChannels);c++)ch.push(b.getChannelData(c).slice(0,Math.round(t.dur*SR)));
       tracks.push(newTrack({name:loc(t.name),off:t.off,color:t.color,vol:t.vol||0,env:t.env||[],ch,demo:true,...(t.umm?{umm:{...t.umm,at:1}}:{})}))}
     stopAll();S.tracks=tracks;for(const k of TKEYS)S[k]=(d[k]||[]).map(x=>{const{spk,...o}=x;return{...o,id:MID++,text:loc(x.text),...(spk!=null?{tr:tracks[spk].id,trM:true}:{})}});
+    /* Ähms schon ausgeblendet (wie „Ähms entfernen“, synchron, von hinten nach vorn) – zeigt die Funktion gleich beim Öffnen */
+    for(const[a,b]of(d.hide||[]).slice().sort((x,y)=>y[0]-x[0]))hideRange(ummSet([]),a,b,'umm',.04);
     S.sel={a:0,b:0};S.subLink='spk';S.undo=[];S.redo=[];S.tsel=null;S.focus=tracks[0].id;S.projHandle=S.projOld=null;S.sid=null;S.projName=loc(d.name);for(const k of TKEYS)S.lanesOn[k]=true;
     setBusy(false);renderLanes();changed(true);fit();clearTimeout(saveT);S.dirty=S.dirtyBk=false;updTitle();/* erst sichern, wenn daran etwas geändert wird */
     toast(_t("Beispiel geladen – Leertaste spielt ab. Die Tipps stehen in der Spur „Kommentare“."),6000)}

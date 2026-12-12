@@ -1,5 +1,39 @@
 {
 "name": "Subscribe Now Podcast: Fun Facts",
+"hide": [
+[
+182.3282,
+182.7182
+],
+[
+208.5582,
+208.8602
+],
+[
+280.6782,
+281.1482
+],
+[
+331.7282,
+332.1582
+],
+[
+343.1782,
+343.6982
+],
+[
+366.0832,
+366.5332
+],
+[
+441.7382,
+442.0582
+],
+[
+460.2482,
+460.5882
+]
+],
 "bytes": 10486139,
 "tracks": [
 {
@@ -487,6 +521,16 @@
 "en": "✂️ Cut: drag across the waveform to select a passage and press Delete. With “Sync” (top) all tracks are shortened together. Ctrl+Z undoes it.",
 "es": "✂️ Cortar: arrastra sobre la onda para seleccionar un fragmento y pulsa Supr. Con “Sync” (arriba) se acortan todas las pistas a la vez. Ctrl+Z lo deshace.",
 "fr": "✂️ Couper : glissez sur la forme d’onde pour sélectionner un passage et appuyez sur Suppr. Avec « Sync » (en haut), toutes les pistes sont raccourcies ensemble. Ctrl+Z annule."
+}
+},
+{
+"a": 176,
+"b": 190,
+"text": {
+"de": "✨ Ähms schon entfernt: Der Ähm-Entferner hat 8 Ähms ausgeblendet – die gelben „Ähm“-Marken in den Spuren von Lennart und Robin. Klick auf eine Marke: anhören oder zurückholen. Rechts unter „Ausgeblendete Passagen“ spielt ▶ alle nacheinander ab.",
+"en": "✨ Ums already removed: the um remover has hidden 8 ums – the yellow “Um” markers in Lennart’s and Robin’s tracks. Click a marker to listen to it or bring it back. On the right under “Hidden passages”, ▶ plays them all in a row.",
+"es": "✨ Muletillas ya eliminadas: el eliminador de muletillas ha ocultado 8 – las marcas amarillas «Eh» en las pistas de Lennart y Robin. Haz clic en una marca para escucharla o recuperarla. A la derecha, en «Pasajes ocultos», ▶ las reproduce todas seguidas.",
+"fr": "✨ Euh déjà retirés : l’outil a masqué 8 hésitations – les marques jaunes « Euh » dans les pistes de Lennart et Robin. Cliquez sur une marque pour l’écouter ou la récupérer. À droite, sous « Passages masqués », ▶ les lit toutes à la suite."
 }
 },
 {

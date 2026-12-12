@@ -693,13 +693,14 @@ function invalidate(){dirtyAll=true;schedDraw()}
 function invalidateTrack(t){if(t)dirtyT.add(t.id);schedDraw()}
 /* Wellenform als Bild zwischenspeichern – neu berechnet nur, wenn sich Audio, Ansicht, Größe, Farbe oder Hüllkurve ändern */
 const WAVE=new Map();
-function waveBitmap(t,w,h,d){const n=tLen(t),aud=audible(t),k=[t.ch[0],t.ch.length,n,t.off,S.view.t0,S.view.pps,w,h,aud,t.color,t.env,t.clr,(t.cuts||[]).join()];let c=WAVE.get(t.id);
+const VIS={mono:true,rim:true};/* Darstellung: einfarbige Welle (statt hellerem Kern), Rand um jede Passage statt weißer Schnittlinien */
+function waveBitmap(t,w,h,d){const n=tLen(t),aud=audible(t),k=[t.ch[0],t.ch.length,n,t.off,S.view.t0,S.view.pps,w,h,aud,t.color,t.env,t.clr,(t.cuts||[]).join(),VIS.mono];let c=WAVE.get(t.id);
   if(c&&c.k&&c.k.every((v,i)=>v===k[i]))return c.cv;if(!c){c={cv:document.createElement('canvas'),k:null};WAVE.set(t.id,c)}
   const cv=c.cv;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const g=cv.getContext('2d');g.clearRect(0,0,w,h);c.k=k;if(!n)return cv;
   const pps=S.view.pps*d,t0=S.view.t0,X=tm=>(tm-t0)*pps,xa=Math.max(0,Math.floor(X(t.off))),xb=Math.min(w,Math.ceil(X(t.off+n/SR)));if(xb<=xa)return cv;
-  const nc=t.ch.length,lh=h/nc,col=aud?t.color:'#4a4a52',colR=aud?mixHex(t.color,'#ffffff',.38):'#62626a',he=t.env&&t.env.length,spp=SR/pps;
+  const nc=t.ch.length,lh=h/nc,col=aud?t.color:'#4a4a52',colR=VIS.mono?(aud?t.color:'#4a4a52'):aud?mixHex(t.color,'#ffffff',.38):'#62626a',he=t.env&&t.env.length,spp=SR/pps;
   /* Abschnitte gleicher Farbe (Passagenfarben, sonst Spurfarbe; stumm = grau) */
-  const segs=[];{let cx=xa;for(const q of(aud?t.clr||[]:[])){const x0=Math.max(xa,Math.floor(X(t.off+q.a))),x1=Math.min(xb,Math.ceil(X(t.off+q.b)));if(x1<=x0)continue;if(x0>cx)segs.push({x0:cx,x1:x0,col,colR});segs.push({x0,x1,col:q.c,colR:mixHex(q.c,'#ffffff',.38)});cx=x1}if(cx<xb)segs.push({x0:cx,x1:xb,col,colR})}
+  const segs=[];{let cx=xa;for(const q of(aud?t.clr||[]:[])){const x0=Math.max(xa,Math.floor(X(t.off+q.a))),x1=Math.min(xb,Math.ceil(X(t.off+q.b)));if(x1<=x0)continue;if(x0>cx)segs.push({x0:cx,x1:x0,col,colR});segs.push({x0,x1,col:q.c,colR:VIS.mono?q.c:mixHex(q.c,'#ffffff',.38)});cx=x1}if(cx<xb)segs.push({x0:cx,x1:xb,col,colR})}
   for(let ci=0;ci<nc;ci++){const mid=Math.round(lh*ci+lh/2),amp=lh/2-2*d,a=t.ch[ci];
     if(spp<1){const i0=Math.max(0,Math.floor((t0+xa/pps-t.off)*SR)-1),i1=Math.min(n-1,Math.ceil((t0+xb/pps-t.off)*SR)+1),win=a.slice(i0,i1+1);/* nur das sichtbare Stück holen */
       for(const sg of segs){g.save();g.beginPath();g.rect(sg.x0,0,sg.x1-sg.x0,h);g.clip();
@@ -723,7 +724,7 @@ function drawTrack(t){const r=ROWS.get(t.id);if(!r)return;const cv=r.cv,W=cv.cli
   const g=cv.getContext('2d');g.fillStyle='#0c0c0d';g.fillRect(0,0,w,h);
   const pps=S.view.pps*d,t0=S.view.t0,n=tLen(t),X=tm=>(tm-t0)*pps;
   const xa=Math.max(0,Math.floor(X(t.off))),xb=Math.min(w,Math.ceil(X(t.off+n/SR)));
-  if(n&&xb>xa){const bg=t.sel?'#1a1a1e':'#151517',aud=audible(t),tint=c=>aud?mixHex(bg,c,t.sel?.13:.1):bg;/* Hintergrund dezent in Spur- bzw. Passagenfarbe getönt (wie die Untertitel, nur schwächer, damit die Wellenform lesbar bleibt); stumm = grau */
+  if(n&&xb>xa){const bg=t.sel?'#1a1a1e':'#151517',aud=audible(t),tint=c=>aud?mixHex(bg,c,t.sel?.07:.05):bg;/* Hintergrund dezent in Spur- bzw. Passagenfarbe getönt (wie die Untertitel, nur schwächer, damit die Wellenform lesbar bleibt); stumm = grau */
     g.fillStyle=tint(t.color);g.fillRect(xa,0,xb-xa,h);if(aud)for(const q of t.clr||[]){const x0=Math.max(xa,Math.floor(X(t.off+q.a))),x1=Math.min(xb,Math.ceil(X(t.off+q.b)));if(x1>x0){g.fillStyle=tint(q.c);g.fillRect(x0,0,x1-x0,h)}}}
   const pm=pselOn(),showSel=t.sel&&hasSel()&&!pm,ghost=!t.sel&&S.sync&&hasSel()&&!t.lock&&!pm;let sa=0,sb=0;
   if(showSel||ghost){sa=Math.max(0,Math.floor(X(S.sel.a)));sb=Math.min(w,Math.ceil(X(S.sel.b)));if(sb>sa){g.fillStyle=showSel?'#2b2b31':'#1e1e24';g.fillRect(sa,0,sb-sa,h)}}
@@ -734,11 +735,18 @@ function drawTrack(t){const r=ROWS.get(t.id);if(!r)return;const cv=r.cv,W=cv.cli
   if(pm)for(const q of S.psel)if(q.t===t.id){const x0=Math.max(0,Math.floor(X(q.a))),x1=Math.min(w,Math.ceil(X(q.b)));if(x1>x0){g.fillStyle='#ffffff1c';g.fillRect(x0,0,x1-x0,h)}
     if(S.pmv){const m0=X(q.a+S.pmv),m1=X(q.b+S.pmv);g.strokeStyle=t.color;g.lineWidth=2*d;g.setLineDash([5*d,3*d]);g.strokeRect(m0+d,d,m1-m0-2*d,h-2*d);g.setLineDash([])}}/* Mehrfachauswahl + Vorschau beim Ziehen */
   if(n){const hh=Math.round(12*d),e=[0,...(t.cuts||[]),n/SR];/* Griffleiste oben: je Abschnitt (ohne Schnitte = ganze Spur) markieren und verschieben */
-    for(let i=0;i<e.length-1;i++){const x0=Math.max(0,X(t.off+e[i])+d),x1=Math.min(w,X(t.off+e[i+1])-d);if(x1<=x0||segEmpty(t,t.off+e[i],t.off+e[i+1]))continue;const on=pselOn()?pselHas(t,t.off+e[i],t.off+e[i+1])>=0:t.sel&&hasSel()&&Math.abs(S.sel.a-(t.off+e[i]))<2e-3&&Math.abs(S.sel.b-(t.off+e[i+1]))<2e-3;
-      g.fillStyle=on?t.color:'#ffffff14';/* markiert: volle Spurfarbe wie bei markierten Untertiteln */g.beginPath();g.roundRect(x0,d,x1-x0,hh,[4*d,4*d,0,0]);g.fill()}
+    const ins=d,rims=[];
+    for(let i=0;i<e.length-1;i++){const x0=Math.max(0,X(t.off+e[i])+ins),x1=Math.min(w,X(t.off+e[i+1])-ins);if(x1<=x0||segEmpty(t,t.off+e[i],t.off+e[i+1]))continue;const on=pselOn()?pselHas(t,t.off+e[i],t.off+e[i+1])>=0:t.sel&&hasSel()&&Math.abs(S.sel.a-(t.off+e[i]))<2e-3&&Math.abs(S.sel.b-(t.off+e[i+1]))<2e-3;
+      const mid=(e[i]+e[i+1])/2,pc=audible(t)?((t.clr||[]).find(q=>mid>=q.a&&mid<q.b)||{c:t.color}).c:'#4a4a52',col=on?pc:mixHex(pc,'#151517',.45);/* Farbe der Welle (Passagenfarbe), nicht markiert etwas abgedunkelt; deckend, damit Leiste und Rand genau gleich aussehen */
+      if(!VIS.rim){g.fillStyle=col;g.beginPath();g.roundRect(x0,d,x1-x0,hh,[4*d,4*d,0,0]);g.fill()}
+      else rims.push({a:X(t.off+e[i]),b:X(t.off+e[i+1]),first:i===0,last:i===e.length-2,on,col})}
+    /* Rand um jede Passage; benachbarte Passagen teilen sich am Schnitt eine Linie (markierte zuletzt, damit ihre Farbe obenauf liegt) */
+    /* Greifleiste und Rand sind eine Form: Leiste = oberer Streifen innerhalb des abgerundeten Rahmens – keine Spalten oder Kanten dazwischen */
+    if(rims.length){const lw=1.5*d,r=4*d;g.lineWidth=lw;for(const q of rims.sort((x,y)=>x.on-y.on)){const a=q.first?q.a+lw/2:q.a,b=q.last?q.b-lw/2:q.b,y0=d+lw/2;
+      g.beginPath();g.roundRect(a,y0,b-a,h-y0-lw/2,r);g.save();g.clip();g.fillStyle=q.col;g.fillRect(a-lw,0,b-a+2*lw,d+hh);g.restore();g.strokeStyle=q.col;g.stroke()}}
     /* Schnitt = schlichter, dickerer Strich (3 px) mit dunklem Rand, ohne Pfeile */
     /* auch Anfang und Ende der Spur markieren (Passagen-Grenzen), dort leicht nach innen versetzt, damit der Strich ganz sichtbar ist */
-    if((t.cuts||[]).length){const lw=Math.max(2,Math.round(3*d)),hl=Math.ceil(lw/2)+d,endT=n/SR;for(const c of[0,...t.cuts,endT]){const x=Math.round(X(t.off+c))+(c===0?hl:c===endT?-hl:0);if(x<-6||x>w+6)continue;g.fillStyle='#0c0c0d';g.fillRect(x-Math.ceil(lw/2)-d,0,lw+2*d,h);g.fillStyle='#e7e7ea';g.fillRect(x-Math.ceil(lw/2),0,lw,h)}}}
+    if(!VIS.rim&&(t.cuts||[]).length){const lw=Math.max(2,Math.round(3*d)),hl=Math.ceil(lw/2)+d,endT=n/SR;for(const c of[0,...t.cuts,endT]){const x=Math.round(X(t.off+c))+(c===0?hl:c===endT?-hl:0);if(x<-6||x>w+6)continue;g.fillStyle='#0c0c0d';g.fillRect(x-Math.ceil(lw/2)-d,0,lw+2*d,h);g.fillStyle='#e7e7ea';g.fillRect(x-Math.ceil(lw/2),0,lw,h)}}}
   /* ausgeblendete Passagen: gelbe gestrichelte Linie + Etikett mit der Länge (Klick: Einblenden/Anhören/Löschen) */
   r.hidHits=[];if(t.hid&&t.hid.length){g.save();g.font=`600 ${10.5*d}px Inter,system-ui,sans-serif`;g.textBaseline='middle';
     for(const hd of t.hid){const x=Math.round(X(t.off+hd.at));if(x<-80||x>w+80)continue;g.setLineDash([3*d,3*d]);g.strokeStyle='#f5b942';g.lineWidth=1.5*d;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();g.setLineDash([]);
@@ -2268,11 +2276,11 @@ function schedEnv(param,t,ls,cs,dur,glide){const e=t.env;if(!e||!e.length){if(gl
     if(Math.abs(d1-d0)>.05){const st=Math.min(64,Math.max(1,Math.ceil((nx-cur)/.04)));for(let k=1;k<=st;k++){const lt=cur+(nx-cur)*k/st;param.linearRampToValueAtTime(envAt(t,lt),T(lt))}}
     else param.setValueAtTime(envGain(d1),T(nx));cur=nx}}
 function drawEnv(t,g,w,h,d,X,n){const has=t.env&&t.env.length;if((!S.envMode&&!has)||!n)return;const xa=Math.max(0,X(t.off)),xb=Math.min(w,X(t.off+n/SR));if(xb<=xa)return;
-  g.save();if(S.envMode){g.setLineDash([2*d,4*d]);g.strokeStyle='#ffb86b30';g.lineWidth=d;g.beginPath();const y0=envY(0,h);g.moveTo(xa,y0);g.lineTo(xb,y0);g.stroke();g.setLineDash([])}
-  g.strokeStyle=S.envMode?'#ffb86b':'#ffb86b70';g.lineWidth=(S.envMode?1.6:1)*d;g.beginPath();const pps=S.view.pps*d;
+  g.save();if(S.envMode){g.setLineDash([2*d,4*d]);g.strokeStyle='#ffffff30';g.lineWidth=d;g.beginPath();const y0=envY(0,h);g.moveTo(xa,y0);g.lineTo(xb,y0);g.stroke();g.setLineDash([])}
+  g.strokeStyle=S.envMode?'#ffffff':'#ffffff80'/* weiß: auf jeder Spurfarbe gut sichtbar */;g.lineWidth=(S.envMode?1.6:1)*d;g.beginPath();const pps=S.view.pps*d;
   for(let x=xa;;x+=2*d){const xx=Math.min(x,xb),y=envY(envDbAt(t,S.view.t0+xx/pps-t.off),h);xx===xa?g.moveTo(xx,y):g.lineTo(xx,y);if(xx>=xb)break}g.stroke();
   if(S.envMode)for(const p of t.env||[]){const x=X(t.off+p.t),y=envY(p.db,h);if(x<-8||x>w+8)continue;const act=S.envDrag===p;
-    g.fillStyle=act||p.sel?'#ffffff':'#ffb86b';g.beginPath();g.arc(x,y,(act||p.sel?5:4)*d,0,7);g.fill();g.strokeStyle=p.sel?'#3b82f6':'#0c0c0d';g.lineWidth=(p.sel?2:1.2)*d;g.stroke();
+    g.fillStyle=act||p.sel?'#3b82f6':'#ffffff';g.beginPath();g.arc(x,y,(act||p.sel?5:4)*d,0,7);g.fill();g.strokeStyle=p.sel?'#ffffff':'#0c0c0d';g.lineWidth=(p.sel?2:1.2)*d;g.stroke();
     if(act){g.font=`600 ${11*d}px Inter,system-ui,sans-serif`;g.fillStyle='#fff';g.fillText(fmtDb(p.db)+' dB',x+8*d,Math.max(12*d,y-7*d))}}
   g.restore()}
 function envNear(t,x,y,h){let best=null,bd=81;for(const p of t.env||[]){const dx=timeToX(t.off+p.t)-x,dy=envY(p.db,h)-y,d=dx*dx+dy*dy;if(d<=bd){bd=d;best=p}}return best}/* nächster Punkt im Umkreis von 9 px */

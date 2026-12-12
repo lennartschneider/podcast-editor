@@ -302,7 +302,7 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
 <link rel="stylesheet" href="design-system.css"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261212d"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261212e"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -356,7 +356,6 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
           <div class="tag">Schneiden, säubern und untertiteln – direkt im Browser.</div>
           <div class="row">
             <button id="wImport" class="primary" data-i="import">Dateien importieren</button>
-            <button id="wRec" class="sec2" data-i="rec">Aufnahme starten</button>
             <button id="wEmpty" class="sec2" data-i="plus" title="Ohne Import beginnen: eine leere Spur zum Aufnehmen, Einfügen oder Hineinziehen – Kapitel, Kommentare und Untertitel gehen auch ohne Audio">Leeres Projekt</button>
           </div>
           <div class="local-note" title="Die Bearbeitung läuft auf deinem Gerät. Die Seite selbst kommt aus dem Internet, deine Dateien werden aber nicht übertragen."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.7-3.1 8-7.5 9.5-4.4-1.5-7.5-4.8-7.5-9.5V6z"/><path d="M8.8 12l2.3 2.3 4.2-4.4"/></svg><span>Deine Aufnahmen bleiben bei dir. Nichts wird in die Cloud geladen.</span></div>
@@ -1167,7 +1166,7 @@ async function ummFeatCalc(t,i0,i1,onp){onp=onp||(()=>{});
     let lag=bl;if(bl>lagMin&&bl<lagMax){const y1=re[bl-1],y2=re[bl],y3=re[bl+1],dn=y1-2*y2+y3;if(dn<0)lag=bl+.5*(y1-y3)/dn}
     voi[f]=Math.min(1.2,best);f0[f]=sr2/lag;
     if(performance.now()-tm>30){await yieldUI();tm=performance.now();onp(.2+.8*f/nF)}}
-  onp(1);return{nF,F,L,thr,vec,voi,f0}}
+  onp(1);return{nF,F,L,thr,vec,voi,f0,sp:st.ok?st.speech:thr+30}}
 const ummSt=(Fe,f)=>12*Math.log2(Math.max(40,Fe.f0[f])/100);/* Tonhöhe in Halbtönen */
 function ummOk(Fe,f){return f>=0&&f<Fe.nF&&Fe.L[f]>Fe.thr&&Fe.voi[f]>.5}
 function ummFlux(Fe,f,g){let a=0;const x=f*UMB,y=g*UMB;for(let k=0;k<UMB;k++)a+=Math.abs(Fe.vec[x+k]-Fe.vec[y+k]);return a/UMB}
@@ -1175,8 +1174,9 @@ function ummFind(Fe,p,ref){const{nF,L,thr,voi}=Fe,safe=p.mode!=='more',FT=safe?3
   const steady=new Uint8Array(nF);for(let f=2;f<nF;f++)steady[f]=ok(f)&&ok(f-1)&&ok(f-2)&&ummFlux(Fe,f,f-2)<FT&&Math.abs(st(f)-st(f-1))<1.2?1:0;
   const out=[],minF=Math.round(p.min/.01),maxF=Math.round(p.max/.01),EXT=35;
   /* Pause davor/danach suchen: höchstens 50 ms Übergang (Ausklang, Atem), dann leise Rahmen zählen */
-  const pz=(from,dir)=>{let g=from,skip=0;while(g>=0&&g<nF&&L[g]>=thr&&skip<5){g+=dir;skip++}if(g<0||g>=nF)return{len:0,edge:true};
-    let len=0,h=g;while(h>=0&&h<nF&&L[h]<thr&&len<150){h+=dir;len++}return{len,p0:g,p1:h}};
+  const BR=ummBrMask(Fe),q=f=>L[f]<thr||BR[f]===1;/* Atmer zählt als Pause – beim Sprechen ist er genau das */
+  const pz=(from,dir)=>{let g=from,skip=0;while(g>=0&&g<nF&&!q(g)&&skip<5){g+=dir;skip++}if(g<0||g>=nF)return{len:0,edge:true};
+    let len=0,h=g;while(h>=0&&h<nF&&q(h)&&len<150){h+=dir;len++}return{len,p0:g,p1:h}};
   for(let f=0;f<nF;){if(!steady[f]){f++;continue}let a=f,b=f+1,gap=0;for(let g=f+1;g<nF;g++){if(steady[g]){b=g+1;gap=0}else if(++gap>2)break}f=b+1;
     if(b-a<minF)continue;
     const sv=[];for(let g=a;g<b;g++)if(ok(g))sv.push(st(g));sv.sort((x,y)=>x-y);const md=sv[sv.length>>1];
@@ -1191,10 +1191,29 @@ function ummFind(Fe,p,ref){const{nF,L,thr,voi}=Fe,safe=p.mode!=='more',FT=safe?3
     const iso=hb&&ha,one=hb||ha,pd=ref&&ref.vec?Math.abs(md-ref.st):0;let acc=iso||(!safe&&one&&core>=.3);
     /* Mit Beispiel: klar passende Stellen zusätzlich, klar fremde (andere Klangfarbe/Tonlage) aussortieren */
     if(d!=null){if(acc)acc=iso?d<7.5&&pd<6:d<5&&pd<5;else acc=pd<5&&((one&&d<3.5)||(!safe&&d<2.5&&core>=.3))}
-    if(acc)out.push({s:s0,e:e0,pb,pa,hb,ha,d,core})}
+    /* Hängt das Ähm direkt an einem Wort, auf dieser Seite nur knapp über den gleichbleibenden Laut hinaus schneiden – sonst verschwindet der Anfang/das Ende des Worts („ähm der“ → „der“ fehlt) */
+    if(acc){if(!ha&&!pa.edge)e0=Math.min(e0,b+4);if(!hb&&!pb.edge)s0=Math.max(s0,a-4);out.push({s:s0,e:e0,pb,pa,hb,ha,d,core})}}
   return out}
-/* Schnitt in Proben (relativ zum Bereichsanfang): Ähm plus einen Teil der Pausen – übrig bleibt etwa die längere der beiden Pausen */
-function ummCut(c,Fe,p){const F=Fe.F,pbS=c.hb&&!c.pb.edge?c.pb.len*.01:0,paS=c.ha&&!c.pa.edge?c.pa.len*.01:0,tot=pbS+paS;
+/* Atmer: leiser als Sprache, lauter als Stille, kaum stimmhaft, helle Klangfarbe (Höhen etwa so laut wie Tiefen; bei Sprache 15–35 dB leiser) */
+function ummTilt(Fe,f){const o=f*UMB;let lo=0,hi=0;for(let b=0;b<6;b++)lo+=Fe.vec[o+b];for(let b=UMB-6;b<UMB;b++)hi+=Fe.vec[o+b];return(hi-lo)/6}
+function ummIsBreath(Fe,f){return f>=0&&f<Fe.nF&&Fe.L[f]>Fe.thr-10&&Fe.L[f]<Fe.sp-18&&Fe.voi[f]<.7&&ummTilt(Fe,f)>-12}
+/* Nur zusammenhängende Atmer ab 150 ms (Lücken ≤ 20 ms) – kürzere rauschige Stellen sind meist „s“, „f“ oder „sch“ */
+function ummBrMask(Fe){if(Fe.br)return Fe.br;const m=new Uint8Array(Fe.nF);let a=-1,gap=0;const end=f=>{if(a>=0&&f-a>=15)m.fill(1,a,f);a=-1};
+  for(let f=0;f<Fe.nF;f++){if(ummIsBreath(Fe,f)){if(a<0)a=f;gap=0}else if(a>=0&&++gap>2)end(f-gap+1)}end(Fe.nF);return Fe.br=m}
+function ummIsSpeech(Fe,f){return f>=0&&f<Fe.nF&&Fe.L[f]>Fe.sp-18&&Fe.voi[f]>.7}
+/* Vom Ähm aus nach außen: den nächsten Atmer (≥ 80 ms, Lücken ≤ 20 ms) bis zur nächsten Sprache suchen – höchstens 0,9 s weit */
+function ummBreathNear(Fe,from,dir){let run=null,cur=null,gap=0;const done=()=>{if(cur&&!run&&Math.abs(cur.f-cur.n)>=7)run=cur;cur=null};
+  for(let k=0,g=from;k<90;k++,g+=dir){if(g<0||g>=Fe.nF){done();return run&&{...run,sp:null}}
+    if(ummIsSpeech(Fe,g)&&ummIsSpeech(Fe,g+dir)){done();return run&&{...run,sp:g}}
+    if(ummBrMask(Fe)[g]){if(!cur)cur={n:g,f:g};cur.f=g;gap=0}else if(cur&&++gap>2)done()}
+  return null}/* n = Atmer-Ende zum Ähm hin, f = Ende zur Sprache hin, sp = Beginn der nächsten Sprache */
+/* Leiseste Stelle zwischen zwei Rahmen (Schnitt nie mitten in einen Atmer oder Laut) */
+function ummQuiet(Fe,a,b){let m=a,v=1e9;for(let f=Math.min(a,b);f<=Math.max(a,b);f++)if(f>=0&&f<Fe.nF&&Fe.L[f]<v){v=Fe.L[f];m=f}return m}
+/* Schnitt in Proben (relativ zum Bereichsanfang): Ähm plus einen Teil der Pausen – übrig bleibt etwa die längere der beiden Pausen.
+   Atmet die Person vor UND nach dem Ähm, fällt der zweite Atmer mit weg – sonst klingt es nach doppeltem Luftholen */
+function ummCut(c,Fe,p){
+  if(p.pause){const bb=ummBreathNear(Fe,c.s-1,-1),ba=bb&&ummBreathNear(Fe,c.e,1);
+    if(bb&&ba&&ba.sp!=null){const A=ummQuiet(Fe,bb.n,c.s),B=ummQuiet(Fe,ba.f+1,ba.sp-1);if(B>A&&B-A<200)return[A*Fe.F,B*Fe.F]}}const F=Fe.F,pbS=c.hb&&!c.pb.edge?c.pb.len*.01:0,paS=c.ha&&!c.pa.edge?c.pa.len*.01:0,tot=pbS+paS;
   const keep=p.pause?Math.min(tot,Math.max(Math.min(.25,tot),Math.max(pbS,paS))):tot;
   let rB=Math.min(pbS,keep/2);const rA=Math.min(paS,keep-rB);rB=Math.min(pbS,keep-rA);
   const A=pbS>0?(c.pb.p1+1)*F+Math.round(rB*SR):c.s*F,B=paS>0?c.pa.p1*F-Math.round(rA*SR):c.e*F;return[A,Math.max(A,B)]}
@@ -1557,7 +1576,7 @@ const TIPS={
  'umm.mode':[_t("Vorsichtig: nur Ähms, die zwischen zwei Pausen stehen („…, ähm, …“) – sehr sicher. Gründlich: auch Ähms, die direkt an einem Wort hängen („und ähm“). Findet mehr, erwischt aber öfter mal ein gedehntes Wort."),_t("Vorsichtig. Gründlich am besten zusammen mit einem Beispiel-Ähm.")],
  'umm.min':[_t("So lang muss der gleichbleibende Laut mindestens sein. Kürzer = findet auch kurze „Äh“, aber eher mal ein normales Wort."),'0,25 s (0,2–0,35 s).'],
  'umm.max':[_t("Längere Laute werden nicht als Ähm gezählt – schützt z. B. gesungene oder sehr lang gezogene Wörter."),'1,4 s.'],
- 'umm.pause':[_t("Steht das Ähm zwischen zwei Pausen, bleiben nach dem Entfernen sonst beide Pausen hintereinander stehen – das klingt nach einem Loch. An: es bleibt ungefähr nur die längere der beiden Pausen."),_t("An.")],
+ 'umm.pause':[_t("Steht das Ähm zwischen zwei Pausen, bleiben nach dem Entfernen sonst beide Pausen hintereinander stehen – das klingt nach einem Loch. An: es bleibt ungefähr nur die längere der beiden Pausen. Hat die Person vor und nach dem Ähm eingeatmet, fällt der zweite Atmer mit weg – sonst klingt es nach doppeltem Luftholen. Ein Atmer direkt am Ähm zählt dabei als Pause."),_t("An.")],
  'umm.sync':[_t("Wird ein Ähm herausgeschnitten, wird die Spur an dieser Stelle kürzer. An: Die anderen Spuren werden an genau derselben Stelle mitgekürzt, damit alles zeitlich zusammenpasst. Spricht dort gerade jemand anderes, bleibt das Ähm stehen. Aus: Nur diese Spur wird gekürzt – die anderen laufen danach zeitversetzt."),_t("An – außer du bearbeitest bewusst nur eine einzelne Spur.")],
  'umm.fade':[_t("Setzt an jeder Schnittstelle Punkte auf die Hüllkurve: kurz vor dem Schnitt leiser werden, danach wieder lauter. So gibt es kein Knacken und keinen harten Übergang. Die Punkte kannst du im Hüllkurven-Modus (H) nachträglich verschieben; holst du ein Ähm zurück, verschwinden sie wieder. 0 = aus."),_t("40 ms (20–80 ms). Länger klingt weicher, verschluckt aber eher den Anfang oder das Ende eines Wortes.")],
  'umm.learn':[_t("Markiere in einer Spur genau ein Ähm und klicke hier. Der Editor merkt sich Klangfarbe und Tonhöhe dieser Stimme und erkennt deren Ähms danach zuverlässiger – und verwechselt sie seltener mit Wörtern. Gilt für jede ausgewählte Spur einzeln und wird mit der Sitzung gespeichert."),_t("Pro Sprecher ein typisches, deutliches Ähm.")],
@@ -3123,7 +3142,7 @@ const fmtWhen=t=>{const d=new Date(t),now=new Date(),hm=d.toLocaleTimeString(LOC
 let recentN=0;async function renderRecent(){const box=$('#recent');if(!box)return;const my=++recentN;await migrateSessions();const L=(await sesList()).filter(e=>e.n);if(my!==recentN)return;
   if(S.tracks.length){box.style.display='none';return}const rl=$('.rl',box);rl.innerHTML='';
   /* Noch keine Sitzungen: an ihrer Stelle das Beispielprojekt anbieten */
-  if(!L.length){$('.rh',box).textContent=_t("Beispiel zum Ausprobieren");const it=el('div','ri');it.innerHTML=`<span class="ic">${I.play}</span><span class="nm"><span class="t1">Subscribe Now Podcast: Fun Facts</span><span class="tn"></span></span><span class="mt"></span>`;
+  if(!L.length){$('.rh',box).textContent=_t("Beispiel zum Ausprobieren");const it=el('div','ri');it.innerHTML=`<span class="ic">${I.wave}</span><span class="nm"><span class="t1">Subscribe Now Podcast: Fun Facts</span><span class="tn"></span></span><span class="mt"></span>`;
     $('.tn',it).textContent=_t("Podcast auf Deutsch");$('.mt',it).textContent=fmtShort(537)+' · '+fmtMB(10486139);
     it.dataset.tip=_t("Lädt die ersten Minuten einer echten Podcast-Folge mit Musik, zwei Sprechern, Untertiteln, Kapiteln und Tipps zum Ausprobieren. Empfehlung: ideal zum Kennenlernen – kaputt machen kannst du nichts.");it.onclick=openDemo;rl.append(it);$('.foot',box).textContent='';box.style.display='';return}
   $('.rh',box).textContent=_t("Letzte Sitzungen");
@@ -3351,7 +3370,7 @@ $('#bImport').onclick=$('#wImport').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{importFiles(e.target.files);e.target.value=''};
 $('#bNew').onclick=newProject;$('#bPlay').onclick=togglePlay;$('#bPause').onclick=togglePause;$('#bStop').onclick=()=>{if(R.starting)R.cancel=true;else if(R.on)stopRec();else stopAll()};
 $('#bAuto').onclick=bkMenu;hoverMenu($('#bSync'),syncMenu);$('#bOpen').onclick=()=>{hoverMenuClose(true);openProjectPicker()};hoverMenu($('#bOpen'),openMenu);$('#bSave').onclick=()=>{hoverMenuClose(true);saveProject(false)};hoverMenu($('#bSave'),saveMenu);$('#pname').onclick=renameProject;$('#bEnv').onclick=toggleEnv;
-$('#bRec').onclick=$('#wRec').onclick=toggleRec;$('#wEmpty').onclick=()=>{addTrack();toast(_t("Leeres Projekt – jetzt aufnehmen (R), Dateien hineinziehen, einfügen (Strg+V) oder Kapitel/Untertitel anlegen"),5000)};$('#bStart').onclick=()=>moveCur(0);$('#bEnd').onclick=()=>moveCur(projDur());
+$('#bRec').onclick=toggleRec;$('#wEmpty').onclick=()=>{addTrack();toast(_t("Leeres Projekt – jetzt aufnehmen (R), Dateien hineinziehen, einfügen (Strg+V) oder Kapitel/Untertitel anlegen"),5000)};$('#bStart').onclick=()=>moveCur(0);$('#bEnd').onclick=()=>moveCur(projDur());
 $('#bLoop').onclick=()=>{S.loop=!S.loop;updTransport()};$('#bSync').onclick=toggleSync;$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
 $('#bZIn').onclick=()=>zoomAt(1.6);$('#bZOut').onclick=()=>zoomAt(1/1.6);$('#bFit').onclick=fit;$('#bZSel').onclick=zoomSel;$('#bHelp').onclick=showHelp;$('#bExport').onclick=openExport;$('#bAddTrack').onclick=addTrackMenu;
 (()=>{const box=$('#editChips');box.className='egrp';

@@ -588,7 +588,7 @@ document.addEventListener('pointerdown',resumeAC,true); document.addEventListene
 
 /* ============================== Zustand ============================== */
 let TID=1, recN=0;
-const COLORS=['#5b8def','#2dd4bf','#a78bfa','#f5b942','#f472b6','#4ade80','#fb923c','#60a5fa'];
+const COLORS=['#5b8def','#2dd4bf','#f5b942','#4ade80','#60a5fa','#a78bfa','#fb923c','#f472b6'];/* Reihenfolge für neue Spuren: Rot-, Orange-, Lila- und Pinktöne erst zum Schluss, damit rot markierte Übersteuerungen gut sichtbar bleiben */
 const S={tracks:[],sel:{a:0,b:0},focus:null,view:{t0:0,pps:60},undo:[],redo:[],clip:null,noise:null,lastFx:null,loop:false,sync:lsGet('sync',true),busy:false,anchor:null,edge:null,openFx:null};
 Object.assign(S,{marks:[],notes:[],subs:[],tsel:null,tdraft:null,subPend:null,lanesOn:lsGet('lanes',{marks:true,notes:true,subs:true}),capOn:lsGet('cap',true)});let MID=1;
 const TKEYS=['marks','notes','subs'];
@@ -727,6 +727,7 @@ function invalidateTrack(t){if(t)dirtyT.add(t.id);schedDraw()}
 /* Wellenform als Bild zwischenspeichern – neu berechnet nur, wenn sich Audio, Ansicht, Größe, Farbe oder Hüllkurve ändern */
 const WAVE=new Map();
 const VIS={mono:true,rim:true};const WTOP=19;/* Welle beginnt unter der Greifleiste (13 px) mit etwas Luft *//* Darstellung: einfarbige Welle (statt hellerem Kern), Rand um jede Passage statt weißer Schnittlinien */
+const CLIPV=.99;/* ab hier gilt ein Sample als übersteuert (0 dBFS, mit etwas Spielraum für MP3-Dekodierung) */
 function waveBitmap(t,w,h,d){const n=tLen(t),aud=audible(t),k=[t.ch[0],t.ch.length,n,t.off,S.view.t0,S.view.pps,w,h,aud,t.color,t.env,t.clr,(t.cuts||[]).join(),VIS.mono];let c=WAVE.get(t.id);
   if(c&&c.k&&c.k.every((v,i)=>v===k[i]))return c.cv;if(!c){c={cv:document.createElement('canvas'),k:null};WAVE.set(t.id,c)}
   const cv=c.cv;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const g=cv.getContext('2d');g.clearRect(0,0,w,h);c.k=k;if(!n)return cv;
@@ -738,17 +739,18 @@ function waveBitmap(t,w,h,d){const n=tLen(t),aud=audible(t),k=[t.ch[0],t.ch.leng
     if(spp<1){const i0=Math.max(0,Math.floor((t0+xa/pps-t.off)*SR)-1),i1=Math.min(n-1,Math.ceil((t0+xb/pps-t.off)*SR)+1),win=a.slice(i0,i1+1);/* nur das sichtbare Stück holen */
       for(const sg of segs){g.save();g.beginPath();g.rect(sg.x0,0,sg.x1-sg.x0,h);g.clip();
       g.strokeStyle=sg.col;g.lineWidth=Math.max(1,d);g.beginPath();for(let i=i0;i<=i1;i++){const x=X(t.off+i/SR),y=mid-clamp(win[i-i0]*envAt(t,i/SR),-1.05,1.05)*amp;i===i0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();
-      if(spp<.12){g.fillStyle=sg.col;g.beginPath();for(let i=i0;i<=i1;i++){const x=X(t.off+i/SR),y=mid-win[i-i0]*envAt(t,i/SR)*amp;g.rect(x-2*d,y-2*d,4*d,4*d)}g.fill()}g.restore()}continue}
+      if(spp<.12){g.fillStyle=sg.col;g.beginPath();for(let i=i0;i<=i1;i++){const x=X(t.off+i/SR),y=mid-win[i-i0]*envAt(t,i/SR)*amp;g.rect(x-2*d,y-2*d,4*d,4*d)}g.fill()}g.restore()}
+      {g.fillStyle='#ff4d4d';const bw=Math.max(3*d,Math.min(pps,6*d));for(let i=i0;i<=i1;i++)if(Math.abs(win[i-i0])>=CLIPV){const y=mid-clamp(win[i-i0]*envAt(t,i/SR),-1.05,1.05)*amp;g.fillRect(X(t.off+i/SR)-bw/2,y-1.5*d,bw,3*d)}}continue}
     const base=(t0-t.off)*SR,N=xb-xa,Y1=new Float32Array(N),Y2=new Float32Array(N),RM=new Float32Array(N),FL=new Uint8Array(N),Z=new Uint8Array(N);
-    for(let x=xa;x<xb;x++){const s0=Math.max(0,Math.floor(base+x*spp)),s1=Math.min(n,Math.max(s0+1,Math.floor(base+(x+1)*spp)));if(!a.stats(s0,s1))continue;if(STmx===0&&STmn===0)Z[x-xa]=1;
-      if(he){const eg=envAt(t,s0/SR);STmx*=eg;STmn*=eg;STms*=eg*eg}const i=x-xa;FL[i]=1|((STmx>=.999||STmn<=-.999)?2:0);
+    for(let x=xa;x<xb;x++){const s0=Math.max(0,Math.floor(base+x*spp)),s1=Math.min(n,Math.max(s0+1,Math.floor(base+(x+1)*spp)));if(!a.stats(s0,s1))continue;if(STmx===0&&STmn===0)Z[x-xa]=1;const clp=STmx>=CLIPV||STmn<=-CLIPV;/* Übersteuerung an den Rohwerten erkennen – auch wenn die Hüllkurve die Stelle leiser macht, bleibt die Verzerrung hörbar */
+      if(he){const eg=envAt(t,s0/SR);STmx*=eg;STmn*=eg;STms*=eg*eg}const i=x-xa;FL[i]=1|(clp?2:0);
       Y1[i]=Math.floor(mid-Math.min(STmx,1)*amp);Y2[i]=Math.ceil(mid-Math.max(STmn,-1)*amp);RM[i]=Math.sqrt(STms)*amp}
     /* Digitale Stille (exakt 0, z. B. Lücke nach dem Verschieben) ab 0,1 s als LEERE zeichnen – wie außerhalb der Spur, ohne Wellenlinie.
        Nur wenn sie an einen Schnitt grenzt: Stille mitten in einer Passage ist eine Pause und soll nicht wie eine Trennung aussehen */
     {const minPx=Math.max(2,.1*pps),cx=(t.cuts||[]).map(c=>X(t.off+c)-xa),atCut=(i,j)=>cx.some(x=>x>=i-2&&x<=j+2);for(let i=0;i<N;){if(!Z[i]){i++;continue}let j=i;while(j<N&&Z[j])j++;if(j-i>=minPx&&atCut(i,j)){for(let k=i;k<j;k++)FL[k]=0;const y0=Math.round(WT+lh*ci);g.fillStyle='#0c0c0d';g.fillRect(xa+i,y0,j-i,Math.round(lh));g.fillStyle='#26262b';g.fillRect(xa+i,mid,j-i,1)}i=j}}
     for(const sg of segs){g.fillStyle=sg.col;g.beginPath();for(let i=sg.x0-xa;i<sg.x1-xa;i++)if(FL[i])g.rect(xa+i,Y1[i],1,Math.max(1,Y2[i]-Y1[i]));g.fill();
       g.fillStyle=sg.colR;g.beginPath();for(let i=sg.x0-xa;i<sg.x1-xa;i++)if(FL[i]&&RM[i]>=1){const r1=Math.max(Y1[i],mid-RM[i]),r2=Math.min(Y2[i],mid+RM[i]);if(r2>r1)g.rect(xa+i,r1,1,r2-r1)}g.fill()}
-    g.fillStyle='#ff4d4dcc';g.beginPath();let any=false;for(let i=0;i<N;i++)if(FL[i]&2){g.rect(xa+i,mid-amp,1,amp*2);any=true}if(any)g.fill()}
+    g.fillStyle='#ff4d4d';g.beginPath();let any=false;for(let i=0;i<N;i++)if(FL[i]&2){g.rect(xa+i,Y1[i],1,Math.max(1,Y2[i]-Y1[i]));any=true}if(any)g.fill()}/* übersteuerte Stellen: die Kurve selbst rot */
   return cv}
 function drawAll(){const tr=$('#tracks'),sb=tr.offsetWidth-tr.clientWidth;$('#rulerRow').style.paddingRight=sb+'px';$('#hbar').style.marginRight=sb+'px';$$('.tlr').forEach(r=>r.style.paddingRight=sb+'px');drawRuler();drawLanes();for(const t of S.tracks)drawTrack(t);drawHbar();updPhead();updClock()}
 

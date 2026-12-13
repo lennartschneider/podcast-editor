@@ -36,7 +36,7 @@
 #tbar .tl,#tbar .tr{display:flex;align-items:center;gap:5px;min-width:0}#tbar .tr{justify-content:flex-end}#tbar .tl #clock{text-align:left;padding-left:4px}
 #tbar .vs{width:1px;height:20px;background:var(--line);margin:0 4px}#tbar .ib.on{color:#8ab4ff;background:#1c2a3f}
 @media (max-width:760px){#tbar{grid-template-columns:auto 1fr;row-gap:6px}#tbar .tr{grid-column:1/-1;justify-content:center}#tbar #meter{width:110px}}
-#toast{bottom:92px}#trsBar{bottom:88px}
+body #toast{bottom:calc(var(--botH,72px) + 18px)}body #trsBar{bottom:calc(var(--botH,72px) + 14px)}
 .devpop{position:fixed;z-index:46;display:none;width:300px;max-width:calc(100vw - 16px)}.devpop.open{display:block}
 .devpop .dph{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#74747c;padding:4px 6px 8px}
 .devpop .dps{width:100%;min-width:0;text-overflow:ellipsis}.devpop .dpr{margin:8px 0 2px}.devpop .fsel{grid-template-columns:90px 1fr;margin:6px 2px}
@@ -308,8 +308,8 @@ body.busy #foot #status{color:#e7e7ea}
 #trsBar .sub{color:#8b8b93;font-size:11.5px}
 .keys{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
 .keys h5{grid-column:1/-1;margin:12px 0 2px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#5d5d65}
-.keys div{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#b9b9c0;padding:2px 0;border-bottom:1px solid #1f1f22}
-.keys div span:last-child{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.keys div{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;font-size:12px;color:#b9b9c0;padding:5px 0;border-bottom:1px solid #1f1f22;line-height:18px}.keys div>span:first-child{flex:1 1 auto;min-width:0}
+.keys div span:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:center;align-content:flex-start;flex:0 1 auto;max-width:46%}.keys div span:last-child kbd{line-height:16px}.keys div span:last-child i{font-style:normal;color:#5d5d65;font-size:11px}.keys div span:last-child em{font-style:normal;color:#8d8d96;font-size:11.5px;text-align:right;line-height:16px;padding-top:1px}
 #ctx{position:fixed;z-index:45;min-width:220px;display:none}
 #ctx button{display:flex;width:100%;gap:10px;padding:6px 10px;text-align:left;align-items:center}
 #ctx button kbd{margin-left:auto}
@@ -326,9 +326,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261213a"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261213b"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261213a"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261213b"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -3342,7 +3342,12 @@ const fmtMB=b=>b>=1e9?nf(b/1e9,1)+' GB':Math.max(1,Math.round(b/1e6))+' MB';
 async function updStore(){const el2=$('#storeInfo');if(!el2)return;let used=null;try{const e=await navigator.storage.estimate();used=e.usage}catch{}
   el2.innerHTML=_tf("Browser-Zwischenspeicher: <b>{0}</b> (die letzten bis zu 10 Sitzungen, im Profilordner von Chrome/Edge)",(used!=null?fmtMB(used):'?'))}
 async function clearStore(){if(!await confirmBox(_t("Browser-Zwischenspeicher leeren?"),_t("Alle automatisch gespeicherten Sitzungen (auch die Liste „Letzte Sitzungen“) werden aus dem Browser gelöscht. Deine geöffneten Spuren, gespeicherten .podcast-Dateien und Backups bleiben erhalten."),_t("Leeren")))return;
-  const ks=await idb.keys();await idb.delMany(ks.filter(k=>k==='session'||k==='meta'||k==='sessions'||String(k).startsWith('ses:')||String(k).startsWith('a:')));S.sid=null;for(const t of S.tracks)for(const s of t.ch)for(const blk of s.b)AID.delete(blk);updStore();toast(_t("Zwischenspeicher geleert – wird beim nächsten Bearbeiten neu angelegt"))}let bkDir=null,bkLast=lsGet('bkLast',0),bkT=null,bkNeed=false;
+  const ks=await idb.keys();await idb.delMany(ks.filter(k=>k==='session'||k==='meta'||k==='sessions'||String(k).startsWith('ses:')||String(k).startsWith('a:')));S.sid=null;for(const t of S.tracks)for(const s of t.ch)for(const blk of s.b)AID.delete(blk);updStore();toast(_t("Zwischenspeicher geleert – wird beim nächsten Bearbeiten neu angelegt"))}let bkDir=null,bkLast=0,bkT=null,bkNeed=false;
+/* „Letzte Sicherung“ gilt je Projekt (Sitzungs-ID): ein neues oder anderes Projekt zeigt nicht die Zeit eines früheren.
+   Gespeichert als {sid: Zeit}; eine Sicherung vor der ersten Zwischenspeicherung (noch ohne ID) wird beim Vergeben der ID übernommen. */
+const bkMap=(()=>{const v=lsGet('bkLast',{});return v&&typeof v==='object'?v:{}})(),bkSave=()=>{const e=Object.entries(bkMap).sort((a,b)=>b[1]-a[1]).slice(0,30);for(const k in bkMap)delete bkMap[k];for(const[k,t]of e)bkMap[k]=t;lsSet('bkLast',bkMap)};
+{let sid=S.sid;Object.defineProperty(S,'sid',{configurable:true,enumerable:true,get:()=>sid,set:v=>{const old=sid;sid=v;
+  if(v!==old){bkLast=v?(bkMap[v]||0):0;try{updBkIcon()}catch{}}}})}
 /* „vor 3 Min.“ – wie lange die letzte Sicherung her ist */
 function bkAgo(){if(!bkLast)return null;const m=Math.floor((Date.now()-bkLast)/60000);return m<1?_t("gerade eben"):m<60?_tf("vor {0} Min.",(m)):m<60*24?_tf("vor {0} Std.{1}",(Math.floor(m/60)),(m%60?' '+(m%60)+(' '+_t("Min.")):'')):(m<2880?_tf("vor {0} Tag",Math.floor(m/1440)):_tf("vor {0} Tagen",Math.floor(m/1440)))}
 setInterval(()=>{try{updBk()}catch{}},30000);/* Anzeige frisch halten */
@@ -3368,7 +3373,7 @@ let bkBusy=false;
 async function runBackup(manual){if(bkBusy){if(manual)toast(_t("Eine Sicherung läuft gerade noch – bitte kurz warten"));return}if(!S.tracks.length){if(manual)toast(_t("Nichts zu sichern"));return}if(!manual&&(!S.dirtyBk||R.on||S.busy||isDemo()))return;if(!bkDir)return manual?bkPick():undefined;
   if(!await bkPerm(manual)){bkNeed=true;updBk();return}bkNeed=false;
   $('#bAuto').classList.add('run');bkBusy=true;const base=safeName(S.projName||_t("Unbenannt"))+(' '+_t("Backup")+' '),nm=base+fmtStamp(new Date())+PEXT;let w=null,made=false;
-  try{const fh=await bkDir.getFileHandle(nm,{create:true});made=true;w=await fh.createWritable();await writeProject(x=>w.write(x));await w.close();w=null;S.dirtyBk=false;bkLast=Date.now();lsSet('bkLast',bkLast);
+  try{const fh=await bkDir.getFileHandle(nm,{create:true});made=true;w=await fh.createWritable();await writeProject(x=>w.write(x));await w.close();w=null;S.dirtyBk=false;bkLast=Date.now();if(S.sid){bkMap[S.sid]=bkLast;bkSave()}
     /* Aufräumen: leere Dateien (abgebrochene Sicherungen) entfernen; behalten werden die neueste und je Haken die neueste, die mindestens so alt ist.
        Das Alter steht im Dateinamen; Dateien ohne lesbare Zeit bleiben sicherheitshalber liegen */
     if(!BK.all){const list=[];for await(const[n,h]of bkDir.entries())if(h.kind==='file'&&n.startsWith(base)&&PEXT_RE.test(n)&&n!==nm){let sz=1;try{sz=(await h.getFile()).size}catch{}if(sz===0){try{await bkDir.removeEntry(n)}catch{}}else list.push(n)}
@@ -3445,7 +3450,7 @@ async function saveSession(){if(R.on||S.busy||S.saving||S.dragMv)return schedule
   S.saving=true;try{await saveSessionNow()}finally{S.saving=false}}
 async function saveSessionNow(){return storeLock(saveSessionLocked)}
 async function saveSessionLocked(){
-  await migrateSessions();if(!S.sid)S.sid=newSid();const sid=S.sid;
+  await migrateSessions();if(!S.sid){const p=bkLast;S.sid=newSid();if(p){bkLast=p;bkMap[S.sid]=p;bkSave()}}const sid=S.sid;
   const have=new Set(await idb.keys());/* was wirklich im Speicher liegt – Blöcke mit ID, die fehlen, werden neu geschrieben */
   /* pro Block speichern: nur Blöcke ohne ID sind neu; in kleinen Paketen mit Pausen schreiben, damit nichts hängt */
   const fresh=[],refCh=chs=>chs.map(s=>s.b.map(blk=>{let id=AID.get(blk);if(!id||!have.has(id)){id=id||'a:'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random());fresh.push([id,blk]);have.add(id);AID.set(blk,id)}return id})),ref=t=>refCh(t.ch);
@@ -3541,7 +3546,7 @@ function updUI(){renderLog();renderHid();$('#bUndo').disabled=!S.undo.length;$('
   $('#selfoot').textContent=hs?_tf("Auswahl {0} – {1} · {2} s",(fmtT(S.sel.a)),(fmtT(S.sel.b)),(nf(S.sel.b-S.sel.a,3))):_tf("Cursor {0}",(fmtT(S.sel.a)));
   for(const b of $$('#editChips button,#tbEdit button'))if(b.dataset.need)b.disabled=b.dataset.need==='sel'?!hs:b.dataset.need==='clip'?!S.clip:false;
   if(!P.on&&!R.on)updClock();updFxInfo();try{updBk()}catch{}}
-function showHelp(){const K=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join(' '),row=(a,...k)=>`<div><span>${a}</span><span>${K(...k)}</span></div>`;
+function showHelp(){const isK=x=>x.length<=14&&!/ /.test(x.replace(/ \+ /g,'+')),one=x=>isK(x)?`<kbd>${x}</kbd>`:x.split(' / ').every(isK)?x.split(' / ').map(y=>`<kbd>${y}</kbd>`).join('<i>/</i>'):`<em>${x}</em>`,K=(...k)=>k.map(one).join(''),row=(a,...k)=>`<div><span>${a}</span><span>${K(...k)}</span></div>`;
   modal(`<h3>${_t("Tastenkürzel &amp; Maus")}</h3><div class="keys">
   <h5>${_t("Wiedergabe &amp; Aufnahme")}</h5>${row(_t("Abspielen / Stopp"),_t("Leertaste"))}${row(_t("Auswahl in Schleife"),_t("Shift+Leertaste"))}${row(_t("Pause / Fortsetzen"),'P')}${row(_t("Aufnahme starten / beenden"),'R')}${row(_t("Aufnahme beenden"),_t("Leertaste / Esc"))}${row(_t("Schleife an/aus"),'L')}${row(_t("Zum Anfang / Ende"),_t("Pos1"),_t("Ende"))}${row(_t("Cursor ±1 s (Strg: ±10 s)"),'←','→')}${row(_t("Auswahl erweitern"),'Shift+←','Shift+→')}${row(_t("Spur wechseln (Shift: mehrere)"),'↑','↓')}${row(_t("Stopp / Auswahl aufheben"),'Esc')}
   <h5>${_t("Bearbeiten")}</h5>${row(_t("Rückgängig / Wiederholen"),_t("Strg+Z"),_t("Strg+Y"))}${row(_t("Ausschneiden / Kopieren / Einfügen"),_t("Strg+X"),_t("Strg+C"),_t("Strg+V"))}${row(_t("Löschen"),_t("Entf"))}${row(_t("Stumm schalten (Länge bleibt)"),_t("Strg+L"))}${row(_t("Zuschneiden (Rest weg)"),_t("Strg+K"))}${row(_t("Als neue Spur"),_t("Strg+D"))}${row(_t("Alles auswählen"),_t("Strg+A"))}${row(_t("Stumm / Solo"),'M','S')}${row(_t("Letzten Effekt wiederholen"),_t("Strg+R"))}${row(_t("Suchen und ersetzen"),_t("Strg+H"))}${row(_t("Spuren synchron (Sync)"),'Y')}${row(_t("Neue leere Spur"),'N')}
@@ -3549,7 +3554,7 @@ function showHelp(){const K=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join(' '),row=(a
   <h5>${_t("Projekt")}</h5>${row(_t("Projekt speichern / unter …"),_t("Strg+S"),_t("Strg+Shift+S"))}${row(_t("Seitenleiste ein/aus"),'Tab')}
   <h5>${_t("Kapitel, Kommentare, Untertitel")}</h5>${row(_t("Kapitel an Abspielposition (auch beim Abspielen)"),'B')}${row(_t("Vorheriges / nächstes Kapitel"),',','.')}${row(_t("Kommentar (Auswahl oder am Cursor)"),'K')}${row(_t("Untertitel (beim Abspielen: 1× Start, 2× Ende)"),'T')}${row(_t("Ausgewählten Text löschen"),_t("Entf"))}${row(_t("In Textspur: Bereich anlegen / bearbeiten"),_t("Ziehen"),_t("Doppelklick"))}${row(_t("Textspur höher ziehen (mehrzeilig)"),_t("Unterkante ziehen"))}${row(_t("In Textspur suchen"),_t("Lupe"))}
   <h5>${_t("Ansicht &amp; Datei")}</h5>${row(_t("Vergrößern / Verkleinern"),'+','−')}${row(_t("Alles einpassen"),'F')}${row(_t("Auf Auswahl zoomen"),'Z')}${row(_t("Importieren / Exportieren"),_t("Strg+O"),_t("Strg+E"))}${row(_t("Diese Hilfe"),'?')}
-  <h5>${_t("Maus")}</h5>${row(_t("Cursor setzen"),_t("Klick"))}${row(_t("Bereich (über mehrere Spuren)"),_t("Ziehen"))}${row(_t("Auswahl erweitern"),_t("Shift+Klick"))}${row(_t("Auswahlkante anpassen"),_t("Kante ziehen"))}${row(_t("Passage zwischen zwei Schnitten markieren (ohne Schnitte: ganze Spur)"),_t("Doppelklick"))}${row(_t("Spur zeitlich verschieben"),'Alt+Ziehen')}${row(_t("Play / Pause"),_t("Mausrad-Klick"))}${row(_t("Löschen"),_t("Daumentaste vorne"))}${row(_t("Auswahl stumm (ohne Auswahl: Spur stumm)"),_t("Daumentaste hinten"))}${row(_t("Ansicht verschieben"),_t("Mausrad gedrückt ziehen"))}${row(_t("Spuren scrollen"),_t("Mausrad"))}${row(_t("Horizontal scrollen"),_t("Shift+Rad"))}${row(_t("Zoom an Mausposition"),_t("Strg+Rad"))}${row(_t("Kontextmenü"),_t("Rechtsklick"))}${row(_t("Position / ab hier abspielen"),_t("Klick / Doppelklick Zeitleiste"))}${row(_t("Spur hinzufügen zur Auswahl"),_t("Strg+Klick"))}${row(_t("Umbenennen / Regler zurücksetzen"),_t("Doppelklick"))}${row(_t("Nur diese Spur solo"),_t("Strg+Klick auf S"))}${row(_t("Spurhöhe ändern"),_t("Unterkante ziehen"))}
+  <h5>${_t("Maus")}</h5>${row(_t("Cursor setzen"),_t("Klick"))}${row(_t("Bereich (über mehrere Spuren)"),_t("Ziehen"))}${row(_t("Auswahl erweitern"),_t("Shift+Klick"))}${row(_t("Auswahlkante anpassen"),_t("Kante ziehen"))}${row(_t("Passage zwischen zwei Schnitten markieren (ohne Schnitte: ganze Spur)"),_t("Doppelklick"))}${row(_t("Spur zeitlich verschieben"),_t("Alt+Ziehen"))}${row(_t("Play / Pause"),_t("Mausrad-Klick"))}${row(_t("Löschen"),_t("Daumentaste vorne"))}${row(_t("Auswahl stumm (ohne Auswahl: Spur stumm)"),_t("Daumentaste hinten"))}${row(_t("Ansicht verschieben"),_t("Mausrad gedrückt ziehen"))}${row(_t("Spuren scrollen"),_t("Mausrad"))}${row(_t("Horizontal scrollen"),_t("Shift+Rad"))}${row(_t("Zoom an Mausposition"),_t("Strg+Rad"))}${row(_t("Kontextmenü"),_t("Rechtsklick"))}${row(_t("Position / ab hier abspielen"),_t("Klick / Doppelklick Zeitleiste"))}${row(_t("Spur hinzufügen zur Auswahl"),_t("Strg+Klick"))}${row(_t("Umbenennen / Regler zurücksetzen"),_t("Doppelklick"))}${row(_t("Nur diese Spur solo"),_t("Strg+Klick auf S"))}${row(_t("Spurhöhe ändern"),_t("Unterkante ziehen"))}
   </div><div class="btns"><button class="primary" id="hlOk">${_t("Schließen")}</button></div>`,true);$('#hlOk').onclick=closeModal}
 
 /* ============================== Maus ============================== */
@@ -3734,6 +3739,8 @@ $('#bTone').onclick=testTone;
       const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';m.style.top=Math.max(8,r.top-h-8)+'px';refreshDevices()};
     m.addEventListener('pointerdown',e=>e.stopPropagation())}
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('.devpop')&&!e.target.closest('#bMic,#bOut'))cl()});
+  /* Höhe von Player-Leiste + Statuszeile messen: Hinweise unten (Toast, Transkriptionsbalken) sitzen immer darüber */
+  {const tb=$('#tbar'),ft=$('#foot'),upd=()=>document.documentElement.style.setProperty('--botH',(tb.offsetHeight+ft.offsetHeight)+'px');upd();if(window.ResizeObserver){const ro=new ResizeObserver(upd);ro.observe(tb);ro.observe(ft)}else addEventListener('resize',upd)}
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.devpop.open')){cl();e.stopPropagation()}},true);
   for(const n of $$('.devpop [data-tk]'))n.dataset.tip=tipHtml(n.dataset.tk);
   $('#selIn').addEventListener('change',devTip);$('#selOut').addEventListener('change',devTip);window.devTip=devTip;setTimeout(devTip,600)}$('#bMon').onclick=()=>toggleMon();

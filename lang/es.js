@@ -1559,5 +1559,6 @@ window.I18N={
 "Der Browser filtert gleichmäßiges Rauschen (Lüfter, Brummen) schon beim Aufnehmen heraus.": "El navegador filtra el ruido constante (ventiladores, zumbidos) ya al grabar.",
 "Aus lassen und später gezielt mit dem Effekt „Rauschen entfernen“ arbeiten – das lässt sich rückgängig machen.": "Déjalo desactivado y usa después el efecto «Eliminar ruido»; se puede deshacer.",
 "Der Browser regelt die Lautstärke des Mikrofons automatisch nach.": "El navegador ajusta automáticamente el volumen del micrófono.",
-"Aus lassen – die Lautstärke springt sonst hörbar. Lieber später angleichen.": "Déjalo desactivado: si no, el volumen salta de forma audible. Mejor igualarlo después."
+"Aus lassen – die Lautstärke springt sonst hörbar. Lieber später angleichen.": "Déjalo desactivado: si no, el volumen salta de forma audible. Mejor igualarlo después.",
+"Alt+Ziehen": "Alt+arrastrar"
 };

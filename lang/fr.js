@@ -1556,5 +1556,6 @@ window.I18N={
 "Der Browser filtert gleichmäßiges Rauschen (Lüfter, Brummen) schon beim Aufnehmen heraus.": "Le navigateur filtre le bruit constant (ventilateur, ronflement) dès l’enregistrement.",
 "Aus lassen und später gezielt mit dem Effekt „Rauschen entfernen“ arbeiten – das lässt sich rückgängig machen.": "Laissez désactivé et utilisez plus tard l’effet « Supprimer le bruit » – c’est annulable.",
 "Der Browser regelt die Lautstärke des Mikrofons automatisch nach.": "Le navigateur ajuste automatiquement le volume du micro.",
-"Aus lassen – die Lautstärke springt sonst hörbar. Lieber später angleichen.": "Laissez désactivé – sinon le volume saute de façon audible. Mieux vaut égaliser après."
+"Aus lassen – die Lautstärke springt sonst hörbar. Lieber später angleichen.": "Laissez désactivé – sinon le volume saute de façon audible. Mieux vaut égaliser après.",
+"Alt+Ziehen": "Alt+glisser"
 };

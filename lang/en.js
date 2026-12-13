@@ -1546,5 +1546,6 @@ window.I18N={
 "Der Browser filtert gleichmäßiges Rauschen (Lüfter, Brummen) schon beim Aufnehmen heraus.": "The browser filters steady noise (fans, hum) while recording.",
 "Aus lassen und später gezielt mit dem Effekt „Rauschen entfernen“ arbeiten – das lässt sich rückgängig machen.": "Leave off and use the “Remove noise” effect later – that can be undone.",
 "Der Browser regelt die Lautstärke des Mikrofons automatisch nach.": "The browser adjusts the microphone volume automatically.",
-"Aus lassen – die Lautstärke springt sonst hörbar. Lieber später angleichen.": "Leave off – otherwise the volume jumps audibly. Better to even it out later."
+"Aus lassen – die Lautstärke springt sonst hörbar. Lieber später angleichen.": "Leave off – otherwise the volume jumps audibly. Better to even it out later.",
+"Alt+Ziehen": "Alt+drag"
 };

@@ -3467,7 +3467,7 @@ const fmtWhen=t=>{const d=new Date(t),now=new Date(),hm=d.toLocaleTimeString(LOC
 let recentN=0;async function renderRecent(){const box=$('#recent');if(!box)return;const my=++recentN;await migrateSessions();const L=(await sesList()).filter(e=>e.n);if(my!==recentN)return;
   if(S.tracks.length){box.style.display='none';return}const rl=$('.rl',box);rl.innerHTML='';
   /* Noch keine Sitzungen: an ihrer Stelle das Beispielprojekt anbieten */
-  const demoIt=()=>{const it=el('div','ri');it.innerHTML=`<span class="ic">${I.applogo}</span><span class="nm"><span class="t1">Subscribe Now Podcast: Fun Facts</span><span class="tn"></span></span><span class="mt"></span>`;
+  const demoIt=()=>{const it=el('div','ri');it.innerHTML=`<span class="ic">${I.applogo}</span><span class="nm"><span class="t1">Subscribe Now Podcast: Fun Facts</span><span class="tn"></span></span><span class="mt"></span><span class="x" aria-hidden="true" style="visibility:hidden">${I.x}</span>`;
     $('.tn',it).textContent=_t("Podcast auf Deutsch");{const mt=$('.mt',it),a=el('span','m1'),b=el('span','m2');a.textContent=`4 ${_t("Spuren")}`;b.textContent=fmtShort(537)+' · '+fmtMB(10486139);mt.append(a,b)}
     it.dataset.tip=_t("Lädt die ersten Minuten einer echten Podcast-Folge mit Musik, zwei Sprechern, Untertiteln, Kapiteln und Tipps zum Ausprobieren. Empfehlung: ideal zum Kennenlernen – kaputt machen kannst du nichts.");it.onclick=openDemo;return it};
   /* Noch keine Sitzungen: an ihrer Stelle das Beispielprojekt anbieten */

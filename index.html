@@ -328,9 +328,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261213e"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261213f"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261213e"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261213f"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -2256,7 +2256,7 @@ function trsAskLang(code){return new Promise(res=>{const known=TRS_LANGS.some(l=
   $('#tlS').value=code||(TRS_LANGS.some(l=>l[0]===LANG)?LANG:'de');$('#tlN').onclick=()=>{closeModal();res(null)};$('#tlY').onclick=()=>{const v=$('#tlS').value;closeModal();res(v)}})}
 async function runTranscribe(o){if(TRS.on)return toast(_t("Es läuft schon eine Transkription"));TRS.on=true;TRS.cancel=false;const t0=performance.now();let added=0,dropped=0,stopped=[],ok=false,lost=0,tmr=0,saveSpd=null;
   try{const g=await trsGpu();trsShow(_t("Whisper wird vorbereitet …"),0);
-    let M=trsModel(o.q,g);const Mq=M,d0=performance.now();M=await trsLoad(M,(f,tot)=>{const el=(performance.now()-d0)/1000,rem=f>.02&&el>2?el*(1-f)/f:0;trsShow(_tf("Modell wird geladen … {0} %",(Math.round(f*100))),f,_tf("Einmaliger Download ({0}), danach aus dem Browser-Speicher",(fmtMB(tot)))+(rem?' · '+_tf("noch etwa {0}",(fmtDur(rem,true))):''))});if(TRS.cancel)return;
+    let M=trsModel(o.q,g);const Mq=M,inC=!!(await trsCached(M)),d0=performance.now();M=await trsLoad(M,(f,tot)=>{const el=(performance.now()-d0)/1000,rem=f>.02&&el>2?el*(1-f)/f:0;trsShow(_tf("Modell wird geladen … {0} %",(Math.round(f*100))),f,(inC?_tf("Aus dem Browser-Speicher ({0}), kein Download nötig",(fmtMB(tot))):_tf("Einmaliger Download ({0}), danach aus dem Browser-Speicher",(fmtMB(tot))))+(rem?' · '+_tf("noch etwa {0}",(fmtDur(rem,true))):''))});if(TRS.cancel)return;
     /* Pläne je Spur */trsShow(_t("Sprachabschnitte werden gesucht …"),0);const plans=[];for(const t of o.tracks){const p=await trsPlan(t,o.a,o.b);if(p.length)plans.push({t,p,snap:{ch:t.ch.slice(),off:t.off}})}
     const total=plans.reduce((s,x)=>s+x.p.length,0);if(!total){toast(_t("In den ausgewählten Spuren wurde keine Sprache gefunden"),4000);return}
     let lang=o.lang;if(!lang){trsShow(_t("Sprache wird erkannt …"),0);const c=plans[0].p[0],au=await trsAudio(plans[0].snap,c.a,Math.min(c.b,c.a+30));const r=au?await trsCall({type:'detect',audio:au,langs:[...TRS_LANGS.map(l=>l[0]),'ru','uk','cs','fi','no','el','hu','ro','ja','zh','ko','ar','hi','he','id']}).catch(e=>{console.warn(e);return{lang:''}}):{lang:''};if(TRS.cancel)return;

@@ -1574,5 +1574,6 @@ window.I18N={
 "Dauer: wird beim ersten Durchlauf mit diesem Modell gemessen, danach steht hier eine Schätzung.": "Duración: se mide en la primera ejecución con este modelo; después aparecerá aquí una estimación.",
 "Geschätzte Dauer: ca. {0} für {1} Audio (auf diesem Gerät gemessen)": "Duración estimada: unos {0} para {1} de audio (medido en este dispositivo)",
 "Geschätzte Dauer: ganze Spur ca. {0}, Markierung ca. {1} (auf diesem Gerät gemessen)": "Duración estimada: pista completa unos {0}, selección unos {1} (medido en este dispositivo)",
-"Modell: {0} · schon im Browser gespeichert": "Modelo: {0} · ya guardado en el navegador"
+"Modell: {0} · schon im Browser gespeichert": "Modelo: {0} · ya guardado en el navegador",
+"Aus dem Browser-Speicher ({0}), kein Download nötig": "Desde el almacenamiento del navegador ({0}), sin descarga"
 };

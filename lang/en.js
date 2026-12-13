@@ -1561,5 +1561,6 @@ window.I18N={
 "Dauer: wird beim ersten Durchlauf mit diesem Modell gemessen, danach steht hier eine Schätzung.": "Duration: measured on the first run with this model – after that, an estimate appears here.",
 "Geschätzte Dauer: ca. {0} für {1} Audio (auf diesem Gerät gemessen)": "Estimated time: about {0} for {1} of audio (measured on this device)",
 "Geschätzte Dauer: ganze Spur ca. {0}, Markierung ca. {1} (auf diesem Gerät gemessen)": "Estimated time: whole track about {0}, selection about {1} (measured on this device)",
-"Modell: {0} · schon im Browser gespeichert": "Model: {0} · already stored in the browser"
+"Modell: {0} · schon im Browser gespeichert": "Model: {0} · already stored in the browser",
+"Aus dem Browser-Speicher ({0}), kein Download nötig": "From browser storage ({0}), no download needed"
 };

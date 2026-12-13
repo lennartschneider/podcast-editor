@@ -1560,5 +1560,19 @@ window.I18N={
 "Aus lassen und später gezielt mit dem Effekt „Rauschen entfernen“ arbeiten – das lässt sich rückgängig machen.": "Déjalo desactivado y usa después el efecto «Eliminar ruido»; se puede deshacer.",
 "Der Browser regelt die Lautstärke des Mikrofons automatisch nach.": "El navegador ajusta automáticamente el volumen del micrófono.",
 "Aus lassen – die Lautstärke springt sonst hörbar. Lieber später angleichen.": "Déjalo desactivado: si no, el volumen salta de forma audible. Mejor igualarlo después.",
-"Alt+Ziehen": "Alt+arrastrar"
+"Alt+Ziehen": "Alt+arrastrar",
+"Transkript herunterladen": "Descargar transcripción",
+"Herunterladen …": "Descargar …",
+"Transkript herunterladen – als Text mit Sprechern, Markdown, SRT oder WebVTT": "Descargar transcripción: como texto con hablantes, Markdown, SRT o WebVTT",
+"Automatisch transkribieren – Untertitel direkt im Browser erstellen lassen (Whisper), das Audio wird nicht hochgeladen": "Transcribir automáticamente: crea subtítulos directamente en el navegador (Whisper); el audio no se sube",
+"Transkript herunterladen …": "Descargar transcripción …",
+"Als Text mit Sprechern, Markdown, SRT oder WebVTT – mit Vorschau": "Como texto con hablantes, Markdown, SRT o WebVTT, con vista previa",
+"{0} Sek.": "{0} s",
+"{0} Min.": "{0} min",
+"{0} Std. {1} Min.": "{0} h {1} min",
+"Restzeit wird ermittelt …": "Calculando el tiempo restante …",
+"Dauer: wird beim ersten Durchlauf mit diesem Modell gemessen, danach steht hier eine Schätzung.": "Duración: se mide en la primera ejecución con este modelo; después aparecerá aquí una estimación.",
+"Geschätzte Dauer: ca. {0} für {1} Audio (auf diesem Gerät gemessen)": "Duración estimada: unos {0} para {1} de audio (medido en este dispositivo)",
+"Geschätzte Dauer: ganze Spur ca. {0}, Markierung ca. {1} (auf diesem Gerät gemessen)": "Duración estimada: pista completa unos {0}, selección unos {1} (medido en este dispositivo)",
+"Modell: {0} · schon im Browser gespeichert": "Modelo: {0} · ya guardado en el navegador"
 };

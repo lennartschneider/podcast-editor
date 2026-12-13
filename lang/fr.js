@@ -1557,5 +1557,19 @@ window.I18N={
 "Aus lassen und später gezielt mit dem Effekt „Rauschen entfernen“ arbeiten – das lässt sich rückgängig machen.": "Laissez désactivé et utilisez plus tard l’effet « Supprimer le bruit » – c’est annulable.",
 "Der Browser regelt die Lautstärke des Mikrofons automatisch nach.": "Le navigateur ajuste automatiquement le volume du micro.",
 "Aus lassen – die Lautstärke springt sonst hörbar. Lieber später angleichen.": "Laissez désactivé – sinon le volume saute de façon audible. Mieux vaut égaliser après.",
-"Alt+Ziehen": "Alt+glisser"
+"Alt+Ziehen": "Alt+glisser",
+"Transkript herunterladen": "Télécharger la transcription",
+"Herunterladen …": "Télécharger …",
+"Transkript herunterladen – als Text mit Sprechern, Markdown, SRT oder WebVTT": "Télécharger la transcription – en texte avec intervenants, Markdown, SRT ou WebVTT",
+"Automatisch transkribieren – Untertitel direkt im Browser erstellen lassen (Whisper), das Audio wird nicht hochgeladen": "Transcrire automatiquement – créer des sous-titres directement dans le navigateur (Whisper), l’audio n’est pas envoyé",
+"Transkript herunterladen …": "Télécharger la transcription …",
+"Als Text mit Sprechern, Markdown, SRT oder WebVTT – mit Vorschau": "En texte avec intervenants, Markdown, SRT ou WebVTT – avec aperçu",
+"{0} Sek.": "{0} s",
+"{0} Min.": "{0} min",
+"{0} Std. {1} Min.": "{0} h {1} min",
+"Restzeit wird ermittelt …": "Estimation du temps restant …",
+"Dauer: wird beim ersten Durchlauf mit diesem Modell gemessen, danach steht hier eine Schätzung.": "Durée : mesurée lors de la première exécution avec ce modèle – ensuite, une estimation s’affiche ici.",
+"Geschätzte Dauer: ca. {0} für {1} Audio (auf diesem Gerät gemessen)": "Durée estimée : environ {0} pour {1} d’audio (mesurée sur cet appareil)",
+"Geschätzte Dauer: ganze Spur ca. {0}, Markierung ca. {1} (auf diesem Gerät gemessen)": "Durée estimée : piste entière environ {0}, sélection environ {1} (mesurée sur cet appareil)",
+"Modell: {0} · schon im Browser gespeichert": "Modèle : {0} · déjà enregistré dans le navigateur"
 };

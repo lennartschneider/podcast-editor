@@ -12,7 +12,7 @@
 <style>
 :root{--bg:#0f0f10;--panel:#141415;--panel2:#1c1c1e;--line:#232326;--txt:#e7e7ea;--dim:#74747c;--play:#4ade80;--rec:#ff5d5d;--hw:214px;--sw:300px;color-scheme:dark}
 #app{display:grid;grid-template-rows:auto 1fr auto auto;grid-template-columns:minmax(0,1fr);height:100%}
-#selLang{width:auto;height:29px;padding:0 8px;margin-left:2px;font-size:12px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--ds-text-dim,#b9b9c0);cursor:pointer}#selLang:hover{color:#e4e4e7;border-color:#4a4a52}
+#selLang{width:auto;height:29px;padding:0 8px;margin-left:2px;font-size:12px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--ds-text,#e7e7ea);cursor:pointer}#selLang:hover{color:#e4e4e7;border-color:#4a4a52}
 #top{display:flex;flex-wrap:wrap;row-gap:6px;gap:5px;align-items:center;padding:7px 10px;background:var(--bg);border-bottom:1px solid var(--line);min-width:0}
 #top .vs{width:1px;height:20px;background:var(--line);margin:0 4px}
 .seg button{padding:5px 9px}
@@ -70,7 +70,7 @@ body #toast{bottom:calc(var(--botH,72px) + 18px)}body #trsBar{bottom:calc(var(--
 /* wie die Knöpfe im Kopf der Audiospuren: kleine graue Pillen, Schließen-Kreuz wie dort */
 .tlh{gap:3px}.tlh button:not(.hd){padding:2px 5px;background:#1f1f22;color:#8b8b93;line-height:14px}.tlh button:not(.hd):hover{color:#e7e7ea;background:#26262a}
 .tlh button:not(.hd) .ic{width:12px;height:12px}.tlh button.on{background:#1c2a3f;color:#8ab4ff}.tlh button.on:hover{background:#22344d;color:#b3cdff}
-.tlh .hd{padding:2px 4px;color:#55555c;background:transparent}.tlh .hd:hover{color:#ff7b7b;background:#2a1717}.tlh .hd .ic{width:14px;height:14px}
+.tlh .hd{padding:0;color:#55555c;background:transparent}.tlh .hd:hover{color:#ff7b7b;background:#2a1717}.tlh .hd .ic{width:16px;height:16px}
 .tlc{width:100%;height:100%;display:block;min-width:0;cursor:crosshair}
 #ted{position:absolute;z-index:20;width:320px;background:#18181a;border:1px solid #2a2a2e;border-radius:14px;padding:8px;box-shadow:0 12px 32px #000a;display:none}
 #ted .tl{font-size:11px;color:#8b8b93;margin:0 4px 6px;display:flex;gap:6px;align-items:center}
@@ -114,8 +114,9 @@ body.trkdrag,body.trkdrag *{cursor:grabbing!important;user-select:none}
 @keyframes blink{50%{opacity:.25}}
 .tn .nm{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d6d6db}
 .trk.silent .tn .nm{color:#7a7a82}
-.tn .x{padding:2px 5px;color:#55555c;display:flex}
+.tn .x{padding:0;color:#55555c;display:flex}
 .tn .x:hover{color:#ff7b7b;background:#2a1717}
+.tn .x,.tlh .hd{width:24px;height:24px;min-height:0;flex:none;align-items:center;justify-content:center;border-radius:999px;margin-right:-8.5px;margin-left:auto}.tlh{padding-right:10px!important}
 .tn .rn{flex:1;min-width:0;padding:2px 8px}
 .tb{display:flex;gap:4px;align-items:center}
 .tb button{padding:2px 9px;font-size:11px;font-weight:700;background:#1f1f22;color:#8b8b93}
@@ -204,8 +205,8 @@ body.sideoff #side{display:none}
 #editChips .er{gap:4px}#editChips .er button{display:inline-flex;align-items:center;gap:6px}#editChips .er button .ic{width:14px;height:14px;flex:none;opacity:.85}
 #hidList{max-height:42vh;overflow:auto;margin:0 -4px;padding:0 4px;scrollbar-width:thin}
 #secTr .trTop{display:flex;gap:4px;align-items:center;margin:0 0 6px}#trQ{flex:1;min-width:0;margin:0}
-#trSp,#trRp{flex:none;display:flex;align-items:center;justify-content:center;height:32px;width:32px;padding:0;border-radius:999px;color:#8b8b93}#trSp:hover,#trRp:hover{color:#e7e7ea}#trSp .ic,#trRp .ic{width:14px;height:14px}
-#trF{flex:none;display:flex;align-items:center;gap:4px;height:32px;min-width:32px;padding:0 9px;border-radius:999px;color:#8b8b93;white-space:nowrap}
+#trSp,#trRp,#trDl,#trGo{flex:none;display:flex;align-items:center;justify-content:center;height:30px;width:28px;padding:0;border-radius:999px;color:#8b8b93}#trSp:hover,#trRp:hover,#trDl:hover,#trGo:hover{color:#e7e7ea}#trSp .ic,#trRp .ic,#trDl .ic,#trGo .ic{width:14px;height:14px}
+#trF{flex:none;display:flex;align-items:center;gap:4px;height:30px;min-width:28px;padding:0 7px;border-radius:999px;color:#8b8b93;white-space:nowrap}
 #trF:hover{color:#e7e7ea}#trF.on{background:#1c2a3f;color:#c4d8ff;box-shadow:inset 0 0 0 1px #8ab4ff66}#trF .ic{width:14px;height:14px}#trF .fe{font-size:13px;line-height:1}
 #trList{max-height:48vh;overflow:auto;margin:0 -6px;padding:0 6px;scrollbar-width:thin;overscroll-behavior:contain}
 #trList .trl{padding:5px 8px 6px 10px;border-radius:8px;border-left:2px solid var(--sc,#3a3a40);margin:2px 0}
@@ -290,6 +291,7 @@ body.busy #busy{display:flex}
 #busy .pc{font-size:11.5px;color:#8b8b93;font-variant-numeric:tabular-nums}
 body.busy #foot #status{color:#e7e7ea}
 #modal .box.wide{width:min(820px,94vw)}
+#modal .box{position:relative}#modal .mclose{position:absolute;top:12px;right:12px;width:30px;height:30px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;color:#8b8b93;z-index:1}#modal .mclose:hover{background:#26262a;color:#e7e7ea}#modal .mclose .ic{width:16px;height:16px}#modal .mclose+h3{padding-right:36px}
 #modal .btns button{background:#232326}
 #modal .btns button.primary{background:#f2f2f4}
 #modal .row{display:flex;gap:8px}
@@ -326,9 +328,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261213b"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261213e"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261213b"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261213e"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -349,8 +351,8 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
     <span class="vs"></span>
     <button id="bHelp" class="ib" data-i="help" title="Tastenkürzel (?)"></button>
     <button id="bExport" class="ib" data-i="export" title="Exportieren (Strg+E)" disabled>Export</button>
-    <button id="bSide" class="ib on" data-i="side" title="Seitenleiste ein-/ausklappen (Tab)"></button>
     <select id="selLang" aria-label="Sprache" title="Sprache der Oberfläche – wird auf diesem Gerät gemerkt. Beim Wechsel lädt der Editor kurz neu, deine Spuren bleiben erhalten."></select>
+    <button id="bSide" class="ib on" data-i="side" title="Seitenleiste ein-/ausklappen (Tab)"></button>
   </div>
   <div id="main">
     <div id="center">
@@ -394,7 +396,7 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
         <div class="hint" id="textCounts"></div>
         <div class="chipsrow" style="margin-top:6px"><button id="mCopy" title="Kapitel als Zeitstempel-Liste für Shownotes / YouTube kopieren">Kapitel kopieren</button><button id="tRepl" title="Häufige Fehler oder falsch geschriebene Namen in Untertiteln, Kapiteln und Kommentaren ersetzen (Strg+H)">Ersetzen …</button><button id="tTrs" title="Untertitel direkt im Browser erstellen lassen (Whisper) – das Audio wird nicht hochgeladen">Transkribieren …</button><button id="tImport" title="SRT, VTT, Audacity-Marken oder Zeitstempel-Liste">Importieren …</button><button id="tExport" title="SRT, VTT, Podcasting-2.0-JSON, Audacity-Marken">Exportieren …</button></div></div>
       <div class="sec" id="secTr"><h4>Transkript <span class="r" id="trCount"></span></h4>
-        <div class="trTop"><input type="text" id="trQ" placeholder="Im Transkript suchen …" spellcheck="false" autocomplete="off"><button id="trF" style="display:none"></button><button id="trSp" style="display:none"></button><button id="trRp" style="display:none"></button></div>
+        <div class="trTop"><input type="text" id="trQ" placeholder="Im Transkript suchen …" spellcheck="false" autocomplete="off"><button id="trF" style="display:none"></button><button id="trSp" style="display:none"></button><button id="trRp" style="display:none"></button><button id="trDl" style="display:none"></button><button id="trGo"></button></div>
         <div id="trList"></div></div>
       <div class="sec"><h4>Effekte <span class="r">wirken auf die Auswahl · <kbd>Strg+R</kbd>&nbsp;wiederholt</span></h4><div class="fx" id="fxList"></div></div>
       <div class="sec" id="secLog"><h4>Protokoll &amp; Rezepte</h4>
@@ -502,6 +504,7 @@ function mixHex(a,b,f){const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));con
 
 const SV=p=>`<svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const I={
+ trs:SV('<path d="M2.5 6.5v3M4.5 4.5v7M6.5 6v4"/><path d="M9.5 5.5h4M9.5 8h4M9.5 10.5h2.5"/>'),
  applogo:'<svg class="lg" width="22" height="22" viewBox="0 0 64 64"><rect class="lb" width="64" height="64" rx="14"/><g transform="translate(32 32) scale(0.82) translate(-32 -32)"><rect class="lm" x="21.5" y="6" width="21" height="34" rx="10.5"/><path class="ls" d="M28 17h8M28 25h8" fill="none" stroke-width="3.8" stroke-linecap="round"/><path class="lw" d="M13.5 30a18.5 18.5 0 0 0 37 0M32 49v7M22 56.5h20" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
  import:SV('<path d="M8 2v8M5 7l3 3 3-3"/><path d="M2.5 10v2.5c0 .6.4 1 1 1h9c.6 0 1-.4 1-1V10"/>'),/* Pfeil in Ablage – Gegenstück zu Export */
  export:SV('<path d="M8 10V2M8 2 5 5M8 2l3 3"/><path d="M2.5 9.5v3c0 .6.4 1 1 1h9c.6 0 1-.4 1-1v-3"/>'),
@@ -757,12 +760,13 @@ function drawTrack(t){const r=ROWS.get(t.id);if(!r)return;const cv=r.cv,W=cv.cli
   if(n&&xb>xa){const bg=t.sel?'#1a1a1e':'#151517',aud=audible(t),tint=c=>'#0c0c0d';/* Passagen ohne eigenen Hintergrund: nur Rahmen und Welle *//* Hintergrund dezent in Spur- bzw. Passagenfarbe getönt (wie die Untertitel, nur schwächer, damit die Wellenform lesbar bleibt); stumm = grau */
     g.fillStyle=tint(t.color);g.fillRect(xa,0,xb-xa,h);if(aud)for(const q of t.clr||[]){const x0=Math.max(xa,Math.floor(X(t.off+q.a))),x1=Math.min(xb,Math.ceil(X(t.off+q.b)));if(x1>x0){g.fillStyle=tint(q.c);g.fillRect(x0,0,x1-x0,h)}}}
   const pm=pselOn(),showSel=t.sel&&hasSel()&&!pm,ghost=!t.sel&&S.sync&&hasSel()&&!t.lock&&!pm;let sa=0,sb=0;
-  if(showSel||ghost){sa=Math.max(0,Math.floor(X(S.sel.a)));sb=Math.min(w,Math.ceil(X(S.sel.b)));if(sb>sa){g.fillStyle=showSel?'#2b2b31':'#1e1e24';g.fillRect(sa,0,sb-sa,h)}}
+  if(showSel||ghost){sa=Math.max(0,Math.floor(X(S.sel.a)));sb=Math.min(w,Math.ceil(X(S.sel.b)));if(sb>sa){g.fillStyle=showSel?'#34343b':'#1e1e24';g.fillRect(sa,0,sb-sa,h)}}
+  /* Mehrfachauswahl: hellere Fläche HINTER Welle und Rahmen */
+  if(pm)for(const q of S.psel)if(q.t===t.id){const x0=Math.max(0,Math.floor(X(q.a))),x1=Math.min(w,Math.ceil(X(q.b)));if(x1>x0){g.fillStyle='#34343b';g.fillRect(x0,0,x1-x0,h)}}
   const nc=t.ch.length,WT=WTOP*d,lh=(h-WT-3*d)/nc;
   for(let c=0;c<nc;c++){if(c>0){g.fillStyle='#232327';g.fillRect(0,Math.round(WT+lh*c),w,1)}g.fillStyle='#26262b';g.fillRect(0,Math.round(WT+lh*c+lh/2),w,1)}
   if(n&&xb>xa)g.drawImage(waveBitmap(t,w,h,d),0,0);
-  if(showSel&&sb>sa){g.fillStyle='#ffffff16';g.fillRect(sa,0,sb-sa,h)}
-  if(pm)for(const q of S.psel)if(q.t===t.id){const x0=Math.max(0,Math.floor(X(q.a))),x1=Math.min(w,Math.ceil(X(q.b)));if(x1>x0){g.fillStyle='#ffffff1c';g.fillRect(x0,0,x1-x0,h)}
+  if(pm)for(const q of S.psel)if(q.t===t.id){const x0=Math.max(0,Math.floor(X(q.a))),x1=Math.min(w,Math.ceil(X(q.b)));
     if(S.pmv){const m0=X(q.a+S.pmv),m1=X(q.b+S.pmv);g.strokeStyle=t.color;g.lineWidth=2*d;g.setLineDash([5*d,3*d]);g.strokeRect(m0+d,d,m1-m0-2*d,h-2*d);g.setLineDash([])}}/* Mehrfachauswahl + Vorschau beim Ziehen */
   if(n){const hh=Math.round(12*d),e=[0,...(t.cuts||[]),n/SR];/* Griffleiste oben: je Abschnitt (ohne Schnitte = ganze Spur) markieren und verschieben */
     const ins=d,rims=[];
@@ -1735,7 +1739,7 @@ function renderLanes(){const box=$('#tlanes');box.innerHTML='';LANES.clear();
   for(const l of TL){if(!S.lanesOn[l.key])continue;const row=el('div','tlr');row.dataset.k=l.key;row.style.height=laneHt(l.key)+'px';
     row.innerHTML=`<div class="tlh"><i style="background:${l.col}"></i><span>${l.name}</span>${l.key==='subs'?'<button class="lk"></button>':''}<button class="sr" title="${_tf("In {0} suchen",l.name)}">${I.search}</button><button class="ad" title="${_tf("{0} hinzufügen ({1})",l.one,l.k)}">${I.plus}</button><button class="hd" title="${_t("Spur ausblenden")}">${I.x}</button></div><canvas class="tlc"></canvas><div class="lrz" title="${_t("Ziehen: Höhe ändern (größer = mehrzeilig) · Doppelklick: eine Zeile ↔ vier Zeilen")}"></div>`;
     const cv=$('canvas',row);$('.ad',row).onclick=e=>{if(l.key!=='subs')return quickAdd(l.key);if(P.on||R.on)return subKey();const r=e.currentTarget.getBoundingClientRect();const hs=hasSel();ctxMenu(r.left,r.bottom+4,[{head:_t("Manuell einfügen"),kbd:'T'},{input:true,placeholder:hs?_t("Text eingeben – Enter fügt ihn für die Markierung ein"):_t("Text eingeben – Enter fügt ihn am Cursor ein"),enter:v=>{const a=hs?S.sel.a:pos(),b=hs?S.sel.b:a+Math.max(1.5,Math.min(7,v.length/14));addText('subs',a,b,v,false)}},'-',...subGenItems()])};$('.hd',row).onclick=()=>toggleLane(l.key,false);$('.sr',row).onclick=()=>openSearch(l.key);
-    const lk=$('.lk',row);if(lk)lk.onclick=subLinkMenu;if(l.key==='subs')$('.tlh',row).addEventListener('contextmenu',e=>{e.preventDefault();const it=subGenItems();if(it.length)ctxMenu(e.clientX,e.clientY,it)});
+    const lk=$('.lk',row);if(lk)lk.onclick=subLinkMenu;if(l.key==='subs')$('.tlh',row).addEventListener('contextmenu',e=>{e.preventDefault();ctxMenu(e.clientX,e.clientY,[...subGenItems(),'-',[_t("Transkript herunterladen …"),()=>openTrExport(),'',S.subs.length>0,S.subs.length?_t("Als Text mit Sprechern, Markdown, SRT oder WebVTT – mit Vorschau"):_t("Noch keine Untertitel – erst transkribieren oder importieren.")]])});
     cv.addEventListener('pointerdown',e=>laneDown(l,e));cv.addEventListener('pointermove',e=>laneHover(l,e));cv.addEventListener('contextmenu',e=>laneCtx(l,e));
     const rz=$('.lrz',row);rz.addEventListener('pointerdown',e=>laneResize(l,row,e));rz.addEventListener('dblclick',()=>{S.laneH[l.key]=laneHt(l.key)>30?22:LANE4;lsSet('laneH',S.laneH);row.style.height=S.laneH[l.key]+'px';clampView();invalidate()});
     LANES.set(l.key,{row,cv});box.append(row)}
@@ -1961,7 +1965,7 @@ function laneHover(l,e){if(e.buttons)return;const cv=e.currentTarget,x=e.clientX
 function laneCtx(l,e){e.preventDefault();const cv=e.currentTarget,x=e.clientX-cv.getBoundingClientRect().left,t=Math.max(0,xToTime(x)),it=tHit(l,x);
   if(it){S.tsel={key:l.key,id:it.id};touchT();invalidate();ctxMenu(e.clientX,e.clientY,[[_t("Text bearbeiten"),()=>startEdit(l.key,it),_t("Doppelklick")],l.point?[_t("Hierhin springen"),()=>moveCur(it.a)]:[_t("Bereich auswählen"),()=>selectRange(it.a,it.b)],l.point?null:[_t("Abspielen"),()=>play(it.a,it.b)],
     ...(l.key==='subs'&&audioTracks().length>1?['-',...audioTracks().map(t=>[_tf("<span style=\"display:inline-block;width:18px\">{0}</span><i style=\"display:inline-block;width:8px;height:8px;border-radius:3px;background:{1};margin-right:8px\"></i>Gehört zu „{2}“",((subSpeaker(it)||{}).id===t.id?'✓':''),(t.color),(esc(t.name))),()=>subAssign(it,t.id),'',true,_t("Dieser Untertitel folgt dann dieser Spur und bekommt ihre Farbe.")]),it.trM?[_t("<span style=\"display:inline-block;width:18px\"></span>Sprecher automatisch erkennen"),()=>subAssign(it,0)]:null]:[]),[_t("Suchen und ersetzen …"),()=>openReplace(null,l.key),_t("Strg+H")],...(l.key==='subs'?['-',[_t("Diese Stelle neu transkribieren …"),()=>{selectRange(it.a,it.b);const w=subOwner(it);w?quickTranscribe(w,'sel'):openTranscribe()}],[_t("Alle Untertitel mit Schnittprotokoll synchronisieren"),subSyncLog,'',true,_t("Für Untertitel, die zur ungeschnittenen Aufnahme passen (z. B. nachträglich importiert): rechnet alle Schnitte aus dem Protokoll der Audiospuren nach und verschiebt die Untertitel genauso. Empfehlung: direkt nach dem Import der Untertitel anwenden – und nur einmal.")]]:[]),'-',[l.one+(' '+_t("löschen")),()=>delText(l.key,it.id),_t("Entf")]].filter(Boolean))}
-  else ctxMenu(e.clientX,e.clientY,[[l.one+(' '+_t("hier einfügen")),()=>l.point?quickAdd(l.key,t):addText(l.key,t,t+(l.key==='subs'?2.5:3),'',true)],hasSel()&&!l.point?[l.one+(' '+_t("für die Auswahl")),()=>addText(l.key,S.sel.a,S.sel.b,'',true)]:null,...(l.key==='subs'?subGenItems():[]),S[l.key].length?[_t("Suchen und ersetzen …"),()=>openReplace(null,l.key),_t("Strg+H")]:null,l.key==='subs'&&S.subs.length?[_t("Sprecher neu erkennen"),spkRecalc]:null,l.key==='subs'&&S.subs.length?[_t("Untertitel mit Schnittprotokoll synchronisieren"),subSyncLog,'',true,_t("Für Untertitel, die zur ungeschnittenen Aufnahme passen (z. B. nachträglich importiert): rechnet alle Schnitte aus dem Protokoll der Audiospuren nach und verschiebt die Untertitel genauso. Empfehlung: direkt nach dem Import der Untertitel anwenden – und nur einmal.")]:null,'-',[_t("Spur ausblenden"),()=>toggleLane(l.key,false)]].filter(Boolean))}
+  else ctxMenu(e.clientX,e.clientY,[[l.one+(' '+_t("hier einfügen")),()=>l.point?quickAdd(l.key,t):addText(l.key,t,t+(l.key==='subs'?2.5:3),'',true)],hasSel()&&!l.point?[l.one+(' '+_t("für die Auswahl")),()=>addText(l.key,S.sel.a,S.sel.b,'',true)]:null,...(l.key==='subs'?subGenItems():[]),S[l.key].length?[_t("Suchen und ersetzen …"),()=>openReplace(null,l.key),_t("Strg+H")]:null,l.key==='subs'&&S.subs.length?[_t("Transkript herunterladen …"),()=>openTrExport(),'',S.subs.length>0,S.subs.length?_t("Als Text mit Sprechern, Markdown, SRT oder WebVTT – mit Vorschau"):_t("Noch keine Untertitel – erst transkribieren oder importieren.")]:null,l.key==='subs'&&S.subs.length?[_t("Sprecher neu erkennen"),spkRecalc]:null,l.key==='subs'&&S.subs.length?[_t("Untertitel mit Schnittprotokoll synchronisieren"),subSyncLog,'',true,_t("Für Untertitel, die zur ungeschnittenen Aufnahme passen (z. B. nachträglich importiert): rechnet alle Schnitte aus dem Protokoll der Audiospuren nach und verschiebt die Untertitel genauso. Empfehlung: direkt nach dem Import der Untertitel anwenden – und nur einmal.")]:null,'-',[_t("Spur ausblenden"),()=>toggleLane(l.key,false)]].filter(Boolean))}
 function addText(key,a,b,text,edit){const l=TLM[key];a=Math.max(0,a);if(l.point){b=a;if(S[key].some(m=>Math.abs(m.a-a)<.05)){toast(_t("Hier ist schon ein Kapitel"));return null}}
   pushUndo(l.one);const it={id:MID++,a,b:Math.max(a,b),text:text??(l.point?(_t("Kapitel")+' ')+(S[key].length+1):'')};S[key].push(it);sortT(key);S.tsel={key,id:it.id};touchT();
   if(!S.lanesOn[key]){S.lanesOn[key]=true;lsSet('lanes',S.lanesOn);renderLanes()}changedText();if(edit)startEdit(key,it,true);else if(l.point)toast(_tf("{0} gesetzt bei {1}",(it.text),(fmtChap(a))));return it}
@@ -2034,7 +2038,9 @@ const trQuick=()=>{const want=['♥️','✂️','💡'].filter(m=>EMO.includes(
 const trNoteFor=(x,m)=>S.notes.find(n=>n.text===m&&Math.abs(n.a-x.a)<.01&&Math.abs(n.b-x.b)<.01);
 let TRF=null;/* Emoji-Filter (Schlüssel ohne Variationszeichen, damit ♥ und ♥️ gleich zählen) */
 const EMO_RE=/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/gu,emoKey=m=>m.replace(/\uFE0F/g,'');
-function renderTranscript(force){const box=$('#trList');if(!box)return;const q=($('#trQ').value||'').trim().toLowerCase(),subs=S.subs,multi=trMulti();
+function trBtns(){const d=$('#trDl'),g=$('#trGo');if(!d||!g)return;d.style.display=S.subs.length?'':'none';if(!d.innerHTML){d.innerHTML=I.import;d.onclick=()=>openTrExport()}d.dataset.tip=_t("Transkript herunterladen – als Text mit Sprechern, Markdown, SRT oder WebVTT");
+  if(!g.innerHTML){g.innerHTML=I.trs;g.onclick=()=>openTranscribe()}g.dataset.tip=_t("Automatisch transkribieren – Untertitel direkt im Browser erstellen lassen (Whisper), das Audio wird nicht hochgeladen")}
+function renderTranscript(force){const box=$('#trList');if(!box)return;trBtns();const q=($('#trQ').value||'').trim().toLowerCase(),subs=S.subs,multi=trMulti();
   const sig=(TRF||'')+q+'#'+subs.map(x=>x.id+':'+x.a+':'+x.b+':'+x.text).join('|')+'#'+S.notes.map(x=>x.id+':'+x.a+':'+x.b+':'+x.text).join('|')+'#'+(multi?subs.map(x=>{const t=subSpeaker(x);return t?t.id+t.color+t.name:'-'}).join(','):'');
   if(!force&&sig===trSig)return;const sl=getSelection();if(!force&&sl&&!sl.isCollapsed&&box.contains(sl.anchorNode))return;/* nicht während markiert wird */
   trSig=sig;const st=box.scrollTop;box.innerHTML='';trCurId=null;let hits=0;
@@ -2160,6 +2166,15 @@ function trsKill(){if(TRS.w){TRS.w.terminate();TRS.w=null;TRS.key=''}}
 function trsCall(msg,onProg){const w=trsWorker();return new Promise((res,rej)=>{const h=e=>{const d=e.data;if(d.type==='prog'){onProg&&onProg(d.p);return}w.removeEventListener('message',h);w.removeEventListener('error',he);d.type==='err'?rej(new Error(d.msg)):res(d)},
   he=e=>{w.removeEventListener('message',h);w.removeEventListener('error',he);rej(new Error(e.message||_t("Whisper konnte nicht gestartet werden")))};
   w.addEventListener('message',h);w.addEventListener('error',he);w.postMessage(msg,msg.audio?[msg.audio.buffer]:[])})}
+function fmtDur(s,fine){s=Math.max(0,s||0);if(fine&&s<55)return _tf("{0} Sek.",(Math.max(5,Math.round(s/5)*5)));const m=Math.max(1,Math.round(s/60));return m<60?_tf("{0} Min.",(m)):_tf("{0} Std. {1} Min.",(Math.floor(m/60)),(m%60))}
+/* Länge der gewählten Spuren im Bereich a–b (Sekunden, alle Spuren zusammen) */
+function trsRangeSec(ts,a,b){return ts.reduce((n,t)=>n+Math.max(0,Math.min(b,t.off+tLen(t)/SR)-Math.max(a,t.off)),0)}
+/* gemessene Geschwindigkeit je Modell auf diesem Gerät: s = Rechenzeit je Sekunde Sprache, f = Anteil Sprache an der Spurlänge */
+const trsSpdKey=M=>M.model+'|'+M.device;
+function trsEst(q,g,sec){const v=lsGet('trsSpd',{})[trsSpdKey(trsModel(q,g))];return v&&v.s?sec*v.s*(v.f||.6):null}
+function trsEstTxt(q,g,sec,sec2){const e=trsEst(q,g,sec);if(e==null)return _t("Dauer: wird beim ersten Durchlauf mit diesem Modell gemessen, danach steht hier eine Schätzung.");
+  return sec2!=null?_tf("Geschätzte Dauer: ganze Spur ca. {0}, Markierung ca. {1} (auf diesem Gerät gemessen)",(fmtDur(e,true)),(fmtDur(trsEst(q,g,sec2),true))):_tf("Geschätzte Dauer: ca. {0} für {1} Audio (auf diesem Gerät gemessen)",(fmtDur(e,true)),(fmtDur(sec)))}
+async function trsCached(M){try{if(!('caches' in window)||!(await caches.has('transformers-cache')))return false;const k=await (await caches.open('transformers-cache')).keys();return k.some(r=>r.url.includes('/'+M.model+'/')&&/\.onnx/.test(r.url))}catch{return null}}
 async function trsGpu(){if(TRS.gpu)return TRS.gpu;let r={ok:false,f16:false};try{const a=navigator.gpu&&await navigator.gpu.requestAdapter();if(a)r={ok:true,f16:a.features.has('shader-f16')}}catch{}return TRS.gpu=r}
 /* Welches Modell? Schnell = Whisper Base, Genau = Whisper Large v3 Turbo (Grafikkarte mit fp16) bzw. Whisper Small */
 function trsModel(q,g){if(q==='good'&&g.ok&&g.f16)return{model:'onnx-community/whisper-large-v3-turbo',device:'webgpu',dtype:{encoder_model:'fp16',decoder_model_merged:'q4'},mb:1600,name:'Whisper Large v3 Turbo'};
@@ -2239,9 +2254,9 @@ function trsAskLang(code){return new Promise(res=>{const known=TRS_LANGS.some(l=
   <div class="fld"><label>${_t("Sprache")}</label><select id="tlS" style="width:100%">${(code&&!known?`<option value="${esc(code)}">${esc(code)}</option>`:'')+TRS_LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></div>
   <div class="btns"><button id="tlN">${_t("Abbrechen")}</button><button class="primary" id="tlY">${_t("Mit dieser Sprache transkribieren")}</button></div>`);
   $('#tlS').value=code||(TRS_LANGS.some(l=>l[0]===LANG)?LANG:'de');$('#tlN').onclick=()=>{closeModal();res(null)};$('#tlY').onclick=()=>{const v=$('#tlS').value;closeModal();res(v)}})}
-async function runTranscribe(o){if(TRS.on)return toast(_t("Es läuft schon eine Transkription"));TRS.on=true;TRS.cancel=false;const t0=performance.now();let added=0,dropped=0,stopped=[],ok=false,lost=0;
+async function runTranscribe(o){if(TRS.on)return toast(_t("Es läuft schon eine Transkription"));TRS.on=true;TRS.cancel=false;const t0=performance.now();let added=0,dropped=0,stopped=[],ok=false,lost=0,tmr=0,saveSpd=null;
   try{const g=await trsGpu();trsShow(_t("Whisper wird vorbereitet …"),0);
-    let M=trsModel(o.q,g);M=await trsLoad(M,(f,tot)=>trsShow(_tf("Modell wird geladen … {0} %",(Math.round(f*100))),f,_tf("Einmaliger Download ({0}), danach aus dem Browser-Speicher",(fmtMB(tot)))));if(TRS.cancel)return;
+    let M=trsModel(o.q,g);const Mq=M,d0=performance.now();M=await trsLoad(M,(f,tot)=>{const el=(performance.now()-d0)/1000,rem=f>.02&&el>2?el*(1-f)/f:0;trsShow(_tf("Modell wird geladen … {0} %",(Math.round(f*100))),f,_tf("Einmaliger Download ({0}), danach aus dem Browser-Speicher",(fmtMB(tot)))+(rem?' · '+_tf("noch etwa {0}",(fmtDur(rem,true))):''))});if(TRS.cancel)return;
     /* Pläne je Spur */trsShow(_t("Sprachabschnitte werden gesucht …"),0);const plans=[];for(const t of o.tracks){const p=await trsPlan(t,o.a,o.b);if(p.length)plans.push({t,p,snap:{ch:t.ch.slice(),off:t.off}})}
     const total=plans.reduce((s,x)=>s+x.p.length,0);if(!total){toast(_t("In den ausgewählten Spuren wurde keine Sprache gefunden"),4000);return}
     let lang=o.lang;if(!lang){trsShow(_t("Sprache wird erkannt …"),0);const c=plans[0].p[0],au=await trsAudio(plans[0].snap,c.a,Math.min(c.b,c.a+30));const r=au?await trsCall({type:'detect',audio:au,langs:[...TRS_LANGS.map(l=>l[0]),'ru','uk','cs','fi','no','el','hu','ro','ja','zh','ko','ar','hi','he','id']}).catch(e=>{console.warn(e);return{lang:''}}):{lang:''};if(TRS.cancel)return;
@@ -2251,12 +2266,17 @@ async function runTranscribe(o){if(TRS.on)return toast(_t("Es läuft schon eine 
     if(o.ov==='replace'){S.subs=S.subs.filter(it=>{if(!ranges.some(r=>trsOverlap(it,r.a,r.b)))return true;const w=subOwner(it);return w&&!ids.has(w.id)})}
     const pre=o.ov==='gaps'?S.subs.slice():[];if(!S.lanesOn.subs){S.lanesOn.subs=true;lsSet('lanes',S.lanesOn);renderLanes()}changedText();
     if(audioTracks().length>1){const until=performance.now()+20000;while(audioTracks().some(t=>!spkLevels(t))&&performance.now()<until)await new Promise(r=>setTimeout(r,150))}
-    let done=0,secDone=0;const secTot=ranges.reduce((s,r)=>s+r.b-r.a,0),tw=performance.now();
+    let done=0,secDone=0,lbl='',c0=0,cLen=0,tDone=0;const secTot=ranges.reduce((s,r)=>s+r.b-r.a,0),tw=performance.now(),spdAll=lsGet('trsSpd',{}),spd=spdAll[trsSpdKey(Mq)],rTot=trsRangeSec(o.tracks,o.a,o.b);c0=tw;
+    /* Restzeit: am Anfang aus der gespeicherten Messung, dann immer stärker aus dem laufenden Tempo; jede Sekunde neu */
+    const tick=()=>{const now=performance.now(),live=secDone>0?(tDone-tw)/1000/secDone:0,w=Math.min(1,secDone/60),rate=live&&spd&&spd.s?w*live+(1-w)*spd.s:live||(spd&&spd.s)||0,inC=rate?Math.min(cLen*.95,(now-c0)/1000/rate):0,rem=(secTot-secDone-inC)*rate;
+      trsShow(lbl,secTot?(secDone+inC)/secTot:0,(rate?_tf("noch etwa {0}",(fmtDur(rem,true))):_t("Restzeit wird ermittelt …"))+' · '+_t("Du kannst währenddessen weiter schneiden – die Untertitel wandern mit."))};
+    tmr=setInterval(()=>{if(TRS.on&&!TRS.cancel&&lbl)tick()},1000);
+    saveSpd=()=>{if(secDone<10)return;const sv=(tDone-tw)/1000/secDone,f=Math.max(.1,Math.min(1,rTot?secTot/rTot:.6)),old=spdAll[trsSpdKey(Mq)],all=lsGet('trsSpd',{});
+      all[trsSpdKey(Mq)]=old&&old.s?{s:old.s*.4+sv*.6,f:(old.f||f)*.4+f*.6,n:(old.n||1)+1}:{s:sv,f,n:1};lsSet('trsSpd',all)};
     for(const x of plans){let t=x.t;/* Spuren werden beim Bearbeiten als neue Objekte abgelegt → immer über die id nachschlagen */
       for(const c of x.p){if(TRS.cancel)return;
         t=byId(x.t.id);if(!t){stopped.push(x.t.name);break}
-        const el_=performance.now()-tw,eta=secDone>0?el_/secDone*(secTot-secDone)/1000:0;
-        trsShow(_tf("Transkribiere {0} · Abschnitt {1} von {2}",(t.name),(done+1),(total)),done/total,(eta>3?_tf("noch etwa {0}",(fmtShort(eta))):'')+(eta>3?' · ':'')+_t("Du kannst währenddessen weiter schneiden – die Untertitel wandern mit."));
+        lbl=_tf("Transkribiere {0} · Abschnitt {1} von {2}",(t.name),(done+1),(total));c0=performance.now();cLen=c.b-c.a;tick();
         const au=await trsAudio(x.snap,c.a,c.b);let r=null;if(au)r=await trsCall({type:'run',audio:au,lang});if(TRS.cancel)return;
         t=byId(x.t.id);if(!t){stopped.push(x.t.name);break}
         if(r){const words=[];
@@ -2268,9 +2288,9 @@ async function runTranscribe(o){if(TRS.on)return toast(_t("Es läuft schon eine 
             words.push(...trsWords(txt,a,b))}
           for(const g of trsGroup(words)){const tx=rpFix(g.text);if(!tx)continue;S.subs.push({id:MID++,a:g.a,b:g.b,text:tx,tr:t.id,trM:true});added++}
           SPK.delete(-1);sortT('subs');changedText()}
-        done++;secDone+=c.b-c.a}}ok=true}
+        done++;secDone+=c.b-c.a;tDone=performance.now()}}ok=true}
   catch(e){console.error(e);toast(_t("Transkription fehlgeschlagen:")+' '+e.message,6000)}
-  finally{TRS.on=false;trsBar(false);
+  finally{TRS.on=false;clearInterval(tmr);try{if(saveSpd)saveSpd()}catch{}trsBar(false);
     if(ok||stopped.length||TRS.cancel)toast((TRS.cancel?_t("Transkription abgebrochen")+' · ':'')+_tf("{0} Untertitel erstellt",(added))+(lost?' · '+_tf("{0} in herausgeschnittenen Stellen weggelassen",(lost)):'')+(stopped.length?' · '+_tf("{0}: angehalten, weil die Spur gelöscht wurde",(stopped.join(', '))):'')+(!TRS.cancel&&added?' · '+fmtShort((performance.now()-t0)/1000):''),stopped.length?8000:5000)}}
 /* ===== Suchen und ersetzen in Untertiteln, Kapiteln und Kommentaren – mit gemerkten Korrekturen (gelten in allen Projekten, auf Wunsch automatisch nach jeder Transkription) ===== */
 const RP_KEYS={subs:'Untertitel',marks:'Kapitel',notes:'Kommentare'};
@@ -2344,11 +2364,11 @@ async function quickTranscribe(arg,forced){if(!editable())return;if(TRS.on)retur
   const sel=hs&&forced!=='all',q=lsGet('trsQ','fast'),lang=lsGet('trsL',''),go=(a,b,ov)=>{closeModal();runTranscribe({tracks:ts,a,b,q,lang,ov})};
   const nAll=cnt(0,1e9),nSel=sel?cnt(S.sel.a,S.sel.b):0,fr=forced==='sel'?[S.sel.a,S.sel.b]:forced==='all'?[0,1e9]:null,nF=fr?cnt(fr[0],fr[1]):0;
   if(fr?!nF:(!sel&&!nAll))return fr?go(fr[0],fr[1],'gaps'):go(0,1e9,'gaps');
-  const ln=lang?(TRS_LANGS.find(l=>l[0]===lang)||[0,lang])[1]:_t("automatisch erkennen (mit Bestätigung)"),ask=sel&&!fr,showOv=fr?nF:nAll;
+  const ln=lang?(TRS_LANGS.find(l=>l[0]===lang)||[0,lang])[1]:_t("automatisch erkennen (mit Bestätigung)"),ask=sel&&!fr,showOv=fr?nF:nAll,g=await trsGpu(),eta=ask?trsEstTxt(q,g,trsRangeSec(ts,0,1e9),trsRangeSec(ts,S.sel.a,S.sel.b)):trsEstTxt(q,g,fr?trsRangeSec(ts,fr[0],fr[1]):trsRangeSec(ts,0,1e9));
   modal(`<h3>${_tf("Untertitel für „{0}“ erstellen",(esc(names)))}</h3>
   ${ask?`<div class="hint" style="font-size:13px;margin-bottom:8px">${_t("Es ist eine Stelle markiert. Soll die ganze Spur untertitelt werden oder nur die Markierung?")}</div>`:''}
   ${showOv?`<div class="fld" data-tk="trs.ov"><label id="qtOvL"></label><select id="qtOv" style="width:100%"><option value="replace">${_t("Ersetzen")}</option><option value="gaps">${_t("Nur Lücken füllen")}</option></select></div>`:''}
-  <div class="hint" style="font-size:12px">${_tf("Qualität: {0} · Sprache: {1}",(q==='good'?_t("Genau"):_t("Schnell")),(esc(ln)))} · <a href="#" id="qtMore">${_t("Weitere Optionen …")}</a></div>
+  <div class="hint" style="font-size:12px">${_tf("Qualität: {0} · Sprache: {1}",(q==='good'?_t("Genau"):_t("Schnell")),(esc(ln)))} · <a href="#" id="qtMore">${_t("Weitere Optionen …")}</a></div><div class="hint" style="font-size:12px;margin-top:4px;color:#c9c9cf">${esc(eta)}</div>
   <div class="btns"><button id="qtN">${_t("Abbrechen")}</button>${ask?`<button id="qtAll">${_t("Ganze Spur")}</button><button class="primary" id="qtSel">${_tf("Nur Markierung ({0} – {1})",(fmtChap(S.sel.a)),(fmtChap(S.sel.b)))}</button>`:`<button class="primary" id="qtAll">${_t("Untertitel erstellen")}</button>`}</div>`);
   for(const n of $$('#modal [data-tk]'))n.dataset.tip=tipHtml(n.dataset.tk);
   const ov=()=>$('#qtOv')?$('#qtOv').value:'gaps';
@@ -2371,27 +2391,36 @@ async function openTranscribe(only){if(!editable())return;only=only&&only.ch?[on
   <div class="fld" style="flex:1" data-tk="trs.q"><label>${_t("Qualität")}</label><select id="trsQ" style="width:100%"><option value="fast">${_t("Schnell")}</option><option value="good">${_t("Genau")}</option></select></div></div>
   <div class="row"><div class="fld" style="flex:1" data-tk="trs.lang"><label>${_t("Sprache")}</label><select id="trsL" style="width:100%"><option value="">${_t("Automatisch erkennen (dann bestätigen)")}</option>${TRS_LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></div>
   <div class="fld" style="flex:1;display:none" id="trsOvF" data-tk="trs.ov"><label>${_t("Vorhandene Untertitel")}</label><select id="trsOv" style="width:100%"><option value="replace">${_t("Ersetzen")}</option><option value="gaps">${_t("Nur Lücken füllen")}</option></select></div></div>
-  <div class="hint" id="trsInfo" style="font-size:12px"></div>
-  <div class="btns"><button id="trsC">${_t("Schließen")}</button><button class="primary" id="trsGo">${_t("Transkribieren")}</button></div>
-  <hr style="border:0;border-top:1px solid #2a2a2e;margin:16px 0 12px">
-  <h3 style="font-size:15px">${_t("Fertiges Transkript exportieren")}</h3>
-  <div class="row"><div class="fld" style="flex:1" data-tk="trx.fmt"><label>${_t("Format")}</label><select id="trxF" style="width:100%"><option value="txt">${_t("Text (.txt)")}</option><option value="md">${_t("Markdown (.md)")}</option><option value="srt">${_t("Untertitel · SRT")}</option><option value="vtt">${_t("Untertitel · WebVTT")}</option></select></div>
-  <div class="fld" style="flex:1" data-tk="trx.ts"><label>${_t("Zeitstempel")}</label><select id="trxT" style="width:100%"><option value="spk">${_t("Bei jedem Sprecherwechsel")}</option><option value="5">${_t("Alle 5 Minuten")}</option><option value="off">${_t("Keine")}</option></select></div></div>
-  <label class="fchk" data-tk="trx.ch"><input type="checkbox" id="trxC" checked>${_t("Kapitel als Zwischenüberschriften")}</label>
-  <div class="hint" id="trxInfo" style="font-size:12px"></div>
-  <div class="btns"><button id="trxCopy">${_t("Kopieren")}</button><button id="trxSave">${_t("Exportieren …")}</button></div>`,true);
+  <div class="hint" id="trsInfo" style="font-size:12px"></div><div class="hint" id="trsEta" style="font-size:12px;margin-top:4px;color:#c9c9cf"></div>
+  <div class="btns"><button id="trsC">${_t("Schließen")}</button><button class="primary" id="trsGo">${_t("Transkribieren")}</button></div>`,true);
   for(const n of $$('#modal [data-tk]'))n.dataset.tip=tipHtml(n.dataset.tk);
   $('#trsQ').value=lsGet('trsQ','fast');$('#trsL').value=lsGet('trsL','');$('#trsR').value=sel?'sel':'all';
   const chosen=()=>ts.filter(t=>$(`#trsT input[data-t="${t.id}"]`).checked),rng=()=>$('#trsR').value==='sel'&&hasSel()?[S.sel.a,S.sel.b]:[0,1e9];
+  const cch={},cached=M=>{if(!(M.model in cch)){cch[M.model]=null;trsCached(M).then(v=>{cch[M.model]=v;if($('#trsInfo'))upd()})}return cch[M.model]};
   const upd=()=>{const M=trsModel($('#trsQ').value,g),[a,b]=rng(),ids=new Set(chosen().map(t=>t.id)),ov=S.subs.filter(it=>it.a<b&&it.b>a&&(()=>{const w=subOwner(it);return!w||ids.has(w.id)})()).length;
     $('#trsOvF').style.display=ov?'':'none';$('#trsOvF label').textContent=_tf("Vorhandene Untertitel ({0})",(ov));
-    $('#trsInfo').innerHTML=(g.ok?_t("✓ Grafikkarte (WebGPU) wird genutzt – schnell."):_t("Dieser Browser kann die Grafikkarte nicht nutzen – Whisper läuft auf dem Prozessor und ist langsamer. Schneller geht es in Chrome oder Edge."))+' '+_tf("Modell: {0} · einmalig ca. {1}",(M.name),(fmtMB(M.mb*1048576)));
-    $('#trsGo').disabled=!ids.size||TRS.on;
-    const n=S.subs.length;for(const id of['trxCopy','trxSave'])$('#'+id).disabled=!n;$('#trxT').disabled=$('#trxC').disabled=['srt','vtt'].includes($('#trxF').value);$('#trxInfo').textContent=n?_tf("{0} Untertitel · Stand mit allen Korrekturen und Schnitten",(n)):_t("Noch keine Untertitel – erst transkribieren oder importieren.")};
-  for(const s of['#trsQ','#trsL','#trsR','#trxF'])$(s).onchange=()=>{if(s==='#trsQ')lsSet('trsQ',$(s).value);if(s==='#trsL')lsSet('trsL',$(s).value);upd()};$$('#trsT input').forEach(c=>c.onchange=upd);upd();
+    $('#trsInfo').innerHTML=(g.ok?_t("✓ Grafikkarte (WebGPU) wird genutzt – schnell."):_t("Dieser Browser kann die Grafikkarte nicht nutzen – Whisper läuft auf dem Prozessor und ist langsamer. Schneller geht es in Chrome oder Edge."))+' '+(cached(M)?_tf("Modell: {0} · schon im Browser gespeichert",(M.name)):_tf("Modell: {0} · einmalig ca. {1}",(M.name),(fmtMB(M.mb*1048576))));
+    $('#trsEta').textContent=ids.size?trsEstTxt($('#trsQ').value,g,trsRangeSec(chosen(),a,b)):'';
+    $('#trsGo').disabled=!ids.size||TRS.on};
+  for(const s of['#trsQ','#trsL','#trsR'])$(s).onchange=()=>{if(s==='#trsQ')lsSet('trsQ',$(s).value);if(s==='#trsL')lsSet('trsL',$(s).value);upd()};$$('#trsT input').forEach(c=>c.onchange=upd);upd();
   $('#trsC').onclick=closeModal;
-  $('#trsGo').onclick=()=>{const[a,b]=rng(),o={tracks:chosen(),a,b,q:$('#trsQ').value,lang:$('#trsL').value,ov:$('#trsOvF').style.display==='none'?'gaps':$('#trsOv').value};closeModal();runTranscribe(o)};
+  $('#trsGo').onclick=()=>{const[a,b]=rng(),o={tracks:chosen(),a,b,q:$('#trsQ').value,lang:$('#trsL').value,ov:$('#trsOvF').style.display==='none'?'gaps':$('#trsOv').value};closeModal();runTranscribe(o)}}
+
+/* Eigenes Fenster: fertiges Transkript herunterladen oder kopieren (Text, Markdown, SRT, WebVTT) */
+function openTrExport(){if(!S.subs.length)return toast(_t("Noch keine Untertitel – erst transkribieren oder importieren."));
+  modal(`<button class="mclose" id="trxX" aria-label="${_t("Schließen")}" title="${_t("Schließen")} (Esc)">${I.x}</button><h3>${_t("Transkript herunterladen")}</h3>
+  <div class="row"><div class="fld" style="flex:1" data-tk="trx.fmt"><label>${_t("Format")}</label><select id="trxF" style="width:100%"><option value="txt">${_t("Text (.txt)")}</option><option value="md">${_t("Markdown (.md)")}</option><option value="srt">${_t("Untertitel · SRT")}</option><option value="vtt">${_t("Untertitel · WebVTT")}</option></select></div>
+  <div class="fld" style="flex:1" data-tk="trx.ts"><label>${_t("Zeitstempel")}</label><select id="trxT" style="width:100%"><option value="spk">${_t("Bei jedem Sprecherwechsel")}</option><option value="5">${_t("Alle 5 Minuten")}</option><option value="off">${_t("Keine")}</option></select></div></div>
+  <label class="fchk" data-tk="trx.ch"><input type="checkbox" id="trxC" checked>${_t("Kapitel als Zwischenüberschriften")}</label>
+  <div class="fld"><label>${_t("Vorschau")}</label><textarea id="trxPrev" readonly style="min-height:180px"></textarea></div>
+  <div class="hint" id="trxInfo" style="font-size:12px"></div>
+  <div class="btns"><button id="trxCopy">${_t("Kopieren")}</button><button class="primary" id="trxSave">${_t("Herunterladen …")}</button></div>`,true);
+  for(const n of $$('#modal [data-tk]'))n.dataset.tip=tipHtml(n.dataset.tk);
+  $('#trxF').value=lsGet('trxF','txt');$('#trxT').value=lsGet('trxT','spk');
   const exp=()=>{const f=$('#trxF').value;if(f==='srt'||f==='vtt')return textFile(f);const d=transcriptText(f,$('#trxT').value,$('#trxC').checked);return{data:d,suffix:' '+_t("Transkript")+(f==='md'?'.md':'.txt'),mime:f==='md'?'text/markdown':'text/plain'}};
+  const upd=()=>{const sub=['srt','vtt'].includes($('#trxF').value);$('#trxT').disabled=$('#trxC').disabled=sub;$('#trxPrev').value=exp().data;$('#trxInfo').textContent=_tf("{0} Untertitel · Stand mit allen Korrekturen und Schnitten",(S.subs.length))};
+  $('#trxF').onchange=()=>{lsSet('trxF',$('#trxF').value);upd()};$('#trxT').onchange=()=>{lsSet('trxT',$('#trxT').value);upd()};$('#trxC').onchange=upd;upd();
+  $('#trxX').onclick=closeModal;
   $('#trxCopy').onclick=async()=>{try{await navigator.clipboard.writeText(exp().data);toast(_t("Transkript kopiert"))}catch{toast(_t("Kopieren nicht möglich"))}};
   $('#trxSave').onclick=async()=>{const f=exp();await saveBlob(new Blob([f.data],{type:f.mime}),safeName(lsGet('exName','')||S.projName||_t("Projekt"))+f.suffix,f.mime)}}
 function parseTime(s){const m=String(s).trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[.,](\d{1,3}))?$/);if(!m)return null;return(+(m[1]||0))*3600+(+m[2])*60+(+m[3])+(m[4]?+m[4].padEnd(3,'0')/1000:0)}

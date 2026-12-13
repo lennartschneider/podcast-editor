@@ -1547,5 +1547,19 @@ window.I18N={
 "Aus lassen und später gezielt mit dem Effekt „Rauschen entfernen“ arbeiten – das lässt sich rückgängig machen.": "Leave off and use the “Remove noise” effect later – that can be undone.",
 "Der Browser regelt die Lautstärke des Mikrofons automatisch nach.": "The browser adjusts the microphone volume automatically.",
 "Aus lassen – die Lautstärke springt sonst hörbar. Lieber später angleichen.": "Leave off – otherwise the volume jumps audibly. Better to even it out later.",
-"Alt+Ziehen": "Alt+drag"
+"Alt+Ziehen": "Alt+drag",
+"Transkript herunterladen": "Download transcript",
+"Herunterladen …": "Download …",
+"Transkript herunterladen – als Text mit Sprechern, Markdown, SRT oder WebVTT": "Download transcript – as text with speakers, Markdown, SRT or WebVTT",
+"Automatisch transkribieren – Untertitel direkt im Browser erstellen lassen (Whisper), das Audio wird nicht hochgeladen": "Transcribe automatically – create subtitles right in the browser (Whisper); the audio is not uploaded",
+"Transkript herunterladen …": "Download transcript …",
+"Als Text mit Sprechern, Markdown, SRT oder WebVTT – mit Vorschau": "As text with speakers, Markdown, SRT or WebVTT – with preview",
+"{0} Sek.": "{0} s",
+"{0} Min.": "{0} min",
+"{0} Std. {1} Min.": "{0} h {1} min",
+"Restzeit wird ermittelt …": "Estimating time left …",
+"Dauer: wird beim ersten Durchlauf mit diesem Modell gemessen, danach steht hier eine Schätzung.": "Duration: measured on the first run with this model – after that, an estimate appears here.",
+"Geschätzte Dauer: ca. {0} für {1} Audio (auf diesem Gerät gemessen)": "Estimated time: about {0} for {1} of audio (measured on this device)",
+"Geschätzte Dauer: ganze Spur ca. {0}, Markierung ca. {1} (auf diesem Gerät gemessen)": "Estimated time: whole track about {0}, selection about {1} (measured on this device)",
+"Modell: {0} · schon im Browser gespeichert": "Model: {0} · already stored in the browser"
 };

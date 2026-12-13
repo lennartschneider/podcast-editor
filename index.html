@@ -681,7 +681,7 @@ function removeTime(t,a,b,raw){resumeShift('r'+a+':'+b,x=>x>=b?x-(b-a):x>a?a:x);
 function insertSilence(t,at,len,raw){resumeShift('i'+at+':'+len,x=>x>=at?x+len/SR:x);const n=tLen(t),off0=t.off;if(!n||len<=0)return;if(at<=t.off+1e-9)t.off+=len/SR;else{const p=Math.round((at-t.off)*SR);if(p>=n)return;t.ch=spliceCh(t.ch,p,p,t.ch.map(()=>Seq.zeros(len)))}if(!raw)remapCuts(t,off0,x=>x>at+1e-9?x+len/SR:x)}
 function insertAt(t,at,chs,raw){resumeShift('i'+at+':'+chs[0].length,x=>x>=at?x+chs[0].length/SR:x);const n=tLen(t),off0=t.off,L=chs[0].length/SR;if(!n){t.off=at;t.ch=chs.map(sq);return}chs=matchCh(chs,t.ch.length);const p=Math.round((at-t.off)*SR);
   if(p<0){t.ch=t.ch.map((a,c)=>Seq.concat([chs[c],Seq.zeros(-p),a]));t.off=at}else if(p>n){t.ch=t.ch.map((a,c)=>Seq.concat([a,Seq.zeros(p-n),chs[c]]))}else t.ch=spliceCh(t.ch,p,p,chs);
-  if(!raw)remapCuts(t,off0,x=>x>at+1e-9?x+L:x)}
+  if(!raw){remapCuts(t,off0,x=>x>at+1e-9?x+L:x);const e=p<0?off0-t.off:p>n?n/SR:null,len=tLen(t)/SR;if(e!=null&&e>.001&&e<len-.001&&!(t.cuts||[]).some(x=>Math.abs(x-e)<.002))t.cuts=(t.cuts||[]).concat([e]).sort((x,y)=>x-y)}}/* Lücke bis zur alten Spurgrenze = eigene (leere) Passage */
 
 /* ============================== Undo ============================== */
 function snap(){const o={tracks:S.tracks.map(t=>({...t,ch:t.ch.slice(),cuts:(t.cuts||[]).slice(),env:(t.env||[]).map(p=>({...p})),log:(t.log||[]).slice(),clr:(t.clr||[]).map(q=>({...q}))})),sel:{...S.sel}};for(const k of TKEYS)o[k]=S[k].map(x=>({...x}));return o}
@@ -2819,7 +2819,7 @@ function moveCore(a,b,T,aff){const L=b-a,NL=Math.round(L*SR);if(NL<1||Math.abs(T
     const pre=clamp(-s0,0,NL),seg=t.ch.map(s=>{const body=s.sub(Math.max(0,s0),Math.min(n,s0+NL));return Seq.concat([Seq.zeros(pre),body,Seq.zeros(NL-pre-body.length)])}),has=s0<n&&s0+NL>0;
     const sn=env0.length?{...envSnap(t,a,b),L}:null,ab=clrAbs(t),pcs=aPieces(ab,a,b,null),rest=aCut(ab,a,b);
     if(has){const i0=Math.max(0,s0),i1=Math.min(n,s0+NL);t.ch=spliceCh(t.ch,i0,i1,t.ch.map(()=>Seq.zeros(i1-i0)))}/* alte Stelle: Leere */
-    return{t,off0,cuts0,env0,seg,has,sn,pcs,rest}});
+    return{t,off0,cuts0,env0,seg,has,sn,pcs,rest,s:off0,e:off0+n/SR,nn:n}});
   const F=Math.min(NL,...st.map(o=>gapAt(o.t,T,NL))),ext=(NL-F)/SR,fe=T+F/SR,absorb=ext>0&&T<a&&fe<=a+1e-9;
   const map=x=>{if(x>=a-1e-9&&x<=b+1e-9)return T+(x-a);if(ext<=0||x<fe-1e-9||x<=T+1e-9)return x;if(absorb&&x>=b-1e-9)return x;return x+ext};
   for(const o of st){const t=o.t;
@@ -2830,7 +2830,9 @@ function moveCore(a,b,T,aff){const L=b-a,NL=Math.round(L*SR);if(NL<1||Math.abs(T
     {const R=[];for(const q of o.rest){const sp=[q.A,...[fe,b].filter(v=>v>q.A&&v<q.B),q.B];for(let k=0;k<sp.length-1;k++){const A=sp[k],B=sp[k+1],m=(A+B)/2,dd=map(m)-m;R.push({A:A+dd,B:B+dd,c:q.c})}}
       clrFromAbs(t,aCut(R,T,T+L).concat(o.pcs.map(q=>({A:T+q.a,B:T+q.b,c:q.c}))))}
     if(o.has){const len=tLen(t)/SR,c2=(t.cuts||[]).slice(),vs=absorb?a+ext:a;for(const q of[vs,b,T,T+L]){if(q>T+1e-3&&q<T+L-1e-3)continue;const l=q-t.off;if(l>.001&&l<len-.001&&!c2.some(x=>Math.abs(x-l)<.002))c2.push(l)}t.cuts=c2.sort((x,y)=>x-y)}
-    else if(ext>0&&!absorb){const len=tLen(t)/SR,c2=(t.cuts||[]).slice();for(const q of[T,T+ext]){const l=q-t.off;if(l>.001&&l<len-.001&&!c2.some(x=>Math.abs(x-l)<.002))c2.push(l)}t.cuts=c2.sort((x,y)=>x-y)}}
+    else if(ext>0&&!absorb){const len=tLen(t)/SR,c2=(t.cuts||[]).slice();for(const q of[T,T+ext]){const l=q-t.off;if(l>.001&&l<len-.001&&!c2.some(x=>Math.abs(x-l)<.002))c2.push(l)}t.cuts=c2.sort((x,y)=>x-y)}
+    /* vor den Anfang / hinter das Ende geschoben: alte Spurgrenze bleibt ein Schnitt – die Füll-Stille dazwischen gehört zu keiner Passage */
+    if(o.nn){const len=tLen(t)/SR,c2=(t.cuts||[]).slice();for(const q of[map(o.s),map(o.e)]){const l=q-t.off;if(l>.001&&l<len-.001&&!c2.some(x=>Math.abs(x-l)<.002))c2.push(l)}t.cuts=c2.sort((x,y)=>x-y)}}
   /* Leere am Spuranfang (z. B. ganze Spur nach rechts gezogen) nicht mitschleppen: Spur beginnt dann einfach später */
   for(const o of st)trimEdges(o.t);
   for(const o of st)cleanCuts(o.t,[a,b,T,T+L,T+ext,a+ext,b+ext]);
@@ -2909,8 +2911,8 @@ function moveAcross(src,a,b,dst,P){const NL=Math.round((b-a)*SR),L=NL/SR;if(NL<1
   const mono=dst!=='new'&&!!tLen(dst)&&src.ch.length>dst.ch.length;/* Stereo-Passage in Mono-Spur → wird heruntergemischt */
   const isNew=dst==='new';let F=0;
   if(isNew){dst=newTrack({name:src.name+' (Teil)',off:P,ch:seg,vol:src.vol,pan:src.pan});if(sn.has)dst.env=[{t:0,db:sn.v0},...sn.pts.map(q=>({...q})),{t:L,db:sn.v1}];dst.clr=clrNorm(aPieces(srcAbs,a,b,src.color).map(q=>({...q})));S.tracks.push(dst)}
-  else{F=tLen(dst)?gapAt(dst,P,NL):0;const dAbs=clrAbs(dst),pcs=aPieces(srcAbs,a,b,src.color!==dst.color?src.color:null),off0=dst.off,ext=(NL-F)/SR,fe=P+F/SR;logOp([dst],{k:'paste',a:P,b:fe,len:r4(L)});const had=(dst.env||[]).length,vL=had?envDbAt(dst,P-dst.off-.0005):0,vR=had?envDbAt(dst,fe-dst.off+.0005):0;
-    insertFill(dst,P,seg,F);remapCuts(dst,off0,x=>x>=fe-1e-9&&x>P+1e-9?x+ext:x);clrFromAbs(dst,aIns(aDel(dAbs,P,fe),P,L,pcs));mkCut(dst,[P,P+L]);if(had||sn.has)envPut(dst,P,sn,vL,vR)}
+  else{F=tLen(dst)?gapAt(dst,P,NL):0;const dn=tLen(dst),ds=dst.off,de=ds+dn/SR,dAbs=clrAbs(dst),pcs=aPieces(srcAbs,a,b,src.color!==dst.color?src.color:null),off0=dst.off,ext=(NL-F)/SR,fe=P+F/SR;logOp([dst],{k:'paste',a:P,b:fe,len:r4(L)});const had=(dst.env||[]).length,vL=had?envDbAt(dst,P-dst.off-.0005):0,vR=had?envDbAt(dst,fe-dst.off+.0005):0;
+    insertFill(dst,P,seg,F);const mp=x=>x>=fe-1e-9&&x>P+1e-9?x+ext:x;remapCuts(dst,off0,mp);clrFromAbs(dst,aIns(aDel(dAbs,P,fe),P,L,pcs));mkCut(dst,[P,P+L]);if(dn)mkCut(dst,[mp(ds),mp(de)]);/* alte Spurgrenzen bleiben Schnitte → Füll-Stille wird nicht Teil der Nachbarpassage */if(had||sn.has)envPut(dst,P,sn,vL,vR)}
   const ext=NL-F;/* nur der Überstand über die Lücke verschiebt den Rest */
   if(sync&&ext>0){const E=ext/SR,oth=S.tracks.filter(x=>x!==dst&&!x.lock&&tLen(x)&&P<tEnd(x));logOp(oth,{k:'paste',a:P,b:P,len:r4(E),z:1});for(const x of oth){envIns(x,P,E,()=>insertSilence(x,P,ext));mkCut(x,[P,P+E])}shiftTextIns(P+F/SR,E,[dst,...oth])}
   else if(!isNew&&ext>0)shiftTextIns(P+F/SR,ext/SR,[dst],false);

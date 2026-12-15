@@ -1616,5 +1616,12 @@ window.I18N={
 "Prüfe andere Spuren … {0} von {1}": "Comprobando otras pistas … {0} de {1}",
 "Spielt {0} Übergänge ab – je 2 s davor und danach. Nochmal klicken stoppt": "Reproduciendo {0} transiciones – 2 s antes y después de cada una. Clic de nuevo para detener",
 "Übergänge hintereinander anhören: je 2 s vor und nach jeder Schnittstelle – so klingt es jetzt. Gut, um zu prüfen, ob die Schnitte flüssig sind (ab dem markierten; nochmal klicken = Stopp)": "Escuchar las transiciones seguidas: 2 s antes y después de cada corte – así suena ahora. Útil para comprobar que los cortes fluyen bien (desde el marcado; clic de nuevo = detener)",
-"Übergang anhören: 2 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage": "Escuchar la transición: 2 s antes y después del corte – así suena ahora sin el pasaje"
+"Übergang anhören: 2 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage": "Escuchar la transición: 2 s antes y después del corte – así suena ahora sin el pasaje",
+"Automatische Sicherung …": "Copia automática …",
+"„{0}“ aktualisiert": "«{0}» actualizado",
+"vorherige Fassung als Backup": "versión anterior guardada como copia",
+"Sicherung fehlgeschlagen": "Copia fallida",
+"Letzte Sicherung fehlgeschlagen: {0}\nKlick: Menü (jetzt sichern …)": "Última copia fallida: {0}\nClic: menú (copiar ahora …)",
+"<span style=\"color:#f5b942\">Letzte Sicherung fehlgeschlagen: {0}</span><br>": "<span style=\"color:#f5b942\">Última copia fallida: {0}</span><br>",
+"Sichert alle {0} Min. (nur bei Änderungen): aktualisiert die Projektdatei „{1}“, die vorherige Fassung bleibt als Backup": "Copia cada {0} min (solo si hay cambios): actualiza el archivo del proyecto «{1}», la versión anterior se guarda como copia"
 };

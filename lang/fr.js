@@ -1613,5 +1613,12 @@ window.I18N={
 "Prüfe andere Spuren … {0} von {1}": "Vérification des autres pistes … {0} sur {1}",
 "Spielt {0} Übergänge ab – je 2 s davor und danach. Nochmal klicken stoppt": "Lecture de {0} transitions – 2 s avant et après chacune. Recliquer pour arrêter",
 "Übergänge hintereinander anhören: je 2 s vor und nach jeder Schnittstelle – so klingt es jetzt. Gut, um zu prüfen, ob die Schnitte flüssig sind (ab dem markierten; nochmal klicken = Stopp)": "Écouter les transitions à la suite : 2 s avant et après chaque coupe – le rendu actuel. Pratique pour vérifier que les coupes sont fluides (à partir de celle en surbrillance ; recliquer = arrêt)",
-"Übergang anhören: 2 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage": "Écouter la transition : 2 s avant et après la coupe – le rendu actuel sans le passage"
+"Übergang anhören: 2 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage": "Écouter la transition : 2 s avant et après la coupe – le rendu actuel sans le passage",
+"Automatische Sicherung …": "Sauvegarde automatique …",
+"„{0}“ aktualisiert": "« {0} » mis à jour",
+"vorherige Fassung als Backup": "version précédente conservée en sauvegarde",
+"Sicherung fehlgeschlagen": "Échec de la sauvegarde",
+"Letzte Sicherung fehlgeschlagen: {0}\nKlick: Menü (jetzt sichern …)": "Dernière sauvegarde échouée : {0}\nClic : menu (sauvegarder maintenant …)",
+"<span style=\"color:#f5b942\">Letzte Sicherung fehlgeschlagen: {0}</span><br>": "<span style=\"color:#f5b942\">Dernière sauvegarde échouée : {0}</span><br>",
+"Sichert alle {0} Min. (nur bei Änderungen): aktualisiert die Projektdatei „{1}“, die vorherige Fassung bleibt als Backup": "Sauvegarde toutes les {0} min (seulement en cas de modification) : met à jour le fichier projet « {1} », la version précédente est conservée en sauvegarde"
 };

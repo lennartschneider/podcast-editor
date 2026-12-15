@@ -1603,5 +1603,12 @@ window.I18N={
 "Prüfe andere Spuren … {0} von {1}": "Checking other tracks … {0} of {1}",
 "Spielt {0} Übergänge ab – je 2 s davor und danach. Nochmal klicken stoppt": "Playing {0} transitions – 2 s before and after each. Click again to stop",
 "Übergänge hintereinander anhören: je 2 s vor und nach jeder Schnittstelle – so klingt es jetzt. Gut, um zu prüfen, ob die Schnitte flüssig sind (ab dem markierten; nochmal klicken = Stopp)": "Listen to the transitions in a row: 2 s before and after each cut – how it sounds now. Good for checking that the cuts flow smoothly (starting at the highlighted one; click again = stop)",
-"Übergang anhören: 2 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage": "Listen to the transition: 2 s before and after the cut – how it sounds now without the passage"
+"Übergang anhören: 2 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage": "Listen to the transition: 2 s before and after the cut – how it sounds now without the passage",
+"Automatische Sicherung …": "Automatic backup …",
+"„{0}“ aktualisiert": "“{0}” updated",
+"vorherige Fassung als Backup": "previous version kept as backup",
+"Sicherung fehlgeschlagen": "Backup failed",
+"Letzte Sicherung fehlgeschlagen: {0}\nKlick: Menü (jetzt sichern …)": "Last backup failed: {0}\nClick: menu (back up now …)",
+"<span style=\"color:#f5b942\">Letzte Sicherung fehlgeschlagen: {0}</span><br>": "<span style=\"color:#f5b942\">Last backup failed: {0}</span><br>",
+"Sichert alle {0} Min. (nur bei Änderungen): aktualisiert die Projektdatei „{1}“, die vorherige Fassung bleibt als Backup": "Backs up every {0} min (only when changed): updates the project file “{1}”, the previous version is kept as a backup"
 };

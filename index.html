@@ -328,9 +328,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261213f"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261215a"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261213f"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215a"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -1859,10 +1859,10 @@ function syRun(ts,init,subs,OZ,fix){const Ms=ts.map(t=>{const v=init.get(t.id);r
   for(;;){let M=null;for(const x of Ms){const e=head(x);if(e&&(!M||(e.at||0)<(head(M).at||0)))M=x}if(!M)break;
     const e=head(M),A=x=>M.off+x,idx=(a,b)=>[clamp(Math.round(a*SR),0,M.n),clamp(Math.round(b*SR),0,M.n)];M.i++;if(SYK.has(e.k))continue;
     switch(e.k){
-      case'del':{const a=A(e.a),b=A(e.b);zRm(M,a,b);zDelS(M,a,b);break}
+      case'hide':case'del':{const a=A(e.a),b=A(e.b);zRm(M,a,b);zDelS(M,a,b);break}
       case'sil':{const[i0,i1]=idx(e.a,e.b);if(i1>i0){pCut(M,i0,i1);pPut(M,i0,[Zp(i1-i0)])}break}
       case'trim':{const a=A(e.a),b=A(e.b),[i0,i1]=idx(e.a,e.b);if(i1>i0){M.P=pSlice(M.P,i0,i1);M.n=i1-i0;M.off+=i0/SR}zSubs(M,s=>[clamp(s.a,a,b),clamp(s.b,a,b)]);break}
-      case'paste':{const a=A(e.a),b=A(e.b),len=Math.round(e.len*SR);if(b>a){zRm(M,a,b);zDelS(M,a,b)}if(e.z)zSil(M,a,len);else zAt(M,a,[{s:'p'+M.t.id+'_'+M.i,o:0,n:len}]);zInsS(M,a,len/SR);break}
+      case'unhide':case'paste':{const a=A(e.a),b=A(e.b),len=Math.round(e.len*SR);if(b>a){zRm(M,a,b);zDelS(M,a,b)}if(e.z)zSil(M,a,len);else zAt(M,a,[{s:'p'+M.t.id+'_'+M.i,o:0,n:len}]);zInsS(M,a,len/SR);break}
       case'trunc':if(!Array.isArray(e.cs))return{err:_t("„Stille kürzen“ wurde mit einer älteren Version angewendet – die gekürzten Stellen stehen nicht im Protokoll"),t:M.t};
         {const C=e.cs.map(([x,y])=>[A(x),A(y)]);for(let k=C.length-1;k>=0;k--){zRm(M,C[k][0],C[k][1]);zDelS(M,C[k][0],C[k][1])}}break;
       case'move':{const a=A(e.a),b=A(e.b),T=A(e.T),grp=[M];
@@ -2494,7 +2494,7 @@ function hideRange(set,a,b,tag,fade){const gid='h'+Date.now().toString(36)+(HIDN
   let L=0;for(const t of set){if(!(a<tEnd(t)&&b>t.off)){if(t.off>=b){logOp([t],{k:'del',a,b});removeTime(t,a,b)}continue}
     const n=tLen(t),i0=clamp(Math.round((a-t.off)*SR),0,n),i1=clamp(Math.round((b-t.off)*SR),0,n);if(i1<=i0)continue;
     const la=i0/SR,lb=i1/SR,seg=t.ch.map(s=>s.sub(i0,i1)),pcs=aPieces(clrAbs(t),t.off+la,t.off+lb,null),env=(t.env||[]).filter(q=>q.t>=la-1e-6&&q.t<=lb+1e-6).map(q=>({t:q.t-la,db:q.db}));
-    const keep=envKeep(t,a,b);logOp([t],{k:'del',a,b});removeTime(t,a,b);if(keep)keep(gid);
+    const keep=envKeep(t,a,b);logOp([t],{k:'hide',a,b,...(tag?{tag}:{}),...(fade>0?{fade}:{})});removeTime(t,a,b);if(keep)keep(gid);
     /* Blende: vor dem Schnitt aus-, danach einblenden (Hüllkurvenpunkte mit Kennung hf; überdeckte Punkte merken → beim Zurückholen wiederherstellen) */
     let efx=null;if(fade>0){const len=tLen(t)/SR,lc=clamp(a-t.off,0,len),pre=Math.max(0,lc-fade),post=Math.min(len,lc+fade),e=t.env||[],inR=q=>q.t>pre+1e-6&&q.t<post-1e-6;
       const add=[{t:lc,db:ENV_MIN,hf:gid}];if(lc>1e-3)add.push({t:pre,db:envDbAt(t,pre),hf:gid});if(lc<len-1e-3)add.push({t:post,db:envDbAt(t,post),hf:gid});
@@ -2506,7 +2506,7 @@ function restoreHid(gid){if(!editable())return;const parts=hidParts(gid);if(!par
   S.tracks.forEach(x=>x.sel=parts.some(p=>p[0]===x));setSel(P,P+L);changed(true);toast(_tf("{0} s wieder eingeblendet",(nf(L,1))))}
 function restoreHidCore(parts){let P=null,L=0,txt=null;
   for(const[t,h]of parts){const at=t.off+h.at,off0=t.off,dAbs=clrAbs(t),NL=h.seg[0].length;if(P==null){P=at;txt=h.txt}L=Math.max(L,h.len);
-    t.hid=t.hid.filter(x=>x!==h);logOp([t],{k:'paste',a:at,b:at,len:Math.round(h.len*1e4)/1e4});
+    t.hid=t.hid.filter(x=>x!==h);logOp([t],{k:'unhide',a:at,b:at,len:Math.round(h.len*1e4)/1e4});
     {const l0=at-t.off;t.env=(t.env||[]).filter(q=>q.hf!==h.gid).concat((h.efx||[]).map(q=>({...q,t:q.t+l0}))).sort((x,y)=>x.t-y.t)}/* Halte-/Blendpunkte dieser Passage weg, überdeckte Punkte zurück */
     insertAt(t,at,h.seg,true);remapCuts(t,off0,x=>x>at+1e-9?x+NL/SR:x);clrFromAbs(t,aIns(dAbs,at,NL/SR,h.clr));
     if(h.env&&h.env.length){const l0=at-t.off;t.env=(t.env||[]).concat(h.env.map(q=>({t:q.t+l0,db:q.db}))).sort((x,y)=>x.t-y.t)}
@@ -2931,7 +2931,8 @@ const r4=x=>Math.round(x*1e4)/1e4,LOG_MAX=500;
 function logFill(ts,m){if(m&&m.filled!=null)for(const t of ts){const l=(t.log||[])[t.log.length-1];if(l&&l.k==='move')l.F=+m.filled.toFixed(6)}}
 /* Original der Spur beim ersten Protokolleintrag merken (nur Verweise – Seq ist unveränderlich) – Grundlage fürs Entfernen von Effekten */
 function logBase(t){if(!(t.log||[]).length)t.org={off:t.off,n:tLen(t)};if(!(t.log||[]).length)t.base={ch:t.ch.slice(),off:t.off,cuts:(t.cuts||[]).slice(),env:(t.env||[]).map(q=>({...q})),clr:(t.clr||[]).map(q=>({...q}))}}
-function logOp(ts,e){for(const t of ts){if(!t)continue;logBase(t);const rel=x=>x==null?x:r4(x-t.off),o={...e,at:Date.now(),u:S.lastUndoId};
+let LOGOFF=false;
+function logOp(ts,e){if(LOGOFF)return;for(const t of ts){if(!t)continue;logBase(t);const rel=x=>x==null?x:r4(x-t.off),o={...e,at:Date.now(),u:S.lastUndoId};
     for(const k of['a','b','T','from','to'])if(k in o)o[k]=rel(o[k]);if(o.pts)o.pts=o.pts.map(rel);if(Array.isArray(o.cs))o.cs=o.cs.map(([x,y])=>[rel(x),rel(y)]);if(Array.isArray(o.r))o.r=o.r.map(rel);
     t.log=(t.log||[]).concat([o]);if(t.log.length>LOG_MAX){t.log=t.log.slice(-LOG_MAX);t.logCut=true}}}
 function logEnv(t){logBase(t);const L=t.log||[],last=L[L.length-1],e={k:'env',env:(t.env||[]).map(p=>({t:r4(p.t),db:Math.round(p.db*100)/100})),at:Date.now(),u:S.lastUndoId};
@@ -2940,7 +2941,7 @@ function logFx(t,fx,p,i0,i1){const n=tLen(t),r=(fx.id==='fin'||fx.id==='fout')&&
   if(S.noise&&(fx.id==='nr'||fx.id==='enh'))e.noise={dur:S.noise.dur,pow:Array.from(S.noise.pow,v=>+v.toPrecision(4))};logOp([t],e)}
 const isTimed=e=>!(e.k==='mono'||((e.k==='fx'||e.k==='trunc')&&!Array.isArray(e.r)));
 function stepTitle(e){const T=fmtT,R=r=>r==null?_t("ganze Spur"):r==='auto'?(e.id==='fin'?_t("Anfang"):_t("Ende")):T(r[0])+' – '+T(r[1]);
-  switch(e.k){case'fx':return(FXM[e.id]?FXM[e.id].name:e.id)+' · '+R(e.r)+(e.p&&e.p.env&&FXM[e.id]&&FXM[e.id].envOut?(' '+_t("· als Hüllkurve")):'');case'trunc':return(_t("Stille kürzen ·")+' ')+R(e.r);case'del':return(_t("Löschen")+' ')+T(e.a)+' – '+T(e.b);
+  switch(e.k){case'fx':return(FXM[e.id]?FXM[e.id].name:e.id)+' · '+R(e.r)+(e.p&&e.p.env&&FXM[e.id]&&FXM[e.id].envOut?(' '+_t("· als Hüllkurve")):'');case'trunc':return(_t("Stille kürzen ·")+' ')+R(e.r);case'del':return(_t("Löschen")+' ')+T(e.a)+' – '+T(e.b);case'hide':return(e.tag==='umm'?_t("Ähm ausblenden"):_t("Ausblenden§hide"))+' '+T(e.a)+' – '+T(e.b);case'unhide':return(_t("Wieder einblenden")+' ')+T(e.a)+' ('+nf(e.len,1)+' s)';
     case'sil':return(_t("Stille")+' ')+T(e.a)+' – '+T(e.b);case'trim':return(_t("Zuschneiden auf")+' ')+T(e.a)+' – '+T(e.b);case'paste':return(_t("Einfügen bei")+' ')+T(e.a)+' ('+nf(e.len,1)+(' '+_t("s, wird als Stille nachgebildet)"));
     case'mono':return _t("In Mono");case'split':return(_t("Schnitt bei")+' ')+e.pts.map(T).join(', ');case'join':return e.a==null?_t("Alle Schnitte entfernt"):e.a===e.b?(_t("Schnitt entfernt bei")+' ')+T(e.a):(_t("Schnitte entfernt")+' ')+T(e.a)+' – '+T(e.b);
     case'cutmv':return(_t("Schnitt verschoben")+' ')+T(e.from)+' → '+T(e.to);case'move':return(_t("Passage")+' ')+T(e.a)+' – '+T(e.b)+(' '+_t("verschoben nach")+' ')+T(e.T);
@@ -2966,6 +2967,8 @@ async function replayStep(t,e,onp){const A=x=>t.off+x,n=tLen(t),idx=(a,b)=>[clam
     case'trunc':{if(!n)return false;let[a0,a1]=Array.isArray(e.r)?idx(e.r[0],e.r[1]):[0,n];const cuts=await silenceCutsAsync(t.ch.map(s=>({s,st:-a0})),a1-a0,{...fxParams(FXM.trunc),...e.p});
       for(let k=cuts.length-1;k>=0;k--)removeTime(t,t.off+(a0+cuts[k][0])/SR,t.off+(a0+cuts[k][1])/SR);return cuts.length>0}
     case'del':removeTime(t,A(e.a),A(e.b));return true;
+    case'hide':{if(!(A(e.a)<tEnd(t)&&A(e.b)>t.off))return false;LOGOFF=true;try{hideRange([t],A(e.a),A(e.b),e.tag,e.fade||0)}finally{LOGOFF=false}return true}/* ausblenden, nicht löschen – bleibt zurückholbar */
+    case'unhide':{const h=(t.hid||[]).find(x=>Math.abs(x.at-e.a)<.01);if(!h)return false;LOGOFF=true;try{restoreHidCore([[t,h]])}finally{LOGOFF=false}return true}
     case'sil':{const[i0,i1]=idx(e.a,e.b);if(i1<=i0)return false;t.ch=t.ch.map(s=>s.splice(i0,i1,Seq.zeros(i1-i0)));return true}
     case'trim':{const[i0,i1]=idx(e.a,e.b);if(i1<=i0)return false;const off0=t.off;t.ch=t.ch.map(s=>s.sub(i0,i1));t.off+=i0/SR;remapCuts(t,off0,x=>x);return true}
     case'paste':if(e.b>e.a)removeTime(t,A(e.a),A(e.b));insertSilence(t,A(e.a),Math.round(e.len*SR));return true;
@@ -3030,7 +3033,7 @@ async function removeStep(t,i){const L=t.log||[],e=L[i];if(!stepRemovable(e)||!e
   if(!t.base)return toast(_t("Das Original dieser Spur ist nicht mehr verfügbar (z. B. nach einem Neustart) – nutze Zurückspringen bzw. Strg+Z"),5000);
   if(t.logCut)return toast(_t("Das Protokoll ist zu lang geworden – Entfernen ist hier nicht mehr möglich"),4500);
   const rest=L.filter((_,k)=>k!==i);
-  if(rest.some(x=>x.k==='paste'&&!x.z))return toast(_t("Geht nicht: In diese Spur wurde Audio eingefügt, das sich nicht neu berechnen lässt – nutze stattdessen Zurückspringen (Klick auf den Eintrag)"),6000);
+  if(rest.some(x=>(x.k==='paste'&&!x.z)||x.k==='unhide'))return toast(_t("Geht nicht: In diese Spur wurde Audio eingefügt, das sich nicht neu berechnen lässt – nutze stattdessen Zurückspringen (Klick auf den Eintrag)"),6000);
   if(L.slice(i+1).some(x=>x.k==='trunc'))return toast(_t("Geht nicht: Danach wurde „Stille kürzen“ angewendet – Schnitte und Pausen würden sich verschieben"),6000);
   if(!await confirmBox(_t("Effekt entfernen?"),_tf("„{0}“ wird aus der Spur entfernt. Der Editor nimmt das Original von „{1}“ und wendet die übrigen {2} {3} neu an – bei langen Aufnahmen kann das etwas dauern. Mit Strg+Z rückgängig.",(stepTitle(e)),(t.name),(rest.length),(rest.length===1?_t("Schritt"):_t("Schritte"))),_t("Entfernen")))return;
   stopAll();setBusy(true,_t("Berechne Spur neu …"),true);await paintPause();pushUndo((_t("Effekt entfernen:")+' ')+stepTitle(e));const uid=S.lastUndoId,b=t.base,hid0=t.hid;

@@ -1572,5 +1572,6 @@ window.I18N={
 "Geschätzte Dauer: ca. {0} für {1} Audio (auf diesem Gerät gemessen)": "Durée estimée : environ {0} pour {1} d’audio (mesurée sur cet appareil)",
 "Geschätzte Dauer: ganze Spur ca. {0}, Markierung ca. {1} (auf diesem Gerät gemessen)": "Durée estimée : piste entière environ {0}, sélection environ {1} (mesurée sur cet appareil)",
 "Modell: {0} · schon im Browser gespeichert": "Modèle : {0} · déjà enregistré dans le navigateur",
-"Aus dem Browser-Speicher ({0}), kein Download nötig": "Depuis le stockage du navigateur ({0}), aucun téléchargement"
+"Aus dem Browser-Speicher ({0}), kein Download nötig": "Depuis le stockage du navigateur ({0}), aucun téléchargement",
+"Ähm ausblenden": "Masquer euh"
 };

@@ -1608,5 +1608,8 @@ window.I18N={
 "Aus. Erst mal mit „Ähms entfernen“ allein prüfen, ob die Erkennung passt.": "Desactivado. Comprueba primero con “Eliminar eh” que la detección funciona bien.",
 "Kürzt danach lange Pausen – mit den Einstellungen des Effekts „Stille kürzen“. Die Aufnahme wird dadurch kürzer.": "Después acorta las pausas largas, con los ajustes del efecto “Acortar silencios”. La grabación será más corta.",
 "Aus, außer die Aufnahme hat viele lange Pausen.": "Desactivado, salvo que haya muchas pausas largas.",
-"Das Projekt wird gerade noch gespeichert – bitte kurz warten": "El proyecto aún se está guardando, espera un momento"
+"Das Projekt wird gerade noch gespeichert – bitte kurz warten": "El proyecto aún se está guardando, espera un momento",
+"Alle Ähms wieder einblenden?": "¿Recuperar todos los “eh”?",
+"Alle {0} ausgeblendeten Ähms kommen an ihre Stelle zurück. Mit Strg+Z lässt sich das rückgängig machen.": "Los {0} “eh” ocultos vuelven a su sitio. Ctrl+Z lo deshace.",
+"Alle einblenden": "Recuperar todos"
 };

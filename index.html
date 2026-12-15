@@ -331,9 +331,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261215e"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261215f"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215e"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215f"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -2576,8 +2576,9 @@ function restoreHidCore(parts){let P=null,L=0,txt=null;
     if(h.cuts){const len=tLen(t)/SR,l0=at-t.off,c=(t.cuts||[]).slice();for(const x of h.cuts){const l=l0+x;if(l>.001&&l<len-.001&&!c.some(y=>Math.abs(y-l)<.002))c.push(l)}t.cuts=c.sort((x,y)=>x-y)}}
   shiftTextIns(P,L,parts.map(x=>x[0]));if(txt){for(const k of TKEYS)for(const it of txt[k]||[])S[k].push({...it,a:it.a+P,b:it.b+P});for(const k of TKEYS)sortT(k)}
   return{P,L}}
-function restoreTag(tag){if(!editable())return;const pos=g=>{const p=hidParts(g)[0];return p[0].off+p[1].at};
+async function restoreTag(tag){if(!editable())return;const pos=g=>{const p=hidParts(g)[0];return p[0].off+p[1].at};
   const gids=[...new Set(S.tracks.flatMap(t=>(t.hid||[]).filter(h=>h.tag===tag).map(h=>h.gid)))].sort((x,y)=>pos(y)-pos(x));if(!gids.length)return;
+  if(!await confirmBox(_t("Alle Ähms wieder einblenden?"),_tf("Alle {0} ausgeblendeten Ähms kommen an ihre Stelle zurück. Mit Strg+Z lässt sich das rückgängig machen.",(gids.length)),_t("Alle einblenden")))return;
   editStop();pushUndo(_t("Ähms wieder einblenden"));let L=0;for(const g of gids)L+=restoreHidCore(hidParts(g)).L;setSel(S.sel.a,S.sel.a);changed(true);toast(_tf("{0} Ähms wieder eingeblendet · {1} s",(gids.length),(nf(L,1))))}
 async function deleteHid(gid){const parts=hidParts(gid);if(!parts.length)return;
   if(!await confirmBox(_t("Endgültig löschen?"),_tf("Die ausgeblendete Passage ({0} s) wird endgültig entfernt und lässt sich danach nur noch mit Strg+Z zurückholen.",(nf(parts[0][1].len,1))),_t("Löschen")))return;
@@ -2590,10 +2591,11 @@ function previewHid(gid){const out=hidMix(gid);if(!out)return toast(_t("Die Spur
 /* Welche Passage läuft gerade? Zeile in der Liste hervorheben + Cursor an die Stelle auf der Spur */
 let PVT=null;
 const pvtBtn=on=>{const b=$('#hidList .hh .pl');if(b){b.innerHTML=on?I.stop:I.play;b.classList.toggle('on',on)}};
-function tickPVT(){const p=PVT;if(!p)return;if(PV.src!==p.src){PVT=null;markHidNow(null);pvtBtn(false);return}
+function tickPVT(){const p=PVT;if(!p)return;if(PV.src!==p.src){PVT=null;pvtBtn(false);return}/* gestoppt: zuletzt gespielte Passage bleibt markiert */
   const e=AC.currentTime-p.t0,it=p.items.find(x=>e>=x.a&&e<x.b),g=it?it.gid:null;
   if(g!==p.last){p.last=g;markHidNow(g,it&&`${it.k+1}/${p.n}`);if(it)moveCur(it.pos)}setTimeout(tickPVT,60)}
-function markHidNow(g,lbl){for(const r of $$('#hidList .hr')){const on=!!g&&r.dataset.gid===g;r.classList.toggle('now',on);const n=$('.nw',r);if(n)n.textContent=on?lbl||'':'';if(on)r.scrollIntoView({block:'nearest'})}}
+let HIDNOW=null,HIDLBL='';
+function markHidNow(g,lbl){HIDNOW=g;HIDLBL=lbl||'';for(const r of $$('#hidList .hr')){const on=!!g&&r.dataset.gid===g;r.classList.toggle('now',on);const n=$('.nw',r);if(n)n.textContent=on?lbl||'':'';if(on)r.scrollIntoView({block:'nearest'})}}
 /* Alle ausgeblendeten Passagen einer Art (z. B. Ähms) hintereinander anhören – mit kurzer Pause dazwischen; nochmal klicken = Stopp */
 function previewTag(tag){if(PV.src){stopPreview();return}const pos=g=>{const p=hidParts(g)[0];return p[0].off+p[1].at};
   const gids=[...new Set(S.tracks.flatMap(t=>(t.hid||[]).filter(h=>h.tag===tag).map(h=>h.gid)))].sort((x,y)=>pos(x)-pos(y)),mix=gids.map(hidMix).filter(Boolean);
@@ -2611,7 +2613,7 @@ function renderHid(){const box=$('#hidList');if(!box)return;const groups=new Map
   for(const g of list){const d=el('div','hr');d.dataset.gid=g.h.gid;d.innerHTML=`<span class="eo">${I.eyeoff}</span><span class="tx"></span><span class="nw"></span><span class="b">↺</span><span class="b">▶</span><span class="b del">${I.trash}</span>`;
     $('.tx',d).textContent=`${g.h.tag==='umm'?(_t("Ähm ·")+' '):''}${fmtT(g.t.off+g.h.at)} · ${nf(g.h.len,1)} s · ${g.names.join(', ')}`;
     const[bR,bP,bD]=d.querySelectorAll('.b');bR.title=_t("Wieder einblenden (an der gelben Markierung)");bP.title=_t("Anhören");bD.title=_t("Endgültig löschen");
-    bR.onclick=()=>restoreHid(g.h.gid);bP.onclick=()=>previewHid(g.h.gid);bD.onclick=()=>deleteHid(g.h.gid);
+    if(g.h.gid===HIDNOW){d.classList.add('now');$('.nw',d).textContent=HIDLBL}bR.onclick=()=>restoreHid(g.h.gid);bP.onclick=()=>previewHid(g.h.gid);bD.onclick=()=>deleteHid(g.h.gid);
     d.querySelector('.tx').onclick=()=>{moveCur(g.t.off+g.h.at);ensureVisible(g.t.off+g.h.at)};d.querySelector('.tx').title=_t("Zur Stelle springen");box.append(d)}}
 function opCut(){if(!editable())return;if(opCopy(true))opDelete(_t("Ausschneiden"))}
 function opPaste(){if(!editable())return;if(!S.clip)return toast(_t("Zwischenablage ist leer"));editStop();pushUndo(_t("Einfügen"));

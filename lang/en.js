@@ -1595,5 +1595,8 @@ window.I18N={
 "Aus. Erst mal mit „Ähms entfernen“ allein prüfen, ob die Erkennung passt.": "Off. First check with “Remove umms” alone that the detection fits.",
 "Kürzt danach lange Pausen – mit den Einstellungen des Effekts „Stille kürzen“. Die Aufnahme wird dadurch kürzer.": "Then shortens long pauses – using the settings of the “Shorten silence” effect. The recording gets shorter.",
 "Aus, außer die Aufnahme hat viele lange Pausen.": "Off, unless the recording has many long pauses.",
-"Das Projekt wird gerade noch gespeichert – bitte kurz warten": "The project is still being saved – please wait a moment"
+"Das Projekt wird gerade noch gespeichert – bitte kurz warten": "The project is still being saved – please wait a moment",
+"Alle Ähms wieder einblenden?": "Bring back all umms?",
+"Alle {0} ausgeblendeten Ähms kommen an ihre Stelle zurück. Mit Strg+Z lässt sich das rückgängig machen.": "All {0} hidden umms go back to their places. Ctrl+Z undoes this.",
+"Alle einblenden": "Bring back all"
 };

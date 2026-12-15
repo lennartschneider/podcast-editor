@@ -1605,5 +1605,8 @@ window.I18N={
 "Aus. Erst mal mit „Ähms entfernen“ allein prüfen, ob die Erkennung passt.": "Désactivé. Vérifiez d’abord avec « Supprimer les euh » seul que la détection convient.",
 "Kürzt danach lange Pausen – mit den Einstellungen des Effekts „Stille kürzen“. Die Aufnahme wird dadurch kürzer.": "Raccourcit ensuite les longues pauses, avec les réglages de l’effet « Raccourcir les silences ». L’enregistrement devient plus court.",
 "Aus, außer die Aufnahme hat viele lange Pausen.": "Désactivé, sauf si l’enregistrement a beaucoup de longues pauses.",
-"Das Projekt wird gerade noch gespeichert – bitte kurz warten": "Le projet est encore en cours d’enregistrement – patientez un instant"
+"Das Projekt wird gerade noch gespeichert – bitte kurz warten": "Le projet est encore en cours d’enregistrement – patientez un instant",
+"Alle Ähms wieder einblenden?": "Réafficher tous les « euh » ?",
+"Alle {0} ausgeblendeten Ähms kommen an ihre Stelle zurück. Mit Strg+Z lässt sich das rückgängig machen.": "Les {0} « euh » masqués reviennent à leur place. Ctrl+Z annule l’opération.",
+"Alle einblenden": "Tout réafficher"
 };

@@ -610,7 +610,7 @@ window.I18N={
 "Endgültig löschen": "Delete permanently",
 "{0} Ähms": "{0} ums",
 "Alle {0} ausgeblendeten Ähms auf einmal zurückholen (Strg+Z macht es rückgängig)": "Restore all {0} hidden ums at once (Ctrl+Z undoes it)",
-"Alle Ähms hintereinander anhören (nochmal klicken = Stopp)": "Listen to all ums in a row (click again = stop)",
+"Ähms hintereinander anhören – ab dem markierten (nochmal klicken = Stopp)": "Listen to the ums in a row – starting at the highlighted one (click again = stop)",
 "Ähm ·": "Um ·",
 "Wieder einblenden (an der gelben Markierung)": "Restore (at the yellow marker)",
 "Anhören": "Listen",

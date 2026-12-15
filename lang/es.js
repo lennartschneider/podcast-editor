@@ -615,7 +615,7 @@ window.I18N={
 "Endgültig löschen": "Borrar definitivamente",
 "{0} Ähms": "{0} muletillas",
 "Alle {0} ausgeblendeten Ähms auf einmal zurückholen (Strg+Z macht es rückgängig)": "Recuperar a la vez las {0} muletillas ocultas (Ctrl+Z lo deshace)",
-"Alle Ähms hintereinander anhören (nochmal klicken = Stopp)": "Escuchar todas las muletillas seguidas (clic otra vez = parar)",
+"Ähms hintereinander anhören – ab dem markierten (nochmal klicken = Stopp)": "Escuchar los “eh” seguidos – desde el marcado (clic de nuevo = detener)",
 "Ähm ·": "Eh ·",
 "Wieder einblenden (an der gelben Markierung)": "Volver a mostrar (en la marca amarilla)",
 "Anhören": "Escuchar",

@@ -331,9 +331,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261215h"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261215i"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215h"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215i"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -2633,7 +2633,8 @@ function previewTag(tag){if(PV.src){stopPreview();return}const pos=g=>{const p=h
   const gids=[...new Set(S.tracks.flatMap(t=>(t.hid||[]).filter(h=>h.tag===tag).map(h=>h.gid)))].sort((x,y)=>pos(x)-pos(y)),mix=gids.map(hidMix).filter(Boolean);
   if(!mix.length)return toast(_t("Nichts zum Anhören (Spuren stummgeschaltet?)"));const gap=Math.round(.4*SR),nc=Math.max(...mix.map(m=>m.length)),len=mix.reduce((a,m)=>a+m[0].length+gap,0),out=Array.from({length:nc},()=>new Float32Array(len));
   const gs=gids.filter(g=>hidMix(g)),items=[];let o=0;mix.forEach((m,k)=>{for(let c=0;c<nc;c++)out[c].set(m[Math.min(c,m.length-1)],o);items.push({gid:gs[k],a:o/SR,b:(o+m[0].length+gap)/SR,pos:pos(gs[k]),k});o+=m[0].length+gap});
-  playPreview(out,{vol:0,pan:0,ch:out});PVT={src:PV.src,t0:AC.currentTime,items,last:null,n:items.length};pvtBtn(true);tickPVT();toast(_tf("Spielt {0} Ähms hintereinander ab ({1} s) – nochmal ▶ klicken stoppt",(mix.length),(nf(len/SR,0))),3500)}
+  /* beim gerade markierten Eintrag weitermachen (zuletzt gespielt oder angeklickt) */const k0=Math.max(0,gs.indexOf(HIDNOW)),off=items[k0].a;
+  const pl=k0?out.map(c=>c.subarray(Math.round(off*SR))):out;playPreview(pl,{vol:0,pan:0,ch:pl});PVT={src:PV.src,t0:AC.currentTime-off,items,last:null,n:items.length};pvtBtn(true);tickPVT();toast(_tf("Spielt {0} Ähms hintereinander ab ({1} s) – nochmal ▶ klicken stoppt",(mix.length),(nf(len/SR,0))),3500)}
 function hidMenu(gid,x,y){ctxMenu(x,y,[[_t("↺ Wieder einblenden"),()=>restoreHid(gid)],[_t("▶ Anhören"),()=>previewHid(gid)],'-',[_t("Endgültig löschen"),()=>deleteHid(gid)]])}
 /* Übersicht in der Seitenleiste */
 let hidSig='';
@@ -2641,12 +2642,12 @@ function renderHid(){const box=$('#hidList');if(!box)return;const groups=new Map
   const sig=[...groups.values()].map(g=>g.h.gid+'@'+(g.t.off+g.h.at).toFixed(3)+':'+g.names.join('|')).join(',');if(sig===hidSig)return;hidSig=sig;box.innerHTML='';
   const sec=$('#secHid');if(!groups.size){sec.style.display='none';return}sec.style.display='';
   const list=[...groups.values()].sort((x,y)=>(x.t.off+x.h.at)-(y.t.off+y.h.at)),nu=list.filter(g=>g.h.tag==='umm').length;$('#hidCount').textContent=list.length;
-  if(nu>1){const hh=el('div','hh',_tf("{0} Ähms",(nu)));box.append(hh);const ab=el('span','all',`↺ alle ${nu}`);ab.title=_tf("Alle {0} ausgeblendeten Ähms auf einmal zurückholen (Strg+Z macht es rückgängig)",(nu));ab.onclick=()=>restoreTag('umm');const pb=el('span','all pl',I.play);pb.title=_t("Alle Ähms hintereinander anhören (nochmal klicken = Stopp)");pb.onclick=()=>previewTag('umm');hh.append(pb,ab)}
+  if(nu>1){const hh=el('div','hh',_tf("{0} Ähms",(nu)));box.append(hh);const ab=el('span','all',`↺ alle ${nu}`);ab.title=_tf("Alle {0} ausgeblendeten Ähms auf einmal zurückholen (Strg+Z macht es rückgängig)",(nu));ab.onclick=()=>restoreTag('umm');const pb=el('span','all pl',I.play);pb.title=_t("Ähms hintereinander anhören – ab dem markierten (nochmal klicken = Stopp)");pb.onclick=()=>previewTag('umm');hh.append(pb,ab)}
   for(const g of list){const d=el('div','hr');d.dataset.gid=g.h.gid;d.innerHTML=`<span class="eo">${I.eyeoff}</span><span class="tx"></span><span class="nw"></span><span class="b">↺</span><span class="b">▶</span><span class="b del">${I.trash}</span>`;
     $('.tx',d).textContent=`${g.h.tag==='umm'?(_t("Ähm ·")+' '):''}${fmtT(g.t.off+g.h.at)} · ${nf(g.h.len,1)} s · ${g.names.join(', ')}`;
     const[bR,bP,bD]=d.querySelectorAll('.b');bR.title=_t("Wieder einblenden (an der gelben Markierung)");bP.title=_t("Anhören");bD.title=_t("Endgültig löschen");
-    if(g.h.gid===HIDNOW){d.classList.add('now');$('.nw',d).textContent=HIDLBL}bR.onclick=()=>restoreHid(g.h.gid);bP.onclick=()=>previewHid(g.h.gid);bD.onclick=()=>deleteHid(g.h.gid);
-    d.querySelector('.tx').onclick=()=>{moveCur(g.t.off+g.h.at);ensureVisible(g.t.off+g.h.at)};d.querySelector('.tx').title=_t("Zur Stelle springen");box.append(d)}}
+    if(g.h.gid===HIDNOW){d.classList.add('now');$('.nw',d).textContent=HIDLBL}bR.onclick=()=>restoreHid(g.h.gid);bP.onclick=()=>{markHidNow(g.h.gid);previewHid(g.h.gid)};bD.onclick=()=>deleteHid(g.h.gid);
+    d.querySelector('.tx').onclick=()=>{markHidNow(g.h.gid);moveCur(g.t.off+g.h.at);ensureVisible(g.t.off+g.h.at)};d.querySelector('.tx').title=_t("Zur Stelle springen");box.append(d)}}
 function opCut(){if(!editable())return;if(opCopy(true))opDelete(_t("Ausschneiden"))}
 function opPaste(){if(!editable())return;if(!S.clip)return toast(_t("Zwischenablage ist leer"));editStop();pushUndo(_t("Einfügen"));
   let ts=S.tracks.filter(t=>t.sel);if(!ts.length&&byId(S.focus))ts=[byId(S.focus)];const shTxt=true;

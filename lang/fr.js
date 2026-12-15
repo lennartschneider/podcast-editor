@@ -615,7 +615,7 @@ window.I18N={
 "Endgültig löschen": "Supprimer définitivement",
 "{0} Ähms": "{0} « euh »",
 "Alle {0} ausgeblendeten Ähms auf einmal zurückholen (Strg+Z macht es rückgängig)": "Récupérer d’un coup les {0} « euh » masqués (Ctrl+Z pour annuler)",
-"Alle Ähms hintereinander anhören (nochmal klicken = Stopp)": "Écouter tous les « euh » à la suite (cliquer à nouveau = stop)",
+"Ähms hintereinander anhören – ab dem markierten (nochmal klicken = Stopp)": "Écouter les « euh » à la suite – à partir de celui en surbrillance (recliquer = arrêt)",
 "Ähm ·": "Euh ·",
 "Wieder einblenden (an der gelben Markierung)": "Réafficher (au repère jaune)",
 "Anhören": "Écouter",

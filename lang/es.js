@@ -1614,7 +1614,7 @@ window.I18N={
 "Alle einblenden": "Recuperar todos",
 "Suche Ähms … {0} gefunden": "Buscando “eh” … {0} encontrados",
 "Prüfe andere Spuren … {0} von {1}": "Comprobando otras pistas … {0} de {1}",
-"Spielt {0} Übergänge ab – je 3 s davor und danach. Nochmal klicken stoppt": "Reproduciendo {0} transiciones – 3 s antes y después de cada una. Clic de nuevo para detener",
-"Übergänge hintereinander anhören: je 3 s vor und nach jeder Schnittstelle – so klingt es jetzt. Gut, um zu prüfen, ob die Schnitte flüssig sind (ab dem markierten; nochmal klicken = Stopp)": "Escuchar las transiciones seguidas: 3 s antes y después de cada corte – así suena ahora. Útil para comprobar que los cortes fluyen bien (desde el marcado; clic de nuevo = detener)",
-"Übergang anhören: 3 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage": "Escuchar la transición: 3 s antes y después del corte – así suena ahora sin el pasaje"
+"Spielt {0} Übergänge ab – je 2 s davor und danach. Nochmal klicken stoppt": "Reproduciendo {0} transiciones – 2 s antes y después de cada una. Clic de nuevo para detener",
+"Übergänge hintereinander anhören: je 2 s vor und nach jeder Schnittstelle – so klingt es jetzt. Gut, um zu prüfen, ob die Schnitte flüssig sind (ab dem markierten; nochmal klicken = Stopp)": "Escuchar las transiciones seguidas: 2 s antes y después de cada corte – así suena ahora. Útil para comprobar que los cortes fluyen bien (desde el marcado; clic de nuevo = detener)",
+"Übergang anhören: 2 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage": "Escuchar la transición: 2 s antes y después del corte – así suena ahora sin el pasaje"
 };

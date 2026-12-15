@@ -229,7 +229,7 @@ body.sideoff #side{display:none}
 #trBar{position:fixed;z-index:70;display:none;align-items:center;gap:1px;padding:4px;background:#232326;border:1px solid #34343a;border-radius:12px;box-shadow:0 10px 28px #000a}
 #trBar.on{display:flex}
 #trBar button{background:none;border:0;padding:4px 6px;min-width:0;height:28px;border-radius:8px;font-size:14px;color:#e7e7ea;display:flex;align-items:center;gap:4px}
-#trBar button:hover{background:#2f2f34}#trBar button.t{font-size:12px;padding:4px 8px}#trBar .sep{width:1px;height:18px;background:#3a3a40;margin:0 3px}#trBar .ic{width:14px;height:14px}#hidList .hh{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#5d5d65;margin:0 0 4px 2px;display:flex;align-items:center;gap:6px}
+#trBar button:hover{background:#2f2f34}#trBar button.t{font-size:12px;padding:4px 8px}#trBar .sep{width:1px;height:18px;background:#3a3a40;margin:0 3px}#trBar .ic{width:14px;height:14px}#hidList .hh{position:sticky;top:0;z-index:2;background:#141415;padding:2px 4px 4px 6px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#5d5d65;margin:0 -4px 2px;display:flex;align-items:center;gap:6px}
 #hidList .hh .all{margin-left:auto;text-transform:none;letter-spacing:0;font-size:11.5px;color:#f5b942;cursor:pointer;padding:1px 8px;border-radius:10px}#hidList .hh .all:hover{background:#2a2412}#hidList .hh .pl{margin-left:auto;padding:2px 6px;display:flex}#hidList .hh .pl.on{background:#2a2412}#hidList .hh .all{white-space:nowrap}#hidList .hh{white-space:nowrap}#hidList .hh .pl+.all,#hidList .hh .pl+.pl{margin-left:0}#hidList .hh .pc{gap:3px;align-items:center}#hidList .hh .pc b{font-weight:600;font-size:10.5px}#hidList .hr .b.cx{width:auto;padding:0 5px;border-radius:11px;font-size:10.5px;font-weight:600}#hidList .hh .pl .ic{width:13px;height:13px}
 #hidList .hr{display:flex;align-items:center;gap:4px;font-size:12px;color:#b9b9c0;padding:3px 4px 3px 8px;border-radius:8px;border-left:2px solid #f5b942;margin:2px 0;background:#1a1a1c}
 #hidList .hr .eo{display:flex;color:#f5b942;flex:none}#hidList .hr.now{background:#2a2412;color:#f5d48a;box-shadow:inset 0 0 0 1px #f5b94266}#hidList .hr .nw{flex:none;font-size:11px;color:#f5b942;font-variant-numeric:tabular-nums}#hidList .hr .nw:empty{display:none}#hidList .hr .eo .ic{width:13px;height:13px}
@@ -331,9 +331,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261215j"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261215k"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215j"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215k"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -2635,15 +2635,15 @@ function previewTag(tag){if(PV.src){stopPreview();return}const pos=g=>{const p=h
   const gs=gids.filter(g=>hidMix(g)),items=[];let o=0;mix.forEach((m,k)=>{for(let c=0;c<nc;c++)out[c].set(m[Math.min(c,m.length-1)],o);items.push({gid:gs[k],a:o/SR,b:(o+m[0].length+gap)/SR,pos:pos(gs[k]),k});o+=m[0].length+gap});
   /* beim gerade markierten Eintrag weitermachen (zuletzt gespielt oder angeklickt) */const k0=Math.max(0,gs.indexOf(HIDNOW)),off=items[k0].a;
   const pl=k0?out.map(c=>c.subarray(Math.round(off*SR))):out;playPreview(pl,{vol:0,pan:0,ch:pl});PVT={src:PV.src,t0:AC.currentTime-off,items,last:null,n:items.length};pvtBtn(true);tickPVT();toast(_tf("Spielt {0} Ähms hintereinander ab ({1} s) – nochmal ▶ klicken stoppt",(mix.length),(nf(len/SR,0))),3500)}
-/* Übergang anhören: die Schnittstelle mit je 3 s davor und danach – so, wie es jetzt klingt (alle Spuren, mit Lautstärke/Hüllkurve) */
-const CTXS=3;let PCX=null;
+/* Übergang anhören: die Schnittstelle mit je 2 s davor und danach – so, wie es jetzt klingt (alle Spuren, mit Lautstärke/Hüllkurve) */
+const CTXS=2;let PCX=null;
 const hidPos=g=>{const p=hidParts(g)[0];return p[0].off+p[1].at};
 const pcxBtn=on=>{const b=$('#hidList .hh .pc');if(b)b.classList.toggle('on',on)};
 function ctxPlay(g){const x=hidPos(g),a=Math.max(0,x-CTXS),b=Math.min(projDur(),x+CTXS);ensureVisible(x);play(a,b);return{src:P.t0,end:P.t0+(b-a)}}
 function previewHidCtx(g){PCX=null;pcxBtn(false);markHidNow(g);ctxPlay(g)}
 function previewTagCtx(tag){if(PCX){PCX=null;pcxBtn(false);stopAll();return}
   const gids=[...new Set(S.tracks.flatMap(t=>(t.hid||[]).filter(h=>h.tag===tag).map(h=>h.gid)))].sort((x,y)=>hidPos(x)-hidPos(y));if(!gids.length)return;
-  PCX={gids,k:Math.max(0,gids.indexOf(HIDNOW))};pcxBtn(true);pcxStep();toast(_tf("Spielt {0} Übergänge ab – je 3 s davor und danach. Nochmal klicken stoppt",(gids.length-PCX.k)),3500)}
+  PCX={gids,k:Math.max(0,gids.indexOf(HIDNOW))};pcxBtn(true);pcxStep();toast(_tf("Spielt {0} Übergänge ab – je 2 s davor und danach. Nochmal klicken stoppt",(gids.length-PCX.k)),3500)}
 function pcxStep(){const c=PCX;if(!c)return;if(c.k>=c.gids.length||(c.k>0&&(P.on||PV.src))){PCX=null;pcxBtn(false);return}/* fertig – oder inzwischen läuft etwas anderes */
   const g=c.gids[c.k];if(!hidParts(g).length){c.k++;return pcxStep()}markHidNow(g,`${c.k+1}/${c.gids.length}`);Object.assign(c,ctxPlay(g));setTimeout(pcxWatch,100)}
 function pcxWatch(){const c=PCX;if(!c)return;if(P.on&&P.t0===c.src)return setTimeout(pcxWatch,100);
@@ -2656,10 +2656,10 @@ function renderHid(){const box=$('#hidList');if(!box)return;const groups=new Map
   const sec=$('#secHid');if(!groups.size){sec.style.display='none';return}sec.style.display='';
   const list=[...groups.values()].sort((x,y)=>(x.t.off+x.h.at)-(y.t.off+y.h.at)),nu=list.filter(g=>g.h.tag==='umm').length;$('#hidCount').textContent=list.length;
   if(nu>1){const hh=el('div','hh',_tf("{0} Ähms",(nu)));box.append(hh);const ab=el('span','all',`↺ alle ${nu}`);ab.title=_tf("Alle {0} ausgeblendeten Ähms auf einmal zurückholen (Strg+Z macht es rückgängig)",(nu));ab.onclick=()=>restoreTag('umm');const pb=el('span','all pl',I.play);pb.title=_t("Ähms hintereinander anhören – ab dem markierten (nochmal klicken = Stopp)");pb.onclick=()=>{PCX=null;pcxBtn(false);previewTag('umm')};
-    const pc=el('span','all pl pc',I.play+'<b>±3 s</b>');pc.title=_t("Übergänge hintereinander anhören: je 3 s vor und nach jeder Schnittstelle – so klingt es jetzt. Gut, um zu prüfen, ob die Schnitte flüssig sind (ab dem markierten; nochmal klicken = Stopp)");pc.onclick=()=>previewTagCtx('umm');if(PCX)pc.classList.add('on');hh.append(pb,pc,ab)}
-  for(const g of list){const d=el('div','hr');d.dataset.gid=g.h.gid;d.innerHTML=`<span class="eo">${I.eyeoff}</span><span class="tx"></span><span class="nw"></span><span class="b">↺</span><span class="b">▶</span><span class="b cx">±3</span><span class="b del">${I.trash}</span>`;
+    const pc=el('span','all pl pc',I.play+'<b>±2 s</b>');pc.title=_t("Übergänge hintereinander anhören: je 2 s vor und nach jeder Schnittstelle – so klingt es jetzt. Gut, um zu prüfen, ob die Schnitte flüssig sind (ab dem markierten; nochmal klicken = Stopp)");pc.onclick=()=>previewTagCtx('umm');if(PCX)pc.classList.add('on');hh.append(pb,pc,ab)}
+  for(const g of list){const d=el('div','hr');d.dataset.gid=g.h.gid;d.innerHTML=`<span class="eo">${I.eyeoff}</span><span class="tx"></span><span class="nw"></span><span class="b">↺</span><span class="b">▶</span><span class="b cx">±2</span><span class="b del">${I.trash}</span>`;
     $('.tx',d).textContent=`${g.h.tag==='umm'?(_t("Ähm ·")+' '):''}${fmtT(g.t.off+g.h.at)} · ${nf(g.h.len,1)} s · ${g.names.join(', ')}`;
-    const[bR,bP,bC,bD]=d.querySelectorAll('.b');bR.title=_t("Wieder einblenden (an der gelben Markierung)");bP.title=_t("Anhören");bC.title=_t("Übergang anhören: 3 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage");bC.onclick=()=>previewHidCtx(g.h.gid);bD.title=_t("Endgültig löschen");
+    const[bR,bP,bC,bD]=d.querySelectorAll('.b');bR.title=_t("Wieder einblenden (an der gelben Markierung)");bP.title=_t("Anhören");bC.title=_t("Übergang anhören: 2 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage");bC.onclick=()=>previewHidCtx(g.h.gid);bD.title=_t("Endgültig löschen");
     if(g.h.gid===HIDNOW){d.classList.add('now');$('.nw',d).textContent=HIDLBL}bR.onclick=()=>restoreHid(g.h.gid);bP.onclick=()=>{PCX=null;pcxBtn(false);markHidNow(g.h.gid);previewHid(g.h.gid)};bD.onclick=()=>deleteHid(g.h.gid);
     d.querySelector('.tx').onclick=()=>{markHidNow(g.h.gid);moveCur(g.t.off+g.h.at);ensureVisible(g.t.off+g.h.at)};d.querySelector('.tx').title=_t("Zur Stelle springen");box.append(d)}}
 function opCut(){if(!editable())return;if(opCopy(true))opDelete(_t("Ausschneiden"))}

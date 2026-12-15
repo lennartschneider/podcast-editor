@@ -1198,8 +1198,11 @@ async function frameLevels(chs,start,n,onp){/* chs: Seq oder Float32Array je Kan
 function levelStats(L){const v=[];for(const x of L)if(x>-100)v.push(x);if(v.length<50)return{ok:false};v.sort((a,b)=>a-b);const q=p=>v[Math.min(v.length-1,Math.floor(p*v.length))];
   const floor=q(.1),speech=q(.97);return{ok:true,floor,speech,gap:speech-floor,thr:Math.min(speech-12,Math.max(floor+8,speech-32))}}
 const GST=new WeakMap(),GLV=new WeakMap();/* Messung je Audiodaten merken (Seq ist unveränderlich) */
-function trackLevels(chs,onp){let pr=GLV.get(chs[0]);if(!pr){pr=frameLevels(chs,0,chs[0].length,onp);GLV.set(chs[0],pr)}return pr}/* Pegel der ganzen Spur – einmal messen, für Statistik und Ähm-Suche */
-function trackStats(chs,onp){let pr=GST.get(chs[0]);if(!pr){pr=trackLevels(chs,onp).then(levelStats);GST.set(chs[0],pr)}return pr}
+/* Laufende Messung teilen: wer später dazukommt, bekommt trotzdem Fortschritt (sonst steht der Balken bei 0 %, bis die schon laufende Messung fertig ist) */
+function shareProg(map,key,make,onp){let pr=map.get(key);if(pr){const q=pr.pq;if(onp&&q&&!q.done){q.ls.add(onp);if(q.f)onp(q.f)}return pr}
+  const q={ls:new Set(onp?[onp]:[]),f:0,done:false};pr=make(f=>{q.f=f;for(const l of q.ls)l(f)});pr.pq=q;map.set(key,pr);pr.then(()=>{q.done=true;q.ls.clear()},()=>{q.done=true;q.ls.clear()});return pr}
+function trackLevels(chs,onp){return shareProg(GLV,chs[0],o=>frameLevels(chs,0,chs[0].length,o),onp)}/* Pegel der ganzen Spur – einmal messen, für Statistik und Ähm-Suche */
+function trackStats(chs,onp){let pr=GST.get(chs[0]);if(!pr){pr=trackLevels(chs,onp).then(levelStats);GST.set(chs[0],pr)}else if(onp)trackLevels(chs,onp)/* nur, um Fortschritt mitzubekommen */;return pr}
 /* want je Rahmen: 2 = öffnen, 1 = offen halten, 0 = zu. Öffnet nur, wenn auch der nächste Rahmen nicht leise ist (ignoriert einzelne Klicks). */
 function holdOpen(want,holdMs){const nF=want.length,H=Math.max(1,Math.round(holdMs/10)),o=new Uint8Array(nF);let st=0,h=0;
   for(let f=0;f<nF;f++){const w=want[f];if(w===2&&(st||f+1>=nF||want[f+1]>=1)){st=1;h=H}else if(st&&w===1)h=H;else if(st&&--h<=0)st=0;o[f]=st}return o}
@@ -1222,8 +1225,9 @@ function ummBands(N,sr2){const mel=f=>2595*Math.log10(1+f/700),imel=m=>700*(Math
   for(let i=0;i<UMB+2;i++)ed.push(imel(lo+(hi-lo)*i/(UMB+1))*N/sr2);
   return Array.from({length:UMB},(_,b)=>{const a=ed[b],c=ed[b+1],e=ed[b+2],w=[];for(let k=Math.floor(a);k<=Math.ceil(e);k++){const v=k<=c?(k-a)/(c-a):(e-k)/(e-c);if(v>0)w.push([k,v])}return w})}
 function ummFeat(t,i0,i1,onp){let m=UFE.get(t.ch[0]);if(!m){m=new Map();UFE.set(t.ch[0],m)}const key=i0+':'+i1+':'+t.ch.length;
-  /* läuft die Berechnung schon (z. B. für die Info-Anzeige), trotzdem Fortschritt melden */if(m.has(key)){const pr=m.get(key);if(onp&&pr.ls)pr.ls.add(onp);return pr}
-  const ls=new Set(onp?[onp]:[]),pr=ummFeatCalc(t,i0,i1,(f,part)=>{for(const l of ls)l(f,part)});pr.ls=ls;m.set(key,pr);pr.then(()=>{pr.ls=null},()=>{m.delete(key)});return pr}
+  /* läuft die Berechnung schon (z. B. für die Info-Anzeige), trotzdem Fortschritt melden */
+  if(m.has(key)){const pr=m.get(key),q=pr.pq;if(onp&&q&&!q.done){q.ls.add(onp);if(q.f)onp(q.f,q.part)}return pr}
+  const q={ls:new Set(onp?[onp]:[]),f:0,part:null,done:false},pr=ummFeatCalc(t,i0,i1,(f,part)=>{q.f=f;if(part)q.part=part;for(const l of q.ls)l(f,part)});pr.pq=q;m.set(key,pr);pr.then(()=>{q.done=true;q.ls.clear()},()=>{q.done=true;q.ls.clear();m.delete(key)});return pr}
 async function ummFeatCalc(t,i0,i1,onp){onp=onp||(()=>{});
   const n=i1-i0,F=GF(),nF=Math.ceil(n/F),D=Math.max(1,Math.round(SR/16000)),sr2=SR/D,W=512,N=1024,fft=makeFFT(N);
   /* Fortschritt schon während der Pegelmessung zeigen (bei langen Folgen dauert sie einige Sekunden) */

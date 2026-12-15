@@ -2539,12 +2539,14 @@ function hideRange(set,a,b,tag,fade){const gid='h'+Date.now().toString(36)+(HIDN
   let L=0;for(const t of set){if(!(a<tEnd(t)&&b>t.off)){if(t.off>=b){logOp([t],{k:'del',a,b,...(set.length>1?{x:1}:{})});removeTime(t,a,b)}continue}
     const n=tLen(t),i0=clamp(Math.round((a-t.off)*SR),0,n),i1=clamp(Math.round((b-t.off)*SR),0,n);if(i1<=i0)continue;
     const la=i0/SR,lb=i1/SR,seg=t.ch.map(s=>s.sub(i0,i1)),pcs=aPieces(clrAbs(t),t.off+la,t.off+lb,null),env=(t.env||[]).filter(q=>q.t>=la-1e-6&&q.t<=lb+1e-6).map(q=>({t:q.t-la,db:q.db}));
-    const keep=envKeep(t,a,b);logOp([t],{k:'hide',a,b,...(tag?{tag}:{}),...(fade>0?{fade}:{}),...(set.length>1?{x:1}:{})});removeTime(t,a,b);if(keep)keep(gid);
+    const hc=(t.cuts||[]).filter(c=>c>la+.002&&c<lb-.002).map(c=>Math.round((c-la)*1e4)/1e4),edge=(t.cuts||[]).some(c=>Math.abs(c-la)<.002||Math.abs(c-lb)<.002),jA=t.off+la;/* Schnitte in der Passage merken → beim Zurückholen wieder da */
+    const keep=envKeep(t,a,b);logOp([t],{k:'hide',a,b,...(tag?{tag}:{}),...(fade>0?{fade}:{}),...(set.length>1?{x:1}:{})});removeTime(t,a,b);
+    if(hc.length&&!edge&&t.cuts)t.cuts=t.cuts.filter(c=>Math.abs(c-(jA-t.off))>=.002);/* innere Schnitte wurden an die Naht geschoben – dort keine neue Marke */if(keep)keep(gid);
     /* Blende: vor dem Schnitt aus-, danach einblenden (Hüllkurvenpunkte mit Kennung hf; überdeckte Punkte merken → beim Zurückholen wiederherstellen) */
     let efx=null;if(fade>0){const len=tLen(t)/SR,lc=clamp(a-t.off,0,len),pre=Math.max(0,lc-fade),post=Math.min(len,lc+fade),e=t.env||[],inR=q=>q.t>pre+1e-6&&q.t<post-1e-6;
       const add=[{t:lc,db:ENV_MIN,hf:gid}];if(lc>1e-3)add.push({t:pre,db:envDbAt(t,pre),hf:gid});if(lc<len-1e-3)add.push({t:post,db:envDbAt(t,post),hf:gid});
       efx=e.filter(q=>inR(q)&&q.hf!==gid).map(q=>({...q,t:q.t-lc}));t.env=e.filter(q=>!inR(q)).concat(add).sort((x,y)=>x.t-y.t)}
-    t.hid=(t.hid||[]).concat([{gid,at:Math.round(la*1e4)/1e4,len:(i1-i0)/SR,seg,clr:pcs,env,txt,...(tag?{tag}:{}),...(efx?{efx}:{})}]).sort((x,y)=>x.at-y.at);L=Math.max(L,(i1-i0)/SR)}
+    t.hid=(t.hid||[]).concat([{gid,at:Math.round(la*1e4)/1e4,len:(i1-i0)/SR,seg,clr:pcs,env,txt,...(tag?{tag}:{}),...(efx?{efx}:{}),...(hc.length?{cuts:hc}:{})}]).sort((x,y)=>x.at-y.at);L=Math.max(L,(i1-i0)/SR)}
   for(const k of TKEYS)S[k]=S[k].filter(it=>!inR(k,it));shiftTextDel(a,b,set);return L}
 const hidParts=gid=>S.tracks.map(t=>[t,(t.hid||[]).find(h=>h.gid===gid)]).filter(x=>x[1]);
 function restoreHid(gid){if(!editable())return;const parts=hidParts(gid);if(!parts.length)return;editStop();pushUndo(_t("Wieder einblenden"));const{P,L}=restoreHidCore(parts);
@@ -2555,7 +2557,8 @@ function restoreHidCore(parts){let P=null,L=0,txt=null;
     {const l0=at-t.off;t.env=(t.env||[]).filter(q=>q.hf!==h.gid).concat((h.efx||[]).map(q=>({...q,t:q.t+l0}))).sort((x,y)=>x.t-y.t)}/* Halte-/Blendpunkte dieser Passage weg, überdeckte Punkte zurück */
     insertAt(t,at,h.seg,true);remapCuts(t,off0,x=>x>at+1e-9?x+NL/SR:x);clrFromAbs(t,aIns(dAbs,at,NL/SR,h.clr));
     if(h.env&&h.env.length){const l0=at-t.off;t.env=(t.env||[]).concat(h.env.map(q=>({t:q.t+l0,db:q.db}))).sort((x,y)=>x.t-y.t)}
-    const len=tLen(t)/SR,c=(t.cuts||[]).slice();for(const p of[at,at+NL/SR]){const l=p-t.off;if(l>.001&&l<len-.001&&!c.some(x=>Math.abs(x-l)<.002))c.push(l)}t.cuts=c.sort((x,y)=>x-y)}
+    /* keine Schnittmarken an den Rändern – die Spur ist danach wieder wie vorher; Schnitte, die in der Passage lagen, kommen zurück */
+    if(h.cuts){const len=tLen(t)/SR,l0=at-t.off,c=(t.cuts||[]).slice();for(const x of h.cuts){const l=l0+x;if(l>.001&&l<len-.001&&!c.some(y=>Math.abs(y-l)<.002))c.push(l)}t.cuts=c.sort((x,y)=>x-y)}}
   shiftTextIns(P,L,parts.map(x=>x[0]));if(txt){for(const k of TKEYS)for(const it of txt[k]||[])S[k].push({...it,a:it.a+P,b:it.b+P});for(const k of TKEYS)sortT(k)}
   return{P,L}}
 function restoreTag(tag){if(!editable())return;const pos=g=>{const p=hidParts(g)[0];return p[0].off+p[1].at};
@@ -3310,7 +3313,7 @@ function updTitle(){const n=S.projName||_t("Unbenannt");if($('#pname input'))ret
 /* Projektdatei stückweise schreiben (Kopf, dann jeden Block) – nie das ganze Projekt auf einmal im Speicher */
 async function writeProject(write,onp,only){const order=[],tracks=[];let off=0;
   for(const t of only||S.tracks){tracks.push({id:t.id,name:t.name,off:t.off,vol:t.vol,pan:t.pan,mute:t.mute,solo:t.solo,color:t.color,h:t.h,cuts:t.cuts||[],env:t.env||[],log:t.log||[],org:t.org||null,logCut:!!t.logCut,lock:!!t.lock,umm:t.umm||null,clr:t.clr||[],ch:t.ch.map(s=>{const o={o:off,n:s.length};off+=s.length*4;order.push(s);return o}),
-    hid:(t.hid||[]).map(h=>({gid:h.gid,tag:h.tag,efx:h.efx,at:h.at,len:h.len,clr:h.clr||[],env:h.env||[],txt:h.txt||null,ch:h.seg.map(s=>{const o={o:off,n:s.length};off+=s.length*4;order.push(s);return o})}))})}
+    hid:(t.hid||[]).map(h=>({gid:h.gid,tag:h.tag,efx:h.efx,cuts:h.cuts,at:h.at,len:h.len,clr:h.clr||[],env:h.env||[],txt:h.txt||null,ch:h.seg.map(s=>{const o={o:off,n:s.length};off+=s.length*4;order.push(s);return o})}))})}
   const head={app:'Audio Editor',v:1,sr:SR,saved:new Date().toISOString(),tid:TID,mid:MID,sel:S.sel,view:S.view,sync:S.sync,...(only?{kind:'tracks',marks:[],notes:[],subs:[]}:{marks:S.marks,notes:S.notes,subs:S.subs}),subLink:S.subLink||'spk',lanes:S.lanesOn,noise:S.noise?{dur:S.noise.dur,pow:Array.from(S.noise.pow)}:null,tracks};
   const js=new TextEncoder().encode(JSON.stringify(head)),pre=new Uint8Array(16);pre.set(new TextEncoder().encode(PMAGIC));new DataView(pre.buffer).setUint32(8,js.length,true);
   await write(pre);await write(js);await write(new Uint8Array((4-(16+js.length)%4)%4));let done=0;
@@ -3540,7 +3543,7 @@ async function saveSessionLocked(){
   const have=new Set(await idb.keys());/* was wirklich im Speicher liegt – Blöcke mit ID, die fehlen, werden neu geschrieben */
   /* pro Block speichern: nur Blöcke ohne ID sind neu; in kleinen Paketen mit Pausen schreiben, damit nichts hängt */
   const fresh=[],refCh=chs=>chs.map(s=>s.b.map(blk=>{let id=AID.get(blk);if(!id||!have.has(id)){id=id||'a:'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random());fresh.push([id,blk]);have.add(id);AID.set(blk,id)}return id})),ref=t=>refCh(t.ch);
-  const hidOut=t=>(t.hid||[]).map(h=>({gid:h.gid,tag:h.tag,efx:h.efx,at:h.at,len:h.len,clr:h.clr||[],env:h.env||[],txt:h.txt||null,segB:refCh(h.seg),segN:h.seg.map(s=>s.b.map(x=>x.length))}));
+  const hidOut=t=>(t.hid||[]).map(h=>({gid:h.gid,tag:h.tag,efx:h.efx,cuts:h.cuts,at:h.at,len:h.len,clr:h.clr||[],env:h.env||[],txt:h.txt||null,segB:refCh(h.seg),segN:h.seg.map(s=>s.b.map(x=>x.length))}));
   const tracks=S.tracks.map(t=>({id:t.id,name:t.name,hid:hidOut(t),chB:ref(t),chN:t.ch.map(s=>s.b.map(blk=>blk.length)),cuts:t.cuts||[],env:t.env||[],log:t.log||[],org:t.org||null,logCut:!!t.logCut,lock:!!t.lock,umm:t.umm||null,clr:t.clr||[],off:t.off,vol:t.vol,pan:t.pan,mute:t.mute,solo:t.solo,color:t.color,h:t.h}));
   try{for(let i=0;i<fresh.length;i+=8){await idb.putMany(fresh.slice(i,i+8).map(([id,blk])=>[id,blk.slice()]));await yieldUI()}/* slice: nur die Bytes des Blocks, nicht den ganzen Puffer */
     let list=(await sesList()).filter(e=>e.sid!==sid);list.unshift({sid,name:sesName(),pn:S.projName||'',tn:S.tracks.slice(0,3).map(t=>t.name),n:S.tracks.length,dur:projDur(),saved:Date.now(),bytes:projBytes()});

@@ -1148,19 +1148,20 @@ function cutsFromFrames(fm,F,nF,n,p){const thr=db2lin(p.thr),minF=Math.round(p.m
    Pegel je 10-ms-Rahmen (leichter Hochpass, damit Trittschall/Brummen nicht zählt) → offen/zu mit Hysterese, Haltezeit und
    Vorschau (öffnet 15 ms vor dem ersten Laut) → weiche Lautstärkekurve. Solange offen, bleibt der Ton bitgenau unverändert. */
 const GF=()=>Math.max(1,Math.round(SR*.01));
-async function frameLevels(chs,start,n){/* chs: Seq oder Float32Array je Kanal; start: erstes Sample (außerhalb der Spur = Stille) → dB je Rahmen */
+async function frameLevels(chs,start,n,onp){/* chs: Seq oder Float32Array je Kanal; start: erstes Sample (außerhalb der Spur = Stille) → dB je Rahmen */
   const F=GF(),nF=Math.ceil(n/F),acc=new Float64Array(nF),a=Math.exp(-2*Math.PI*100/SR),CH=F*2000;let tm=performance.now();
-  for(const s of chs){let y=0,xp=0;const len=s.length;
+  let ci=0;for(const s of chs){let y=0,xp=0;const len=s.length;
     for(let c0=0;c0<n;c0+=CH){const lo=Math.max(0,start+c0),hi=Math.min(len,start+Math.min(n,c0+CH));if(hi<=lo)continue;
       const d=s instanceof Seq?s.slice(lo,hi):s.subarray(lo,hi),base=lo-start;
       for(let k=0;k<d.length;k++){const x=d[k];y=a*(y+x-xp);xp=x;acc[((base+k)/F)|0]+=y*y}
-      if(performance.now()-tm>30){await yieldUI();tm=performance.now()}}}
+      if(performance.now()-tm>30){await yieldUI();tm=performance.now();if(onp)onp((ci+c0/n)/chs.length)}}ci++}
   const L=new Float32Array(nF),nc=Math.max(1,chs.length);for(let f=0;f<nF;f++)L[f]=10*Math.log10(acc[f]/(Math.min(F,n-f*F)*nc)+1e-13);return L}
 /* Hintergrund (leisestes Zehntel) und Sprache (lauteste 3 %) einer ganzen Spur → automatische Schwelle dazwischen */
 function levelStats(L){const v=[];for(const x of L)if(x>-100)v.push(x);if(v.length<50)return{ok:false};v.sort((a,b)=>a-b);const q=p=>v[Math.min(v.length-1,Math.floor(p*v.length))];
   const floor=q(.1),speech=q(.97);return{ok:true,floor,speech,gap:speech-floor,thr:Math.min(speech-12,Math.max(floor+8,speech-32))}}
-const GST=new WeakMap();/* Messung je Audiodaten merken (Seq ist unveränderlich) */
-function trackStats(chs){let pr=GST.get(chs[0]);if(!pr){pr=frameLevels(chs,0,chs[0].length).then(levelStats);GST.set(chs[0],pr)}return pr}
+const GST=new WeakMap(),GLV=new WeakMap();/* Messung je Audiodaten merken (Seq ist unveränderlich) */
+function trackLevels(chs,onp){let pr=GLV.get(chs[0]);if(!pr){pr=frameLevels(chs,0,chs[0].length,onp);GLV.set(chs[0],pr)}return pr}/* Pegel der ganzen Spur – einmal messen, für Statistik und Ähm-Suche */
+function trackStats(chs,onp){let pr=GST.get(chs[0]);if(!pr){pr=trackLevels(chs,onp).then(levelStats);GST.set(chs[0],pr)}return pr}
 /* want je Rahmen: 2 = öffnen, 1 = offen halten, 0 = zu. Öffnet nur, wenn auch der nächste Rahmen nicht leise ist (ignoriert einzelne Klicks). */
 function holdOpen(want,holdMs){const nF=want.length,H=Math.max(1,Math.round(holdMs/10)),o=new Uint8Array(nF);let st=0,h=0;
   for(let f=0;f<nF;f++){const w=want[f];if(w===2&&(st||f+1>=nF||want[f+1]>=1)){st=1;h=H}else if(st&&w===1)h=H;else if(st&&--h<=0)st=0;o[f]=st}return o}
@@ -1186,7 +1187,8 @@ function ummFeat(t,i0,i1,onp){let m=UFE.get(t.ch[0]);if(!m){m=new Map();UFE.set(
   const pr=ummFeatCalc(t,i0,i1,onp);m.set(key,pr);pr.catch(()=>m.delete(key));return pr}
 async function ummFeatCalc(t,i0,i1,onp){onp=onp||(()=>{});
   const n=i1-i0,F=GF(),nF=Math.ceil(n/F),D=Math.max(1,Math.round(SR/16000)),sr2=SR/D,W=512,N=1024,fft=makeFFT(N);
-  const st=await trackStats(t.ch),L=await frameLevels(t.ch,i0,n),thr=st.ok?st.thr:-50;onp(.1);
+  /* Fortschritt schon während der Pegelmessung zeigen (bei langen Folgen dauert sie einige Sekunden) */
+  const full=i0===0&&n===t.ch[0].length,st=await trackStats(t.ch,f=>onp(.12*f)),L=full?await trackLevels(t.ch):await frameLevels(t.ch,i0,n,f=>onp(.12+.06*f)),thr=st.ok?st.thr:-50;onp(.18);
   /* Mono, Tiefpass (2 Biquads) und jede D-te Probe → ~16 kHz */
   const m=new Float32Array(Math.ceil(n/D)+1),nc=t.ch.length,lp=[.541,1.307].map(q=>{const w=2*Math.PI*.42*sr2/SR,cs=Math.cos(w),al=Math.sin(w)/(2*q),a0=1+al;return{b0:(1-cs)/2/a0,b1:(1-cs)/a0,b2:(1-cs)/2/a0,a1:-2*cs/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0}});
   const CH=SR*4;let tm=performance.now();
@@ -1195,7 +1197,7 @@ async function ummFeatCalc(t,i0,i1,onp){onp=onp||(()=>{});
     {const[p1,p2]=lp;let{x1:a1,x2:a2,y1:b1,y2:b2}=p1,{x1:c1,x2:c2,y1:d1,y2:d2}=p2;/* zwei Biquads, Zustand in lokalen Variablen (schnell) */
       for(let k=0;k<len;k++){const x=mono[k],y=p1.b0*x+p1.b1*a1+p1.b2*a2-p1.a1*b1-p1.a2*b2;a2=a1;a1=x;b2=b1;b1=y;const z=p2.b0*y+p2.b1*c1+p2.b2*c2-p2.a1*d1-p2.a2*d2;c2=c1;c1=y;d2=d1;d1=z;const gi=c0+k;if(gi%D===0)m[gi/D]=z}
       Object.assign(p1,{x1:a1,x2:a2,y1:b1,y2:b2});Object.assign(p2,{x1:c1,x2:c2,y1:d1,y2:d2})}
-    if(performance.now()-tm>30){await yieldUI();tm=performance.now();onp(.1+.1*c0/n)}}
+    if(performance.now()-tm>30){await yieldUI();tm=performance.now();onp(.18+.12*c0/n)}}
   const vec=new Float32Array(nF*UMB),voi=new Float32Array(nF),f0=new Float32Array(nF),hann=new Float32Array(W),re=new Float64Array(N),im=new Float64Array(N),P=new Float64Array(N/2+1),bands=ummBands(N,sr2);
   for(let k=0;k<W;k++)hann[k]=.5-.5*Math.cos(2*Math.PI*k/(W-1));
   const wr=new Float64Array(W);for(let l=0;l<W;l++){let a=0;for(let k=0;k+l<W;k++)a+=hann[k]*hann[k+l];wr[l]=a}
@@ -1209,7 +1211,7 @@ async function ummFeatCalc(t,i0,i1,onp){onp=onp||(()=>{});
     {const nv=l=>re[l]/r0*wr[0]/wr[l];for(let l=lagMin+1;l<bl;l++){const v=nv(l);if(v>=.8*best&&v>=nv(l-1)&&v>=nv(l+1)){best=Math.max(v,best*.95);bl=l;break}}}/* Oktavfehler vermeiden: erster deutlicher Gipfel */
     let lag=bl;if(bl>lagMin&&bl<lagMax){const y1=re[bl-1],y2=re[bl],y3=re[bl+1],dn=y1-2*y2+y3;if(dn<0)lag=bl+.5*(y1-y3)/dn}
     voi[f]=Math.min(1.2,best);f0[f]=sr2/lag;
-    if(performance.now()-tm>30){await yieldUI();tm=performance.now();onp(.2+.8*f/nF)}}
+    if(performance.now()-tm>30){await yieldUI();tm=performance.now();onp(.3+.7*f/nF)}}
   onp(1);return{nF,F,L,thr,vec,voi,f0,sp:st.ok?st.speech:thr+30}}
 const ummSt=(Fe,f)=>12*Math.log2(Math.max(40,Fe.f0[f])/100);/* Tonhöhe in Halbtönen */
 function ummOk(Fe,f){return f>=0&&f<Fe.nF&&Fe.L[f]>Fe.thr&&Fe.voi[f]>.5}

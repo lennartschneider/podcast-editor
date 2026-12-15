@@ -1241,27 +1241,47 @@ async function ummFeatCalc(t,i0,i1,onp){onp=onp||(()=>{});
       for(let k=0;k<len;k++){const x=mono[k],y=p1.b0*x+p1.b1*a1+p1.b2*a2-p1.a1*b1-p1.a2*b2;a2=a1;a1=x;b2=b1;b1=y;const z=p2.b0*y+p2.b1*c1+p2.b2*c2-p2.a1*d1-p2.a2*d2;c2=c1;c1=y;d2=d1;d1=z;const gi=c0+k;if(gi%D===0)m[gi/D]=z}
       Object.assign(p1,{x1:a1,x2:a2,y1:b1,y2:b2});Object.assign(p2,{x1:c1,x2:c2,y1:d1,y2:d2})}
     if(performance.now()-tm>30){await yieldUI();tm=performance.now();onp(.18+.12*c0/n)}}
-  const vec=new Float32Array(nF*UMB),voi=new Float32Array(nF),f0=new Float32Array(nF),hann=new Float32Array(W),re=new Float64Array(N),im=new Float64Array(N),P=new Float64Array(N/2+1),bands=ummBands(N,sr2);
-  for(let k=0;k<W;k++)hann[k]=.5-.5*Math.cos(2*Math.PI*k/(W-1));
+  /* Klangfarbe, Stimmhaftigkeit und Tonhöhe je 10-ms-Rahmen – parallel in Workern (Stücke in Warteschlange, damit der Zähler „… gefunden“ wächst) */
+  const vec=new Float32Array(nF*UMB),voi=new Float32Array(nF),f0=new Float32Array(nF),Fe={nF,F,L,thr,vec,voi,f0,sp:st.ok?st.speech:thr+30};
+  const CHF=Math.max(3000,Math.ceil(nF/24)),jobs=[];for(let a=0;a<nF;a+=CHF)jobs.push([a,Math.min(nF,a+CHF)]);let done=0;
+  const put=(a,r)=>{vec.set(r.vec,a*UMB);voi.set(r.voi,a);f0.set(r.f0,a);done+=r.voi.length;onp(.3+.7*done/nF,()=>({...Fe,br:null}))};
+  await ummPool(jobs,([a,b])=>{const s0=Math.max(0,Math.round((a*F+F/2)/D)-(W>>1)),s1=Math.min(m.length,Math.round((b*F+F/2)/D)+W);
+    return{m:m.slice(s0,s1),off:s0,L:L.slice(a,b),fa:a,thr,F,D,sr2,UMB}},put);
+  onp(1);return Fe}
+/* Rechenkern (läuft im Worker; ohne Worker direkt): m = 16-kHz-Mono ab Probe off, Rahmen fa … fa+L.length */
+function ummFrames(d){const{m,off,L,fa,thr,F,D,sr2,UMB}=d,n=L.length,W=512,N=1024,fft=makeFFT(N),vec=new Float32Array(n*UMB),voi=new Float32Array(n),f0=new Float32Array(n);
+  const re=new Float64Array(N),im=new Float64Array(N),P=new Float64Array(N/2+1),hann=new Float32Array(W);for(let k=0;k<W;k++)hann[k]=.5-.5*Math.cos(2*Math.PI*k/(W-1));
+  /* Mel-Bänder als flache Listen (schneller als verschachtelte Arrays) */
+  const mel=f=>2595*Math.log10(1+f/700),imel=x=>700*(Math.pow(10,x/2595)-1),lo=mel(90),hi=mel(4000),ed=[];for(let i=0;i<UMB+2;i++)ed.push(imel(lo+(hi-lo)*i/(UMB+1))*N/sr2);
+  const bk=[],bw=[],bs=new Int32Array(UMB+1);for(let b=0;b<UMB;b++){bs[b]=bk.length;const a=ed[b],c=ed[b+1],e=ed[b+2];for(let k=Math.floor(a);k<=Math.ceil(e);k++){const v=k<=c?(k-a)/(c-a):(e-k)/(e-c);if(v>0){bk.push(k);bw.push(v)}}}bs[UMB]=bk.length;
+  const BK=Int32Array.from(bk),BW=Float64Array.from(bw);
   const wr=new Float64Array(W);for(let l=0;l<W;l++){let a=0;for(let k=0;k+l<W;k++)a+=hann[k]*hann[k+l];wr[l]=a}
-  const lagMin=Math.floor(sr2/420),lagMax=Math.min(W-2,Math.ceil(sr2/65));
-  for(let f=0;f<nF;f++){if(L[f]<thr-10)continue;const c=Math.round((f*F+F/2)/D)-(W>>1);
-    for(let k=0;k<N;k++){const j=c+k;re[k]=k<W&&j>=0&&j<m.length?m[j]*hann[k]:0;im[k]=0}
+  const lagMin=Math.floor(sr2/420),lagMax=Math.min(W-2,Math.ceil(sr2/65)),nrm=new Float64Array(W);for(let l=0;l<W;l++)nrm[l]=wr[0]/wr[l];
+  for(let i=0;i<n;i++){if(L[i]<thr-10)continue;const c=Math.round(((fa+i)*F+F/2)/D)-(W>>1)-off;
+    for(let k=0;k<W;k++){const j=c+k;re[k]=j>=0&&j<m.length?m[j]*hann[k]:0}re.fill(0,W);im.fill(0);
     fft.fwd(re,im);for(let k=0;k<=N/2;k++)P[k]=re[k]*re[k]+im[k]*im[k];
-    const o=f*UMB;let mean=0;for(let b=0;b<UMB;b++){let a=1e-12;for(const[k,w]of bands[b])a+=P[k]*w;const v=10*Math.log10(a);vec[o+b]=v;mean+=v}mean/=UMB;for(let b=0;b<UMB;b++)vec[o+b]-=mean;
-    for(let k=0;k<N;k++){re[k]=k<=N/2?P[k]:P[N-k];im[k]=0}fft.inv(re,im);const r0=re[0];if(!(r0>0))continue;
-    let best=0,bl=0;for(let l=lagMin;l<=lagMax;l++){const v=re[l]/r0*wr[0]/wr[l];if(v>best){best=v;bl=l}}
-    {const nv=l=>re[l]/r0*wr[0]/wr[l];for(let l=lagMin+1;l<bl;l++){const v=nv(l);if(v>=.8*best&&v>=nv(l-1)&&v>=nv(l+1)){best=Math.max(v,best*.95);bl=l;break}}}/* Oktavfehler vermeiden: erster deutlicher Gipfel */
+    const o=i*UMB;let mean=0;for(let b=0;b<UMB;b++){let a=1e-12;for(let q=bs[b];q<bs[b+1];q++)a+=P[BK[q]]*BW[q];const v=10*Math.log10(a);vec[o+b]=v;mean+=v}mean/=UMB;for(let b=0;b<UMB;b++)vec[o+b]-=mean;
+    for(let k=0;k<N;k++){re[k]=k<=N/2?P[k]:P[N-k]}im.fill(0);fft.inv(re,im);const r0=re[0];if(!(r0>0))continue;
+    let best=0,bl=0;for(let l=lagMin;l<=lagMax;l++){const v=re[l]/r0*nrm[l];if(v>best){best=v;bl=l}}
+    {const nv=l=>re[l]/r0*nrm[l];for(let l=lagMin+1;l<bl;l++){const v=nv(l);if(v>=.8*best&&v>=nv(l-1)&&v>=nv(l+1)){best=Math.max(v,best*.95);bl=l;break}}}/* Oktavfehler vermeiden: erster deutlicher Gipfel */
     let lag=bl;if(bl>lagMin&&bl<lagMax){const y1=re[bl-1],y2=re[bl],y3=re[bl+1],dn=y1-2*y2+y3;if(dn<0)lag=bl+.5*(y1-y3)/dn}
-    voi[f]=Math.min(1.2,best);f0[f]=sr2/lag;
-    if(performance.now()-tm>30){await yieldUI();tm=performance.now();const fd=f;onp(.3+.7*f/nF,()=>({nF:fd,F,L,thr,vec,voi,f0,sp:st.ok?st.speech:thr+30}))}}/* part: bisher berechnete Rahmen – für den Zähler „… gefunden“ */
-  onp(1);return{nF,F,L,thr,vec,voi,f0,sp:st.ok?st.speech:thr+30}}
+    voi[i]=Math.min(1.2,best);f0[i]=sr2/lag}
+  return{vec,voi,f0}}
+const UMM_SRC=makeFFT.toString()+'\n'+ummFrames.toString()+'\nonmessage=e=>{const r=ummFrames(e.data);postMessage(r,[r.vec.buffer,r.voi.buffer,r.f0.buffer])}';let ummURL;
+/* Stücke auf mehrere Worker verteilen (so viele Kerne wie sinnvoll); ohne Worker nacheinander im Hauptthread */
+async function ummPool(jobs,mk,put){const K=Math.max(1,Math.min(jobs.length,(navigator.hardwareConcurrency||4)-1,6));let next=0,ws=[];
+  try{ummURL=ummURL||URL.createObjectURL(new Blob([UMM_SRC],{type:'application/javascript'}));for(let k=0;k<K;k++)ws.push(new Worker(ummURL))}catch(e){ws.forEach(w=>w.terminate());ws=[]}
+  if(!ws.length){for(const j of jobs){if(CANCEL.on)throw new Cancelled();put(j[0],ummFrames(mk(j)));await yieldUI()}return}
+  try{await Promise.all(ws.map(w=>new Promise((res,rej)=>{CANCEL.workers.add(w);w.__rej=rej;let cur;
+    const go=()=>{if(CANCEL.on)return rej(new Cancelled());if(next>=jobs.length)return res();cur=jobs[next++];const d=mk(cur);w.postMessage(d,[d.m.buffer,d.L.buffer])};
+    w.onmessage=e=>{put(cur[0],e.data);go()};w.onerror=e=>rej(new Error(e.message||_t("Worker-Fehler")));go()})))}
+  finally{for(const w of ws){w.terminate();CANCEL.workers.delete(w)}}}
 const ummSt=(Fe,f)=>12*Math.log2(Math.max(40,Fe.f0[f])/100);/* Tonhöhe in Halbtönen */
 function ummOk(Fe,f){return f>=0&&f<Fe.nF&&Fe.L[f]>Fe.thr&&Fe.voi[f]>.5}
 function ummFlux(Fe,f,g){let a=0;const x=f*UMB,y=g*UMB;for(let k=0;k<UMB;k++)a+=Math.abs(Fe.vec[x+k]-Fe.vec[y+k]);return a/UMB}
 function ummFind(Fe,p,ref){const{nF,L,thr,voi}=Fe,safe=p.mode!=='more',FT=safe?3.2:4.2,st=f=>ummSt(Fe,f),ok=f=>ummOk(Fe,f);
   const steady=new Uint8Array(nF);for(let f=2;f<nF;f++)steady[f]=ok(f)&&ok(f-1)&&ok(f-2)&&ummFlux(Fe,f,f-2)<FT&&Math.abs(st(f)-st(f-1))<1.2?1:0;
-  const out=[],minF=Math.round(p.min/.01),maxF=Math.round(p.max/.01),EXT=35;
+  const R=ref&&ref.vec?ref:null,out=[],minF=Math.round(p.min/.01),maxF=Math.round(p.max/.01),EXT=35,spr=R&&R.spr!=null?Math.max(4.5,R.spr+1.5):4.5;/* mit Beispiel: Tonhöhe darf so stark schwingen wie beim Beispiel */
   /* Pause davor/danach suchen: höchstens 50 ms Übergang (Ausklang, Atem), dann leise Rahmen zählen */
   const BR=ummBrMask(Fe),q=f=>L[f]<thr||BR[f]===1;/* Atmer zählt als Pause – beim Sprechen ist er genau das */
   const pz=(from,dir)=>{let g=from,skip=0;while(g>=0&&g<nF&&!q(g)&&skip<5){g+=dir;skip++}if(g<0||g>=nF)return{len:0,edge:true};
@@ -1269,7 +1289,7 @@ function ummFind(Fe,p,ref){const{nF,L,thr,voi}=Fe,safe=p.mode!=='more',FT=safe?3
   for(let f=0;f<nF;){if(!steady[f]){f++;continue}let a=f,b=f+1,gap=0;for(let g=f+1;g<nF;g++){if(steady[g]){b=g+1;gap=0}else if(++gap>2)break}f=b+1;
     if(b-a<minF)continue;
     const sv=[];for(let g=a;g<b;g++)if(ok(g))sv.push(st(g));sv.sort((x,y)=>x-y);const md=sv[sv.length>>1];
-    if(sv.filter(v=>Math.abs(v-md)<2).length<.8*sv.length||sv[Math.floor(sv.length*.95)]-sv[Math.floor(sv.length*.05)]>4.5)continue;/* Tonhöhe bleibt annähernd flach (leichtes Gleiten erlaubt) */
+    if(sv.filter(v=>Math.abs(v-md)<(R?2.5:2)).length<.8*sv.length||sv[Math.floor(sv.length*.95)]-sv[Math.floor(sv.length*.05)]>spr)continue;/* Tonhöhe bleibt annähernd flach (leichtes Gleiten erlaubt) */
     let s0=a,e0=b;/* Anlaut und „m“ am Ende mitnehmen: stimmhaft, ähnliche Tonhöhe, nicht viel leiser */
     while(s0>0&&a-s0<EXT&&L[s0-1]>thr-8&&voi[s0-1]>.35&&Math.abs(st(s0-1)-md)<3)s0--;
     while(e0<nF&&e0-b<EXT&&L[e0]>thr-8&&voi[e0]>.35&&Math.abs(st(e0)-md)<3)e0++;
@@ -1281,7 +1301,7 @@ function ummFind(Fe,p,ref){const{nF,L,thr,voi}=Fe,safe=p.mode!=='more',FT=safe?3
     /* Mit Beispiel: klar passende Stellen zusätzlich, klar fremde (andere Klangfarbe/Tonlage) aussortieren */
     if(d!=null){if(acc)acc=iso?d<7.5&&pd<6:d<5&&pd<5;else acc=pd<5&&((one&&d<3.5)||(!safe&&d<2.5&&core>=.3))}
     /* Hängt das Ähm direkt an einem Wort, auf dieser Seite nur knapp über den gleichbleibenden Laut hinaus schneiden – sonst verschwindet der Anfang/das Ende des Worts („ähm der“ → „der“ fehlt) */
-    if(acc){if(!ha&&!pa.edge)e0=Math.min(e0,b+4);if(!hb&&!pb.edge)s0=Math.max(s0,a-4);out.push({s:s0,e:e0,pb,pa,hb,ha,d,core})}}
+    if(acc){if(!ha&&!pa.edge)e0=Math.min(e0,b+4);if(!hb&&!pb.edge)s0=Math.max(s0,a-4);out.push({s:s0,e:e0,a,b,pb,pa,hb,ha,d,core})}}
   return out}
 /* Atmer: leiser als Sprache, lauter als Stille, kaum stimmhaft, helle Klangfarbe (Höhen etwa so laut wie Tiefen; bei Sprache 15–35 dB leiser) */
 function ummTilt(Fe,f){const o=f*UMB;let lo=0,hi=0;for(let b=0;b<6;b++)lo+=Fe.vec[o+b];for(let b=UMB-6;b<UMB;b++)hi+=Fe.vec[o+b];return(hi-lo)/6}
@@ -1310,9 +1330,13 @@ function ummCut(c,Fe,p){
 async function ummClash(t,others,a,b){const n=Math.round((b-a)*SR);if(!others.length||n<GF())return false;const La=await frameLevels(t.ch,Math.round((a-t.off)*SR),n);
   for(const o of others){const st=await trackStats(o.ch);if(!st.ok)continue;const Lo=await frameLevels(o.ch,Math.round((a-o.off)*SR),n);let run=0;
     for(let f=0;f<Lo.length;f++){if(Lo[f]>st.thr&&Lo[f]>La[f]-8){if(++run>=3)return true}else run=0}}return false}
-async function ummScan(ts,p,onp,onCount){const res=[];let tl=0;for(let k=0;k<ts.length;k++){const t=ts[k],[i0,i1]=trackRange(t);if(i1-i0<SR*.5)continue;
-    const Fe=await ummFeat(t,i0,i1,(f,part)=>{onp&&onp((k+f*.95)/ts.length);const now=performance.now();if(part&&onCount&&now-tl>1000){tl=now;onCount(res.length+ummFind(part(),p,t.umm).length)}});
-    for(const c of ummFind(Fe,p,t.umm)){const[A,B]=ummCut(c,Fe,p);if(B-A>GF()*10)res.push({t,a:t.off+(i0+A)/SR,b:t.off+(i0+B)/SR,core:c.core})}if(onCount)onCount(res.length)}
+/* Immer die ganze Spur analysieren (einmal, dann zwischengespeichert) und nur Funde in der Auswahl behalten –
+   so hängt das Ergebnis nicht davon ab, wo genau die Auswahl beginnt, und Pausen davor/danach werden echt gemessen */
+const ummIn=(c,F,i0,i1)=>{const x=(c.a+c.b)/2*F;return x>=i0&&x<=i1};
+const ummFindIn=(Fe,p,t,i0,i1)=>ummFind(Fe,p,t.umm).filter(c=>ummIn(c,Fe.F,i0,i1));
+async function ummScan(ts,p,onp,onCount){const res=[];let tl=0;for(let k=0;k<ts.length;k++){const t=ts[k],[i0,i1]=trackRange(t);if(i1-i0<GF()*10)continue;
+    const Fe=await ummFeat(t,0,tLen(t),(f,part)=>{onp&&onp((k+f*.95)/ts.length);const now=performance.now();if(part&&onCount&&now-tl>1000){tl=now;onCount(res.length+ummFindIn(part(),p,t,i0,i1).length)}});
+    for(const c of ummFindIn(Fe,p,t,i0,i1)){const[A,B]=ummCut(c,Fe,p);if(B-A>GF()*10)res.push({t,a:t.off+A/SR,b:t.off+B/SR,core:c.core})}if(onCount)onCount(res.length)}
   return res}
 /* Spuren synchron halten: alle Spuren mit Audio (gesperrte nur, wenn ausgewählt) */
 const ummSet=ts=>S.tracks.filter(t=>tLen(t)&&(!t.lock||ts.includes(t)));
@@ -1336,9 +1360,11 @@ async function ummPreview(ts,p){setBusy(true,_t("Suche Ähms …"),true);await p
 /* Beispiel-Ähm aus der Auswahl lernen (je Spur): Klangfarbe der ruhigen Vokal-Rahmen + mittlere Tonhöhe */
 async function ummLearn(){if(!editable())return;if(!hasSel())return toast(_t("Erst ein einzelnes Ähm markieren (ca. 0,3–1 s), dann „Beispiel aus Auswahl“"),4500);
   if(S.sel.b-S.sel.a>3)return toast(_t("Bitte nur ein einzelnes Ähm markieren (höchstens 3 s)"),4000);const ts=targets();if(!ts)return;const names=[];
-  setBusy(true,_t("Lerne Ähm …"));try{for(const t of ts){const[i0,i1]=trackRange(t);if(i1-i0<GF()*10)continue;const Fe=await ummFeatCalc(t,i0,i1),av=new Float32Array(UMB),sv=[];let c=0;
-      for(let f=2;f<Fe.nF;f++)if(ummOk(Fe,f)&&ummOk(Fe,f-2)&&ummFlux(Fe,f,f-2)<4.5){for(let k=0;k<UMB;k++)av[k]+=Fe.vec[f*UMB+k];sv.push(ummSt(Fe,f));c++}
-      if(c<8)continue;sv.sort((x,y)=>x-y);t.umm={vec:Array.from(av,v=>Math.round(v/c*100)/100),st:Math.round(sv[sv.length>>1]*100)/100,at:Date.now()};names.push(t.name)}}
+  setBusy(true,_t("Lerne Ähm …"),true);await paintPause();try{for(const t of ts){const[i0,i1]=trackRange(t);if(i1-i0<GF()*10)continue;const Fe=await ummFeat(t,0,tLen(t),progress),av=new Float32Array(UMB),sv=[];let c=0,run=0,len=0;
+      for(let f=Math.max(2,Math.floor(i0/Fe.F));f<Math.min(Fe.nF,Math.ceil(i1/Fe.F));f++)if(ummOk(Fe,f)&&ummOk(Fe,f-2)&&ummFlux(Fe,f,f-2)<4.5){for(let k=0;k<UMB;k++)av[k]+=Fe.vec[f*UMB+k];sv.push(ummSt(Fe,f));c++;len=Math.max(len,++run)}else run=0;
+      if(c<8)continue;sv.sort((x,y)=>x-y);const q=x=>sv[Math.min(sv.length-1,Math.floor(x*sv.length))];
+      t.umm={vec:Array.from(av,v=>Math.round(v/c*100)/100),st:Math.round(q(.5)*100)/100,len,spr:Math.round((q(.95)-q(.05))*10)/10,at:Date.now()};names.push(t.name)}}
+  catch(e){if(e.cancelled)return;throw e}
   finally{setBusy(false)}
   if(!names.length)return toast(_t("In der Auswahl ist kein deutliches Ähm zu hören – bitte genauer markieren"),4500);
   scheduleSave();updFxInfo();toast(_tf("Ähm-Beispiel gespeichert für „{0}“ – die Suche achtet jetzt auf diese Stimme",(names.join('“, „'))),4500)}
@@ -1574,7 +1600,7 @@ const FX=[
  extra(pn){const r=el('div','chipsrow');r.style.margin='8px 0 0';const a=el('button','',_t("Beispiel aus Auswahl"));a.dataset.tip=tipHtml('umm.learn');a.onclick=ummLearn;
    const b=el('button','',_t("Beispiel löschen"));b.title=_t("Gespeichertes Beispiel-Ähm der ausgewählten Spur verwerfen");b.onclick=ummForget;r.append(a,b);pn.append(r)},
  info(ts){const t=ts[0],[i0,i1]=trackRange(t),P={...FXP.umm},ex=ts.filter(x=>x.umm).map(x=>esc(x.name));
-   const r=memoAsync(t,`umm${P.mode}/${P.min}/${P.max}/${P.pause}/${t.umm?t.umm.at:0}`,i0,i1,async()=>ummFind(await ummFeat(t,i0,i1),P,t.umm).length);
+   const r=memoAsync(t,`umm${P.mode}/${P.min}/${P.max}/${P.pause}/${t.umm?t.umm.at:0}`,i0,i1,async()=>ummFindIn(await ummFeat(t,0,tLen(t)),P,t,i0,i1).length);
    return (r==null?_t("<span class=\"hint\">Suche Ähms …</span>"):_tf("Findet <b>{0}</b> {1}{2}",(r),(r===1?_t("Ähm"):_t("Ähms")),(ts.length>1?' (erste Spur)':'')))+'<br>'+
      (ex.length?_tf("Beispiel-Ähm: <b>{0}</b>",(ex.join(', '))):_t("<span class=\"hint\">Kein Beispiel-Ähm – Tipp: eins markieren und „Beispiel aus Auswahl“</span>"))+(S.tracks.length>1?(P.sync?_t("<br>Andere Spuren werden mitgekürzt (bleiben synchron) – außer dort spricht gerade jemand"):_t("<br><span class=\"warn\">Nur diese Spur wird gekürzt – die anderen verrutschen zeitlich</span>")):'')+'<br>'+scopeTxt(ts)},
  lenChange:true,apply:ummApply,preview:ummPreview,pvTip:_t("Alle gefundenen Stellen (bis zu 12) hintereinander anhören – genau das würde ausgeblendet")},
@@ -1839,7 +1865,8 @@ const audioTracks=()=>S.tracks.filter(t=>tLen(t)&&!t.rec);
 const subLink=()=>typeof S.subLink==='number'?(byId(S.subLink)?S.subLink:'spk'):S.subLink||'spk';
 function subForget(){SPK.clear();for(const it of S.subs)if(!it.trM)delete it.tr}/* automatische Zuordnungen verwerfen, von Hand gesetzte bleiben */
 function subSpeaker(it){if(audioTracks().length<2)return null;if(it.tr){const t=byId(it.tr);if(t)return t;delete it.tr;delete it.trM}/* Spur gelöscht → neu erkennen */
-  if(it.tr===0)return null;const r=subAuto(it);if(r!==undefined)it.tr=r?r.id:0;return r||null}
+  /* „niemand erkannt“ nicht dauerhaft merken – sonst bleibt ein Untertitel farblos, auch wenn dort nach einem Schnitt/Verschieben jemand spricht */
+  if(it.tr===0)delete it.tr;const r=subAuto(it);if(r)it.tr=r.id;return r||null}
 function subOwner(it){const k=subLink();if(k==='off')return null;if(k!=='spk')return byId(k);const ts=audioTracks();return ts.length===1?ts[0]:subSpeaker(it)}
 /* Stand VOR einer Bearbeitung festhalten (pushUndo) – danach sind Audio und Pegel schon verändert */
 let OWN=new Map();function subCapture(){OWN=new Map(S.subs.map(it=>[it.id,(subOwner(it)||{id:0}).id]))}

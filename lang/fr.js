@@ -1610,5 +1610,8 @@ window.I18N={
 "Alle {0} ausgeblendeten Ähms kommen an ihre Stelle zurück. Mit Strg+Z lässt sich das rückgängig machen.": "Les {0} « euh » masqués reviennent à leur place. Ctrl+Z annule l’opération.",
 "Alle einblenden": "Tout réafficher",
 "Suche Ähms … {0} gefunden": "Recherche des « euh » … {0} trouvés",
-"Prüfe andere Spuren … {0} von {1}": "Vérification des autres pistes … {0} sur {1}"
+"Prüfe andere Spuren … {0} von {1}": "Vérification des autres pistes … {0} sur {1}",
+"Spielt {0} Übergänge ab – je 3 s davor und danach. Nochmal klicken stoppt": "Lecture de {0} transitions – 3 s avant et après chacune. Recliquer pour arrêter",
+"Übergänge hintereinander anhören: je 3 s vor und nach jeder Schnittstelle – so klingt es jetzt. Gut, um zu prüfen, ob die Schnitte flüssig sind (ab dem markierten; nochmal klicken = Stopp)": "Écouter les transitions à la suite : 3 s avant et après chaque coupe – le rendu actuel. Pratique pour vérifier que les coupes sont fluides (à partir de celle en surbrillance ; recliquer = arrêt)",
+"Übergang anhören: 3 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage": "Écouter la transition : 3 s avant et après la coupe – le rendu actuel sans le passage"
 };

@@ -1600,5 +1600,8 @@ window.I18N={
 "Alle {0} ausgeblendeten Ähms kommen an ihre Stelle zurück. Mit Strg+Z lässt sich das rückgängig machen.": "All {0} hidden ums go back to their places. Ctrl+Z undoes this.",
 "Alle einblenden": "Bring back all",
 "Suche Ähms … {0} gefunden": "Searching for ums … {0} found",
-"Prüfe andere Spuren … {0} von {1}": "Checking other tracks … {0} of {1}"
+"Prüfe andere Spuren … {0} von {1}": "Checking other tracks … {0} of {1}",
+"Spielt {0} Übergänge ab – je 3 s davor und danach. Nochmal klicken stoppt": "Playing {0} transitions – 3 s before and after each. Click again to stop",
+"Übergänge hintereinander anhören: je 3 s vor und nach jeder Schnittstelle – so klingt es jetzt. Gut, um zu prüfen, ob die Schnitte flüssig sind (ab dem markierten; nochmal klicken = Stopp)": "Listen to the transitions in a row: 3 s before and after each cut – how it sounds now. Good for checking that the cuts flow smoothly (starting at the highlighted one; click again = stop)",
+"Übergang anhören: 3 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage": "Listen to the transition: 3 s before and after the cut – how it sounds now without the passage"
 };

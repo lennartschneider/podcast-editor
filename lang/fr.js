@@ -93,7 +93,7 @@ window.I18N={
 "Linear (Signal)": "Linéaire (signal)",
 "Weich (S-Kurve)": "Douce (courbe en S)",
 "Sprache optimieren": "Optimiser la voix",
-"Ein Klick wie „Enhance Speech“: entfernt Brummen und Rauschen, macht die Stimme klarer, gleicht Lautstärke aus und bringt alles auf Podcast-Pegel. (Klassische Signalverarbeitung, keine KI.)": "Un clic comme « Enhance Speech » : supprime ronflement et bruit, rend la voix plus claire, égalise le volume et amène le tout au niveau podcast. (Traitement du signal classique, sans IA.)",
+"Führt mehrere Schritte automatisch nacheinander durch: entfernt Rauschen, macht die Stimme klarer, gleicht die Lautstärke aus und bringt alles auf Podcast-Pegel. Welche Schritte dabei sind, wählst du unten. (Klassische Signalverarbeitung, keine KI.)": "Enchaîne automatiquement plusieurs étapes : supprime le bruit, rend la voix plus claire, égalise le volume et met le tout au niveau podcast. Choisissez les étapes ci-dessous. (Traitement du signal classique, sans IA.)",
 "Stärke": "Intensité",
 "Leicht": "Légère",
 "Mittel": "Moyenne",
@@ -1595,5 +1595,15 @@ window.I18N={
 "Zum Kontrollieren: Du hörst nur, was entfernt wird. Sind darin deutlich Wörter zu verstehen, ist die Stärke zu hoch.": "Pour contrôler : vous n’entendez que ce qui est retiré. Si l’on y comprend des mots, l’intensité est trop forte.",
 "mehrere Spuren": "plusieurs pistes",
 "zeitbezogen": "temporel",
-"Dieser Schritt hat damals mehrere Spuren gleichzeitig verändert (z. B. Ähms auf allen Spuren ausgeblendet). Deshalb ist er standardmäßig abgewählt.": "Cette étape a modifié plusieurs pistes à la fois (p. ex. « euh » masqués sur toutes). Elle est donc décochée par défaut."
+"Dieser Schritt hat damals mehrere Spuren gleichzeitig verändert (z. B. Ähms auf allen Spuren ausgeblendet). Deshalb ist er standardmäßig abgewählt.": "Cette étape a modifié plusieurs pistes à la fois (p. ex. « euh » masqués sur toutes). Elle est donc décochée par défaut.",
+"Ähms ausblenden": "Masquer les « euh »",
+"Hall": "Réverbération",
+"Hall reduziert ({0} s)": "Réverbération réduite ({0} s)",
+"Macht den Raumhall leiser (wie der Effekt „Hall reduzieren“, Hall-Länge automatisch, Stärke passend zu Leicht/Mittel/Stark).": "Atténue la réverbération (comme l’effet « Réduire la réverbération », durée automatique, intensité selon Léger/Moyen/Fort).",
+"Nur bei hörbar halligen Aufnahmen einschalten.": "À activer seulement si l’enregistrement résonne nettement.",
+"Blendet danach die gefundenen Ähms aus – mit den Einstellungen des Effekts „Ähms entfernen“. Jederzeit zurückholbar über „Ausgeblendete Passagen“.": "Masque ensuite les « euh » trouvés, avec les réglages de l’effet « Supprimer les euh ». Récupérables à tout moment via « Passages masqués ».",
+"Aus. Erst mal mit „Ähms entfernen“ allein prüfen, ob die Erkennung passt.": "Désactivé. Vérifiez d’abord avec « Supprimer les euh » seul que la détection convient.",
+"Kürzt danach lange Pausen – mit den Einstellungen des Effekts „Stille kürzen“. Die Aufnahme wird dadurch kürzer.": "Raccourcit ensuite les longues pauses, avec les réglages de l’effet « Raccourcir les silences ». L’enregistrement devient plus court.",
+"Aus, außer die Aufnahme hat viele lange Pausen.": "Désactivé, sauf si l’enregistrement a beaucoup de longues pauses.",
+"Das Projekt wird gerade noch gespeichert – bitte kurz warten": "Le projet est encore en cours d’enregistrement – patientez un instant"
 };

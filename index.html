@@ -35,7 +35,9 @@
 #tbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:6px 10px;background:var(--bg);border-top:1px solid var(--line);min-width:0}
 #tbar .tl,#tbar .tr{display:flex;align-items:center;gap:5px;min-width:0}#tbar .tr{justify-content:flex-end}#tbar .tl #clock{text-align:left;padding-left:4px}
 #tbar .vs{width:1px;height:20px;background:var(--line);margin:0 4px}#tbar .ib.on{color:#8ab4ff;background:#1c2a3f}
-@media (max-width:760px){#tbar{grid-template-columns:auto 1fr;row-gap:6px}#tbar .tr{grid-column:1/-1;justify-content:center}#tbar #meter{width:110px}}
+/* Platz reicht nicht → zweizeilig (n1) bzw. alles untereinander (n2); per Skript gemessen, damit sich nichts überlagert */
+#tbar.n1{grid-template-columns:auto 1fr;row-gap:6px}#tbar.n1 #tbEdit{justify-self:center}#tbar.n1 .tr{grid-column:1/-1;justify-content:center}
+#tbar.n2{grid-template-columns:minmax(0,1fr);row-gap:6px}#tbar.n2>*{grid-column:1/-1;justify-self:center;justify-content:center}#tbar.n2 #meter,#tbar.n1 #meter{width:110px}
 body #toast{bottom:calc(var(--botH,72px) + 18px)}body #trsBar{bottom:calc(var(--botH,72px) + 14px)}
 .devpop{position:fixed;z-index:46;display:none;width:300px;max-width:calc(100vw - 16px)}.devpop.open{display:block}
 .devpop .dph{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#74747c;padding:4px 6px 8px}
@@ -277,6 +279,7 @@ body.sideoff #side{display:none}
 #prog{width:160px;display:none}
 .bar b{transition:width .1s}
 body.busy #prog{display:block}
+#svInd{display:none;align-items:center;gap:8px;color:#8b8b93}body.saving #svInd{display:flex}#svInd .bar{width:120px;display:block}
 #busy{position:absolute;inset:0;background:#0f0f10a8;backdrop-filter:blur(1.5px);display:none;align-items:center;justify-content:center;z-index:30;cursor:progress}
 body.busy #busy{display:flex}
 #busy .bx{background:#18181a;border:1px solid #2a2a2e;border-radius:16px;padding:18px 26px;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:260px;box-shadow:0 16px 40px #000a}
@@ -328,9 +331,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261215c"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261215e"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215c"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215e"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -443,7 +446,7 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
     </div>
     </div>
   </div>
-  <div id="foot"><span id="status">Bereit</span><span class="bar" id="prog"><b></b></span><span class="sp"></span><span id="selfoot"></span><span id="hints"><kbd>Strg</kbd>+Rad Zoom · <kbd>Shift</kbd>+Rad Scrollen · <kbd>Alt</kbd>+Ziehen verschieben · Rad-Klick Play/Pause · <kbd>?</kbd> Kürzel</span></div>
+  <div id="foot"><span id="status">Bereit</span><span class="bar" id="prog"><b></b></span><span id="svInd"><span class="t"></span><span class="bar"><b></b></span></span><span class="sp"></span><span id="selfoot"></span><span id="hints"><kbd>Strg</kbd>+Rad Zoom · <kbd>Shift</kbd>+Rad Scrollen · <kbd>Alt</kbd>+Ziehen verschieben · Rad-Klick Play/Pause · <kbd>?</kbd> Kürzel</span></div>
 </div>
 <input type="file" id="file" multiple accept="audio/*,video/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.opus,.webm,.mp4,.podcast,.aeproj,.aup3,.aup3-wal,.srt,.vtt,.txt,.json" style="display:none">
 <div id="modal"></div>
@@ -692,6 +695,7 @@ function pushUndo(label){subCapture();const id=++UNDO_ID;S.lastUndoId=id;S.undo.
 function restoreSnap(sn){S.psel=[];const cur=new Map(S.tracks.map(t=>[t.id,t]));S.tracks=sn.tracks.map(t=>{const r={...t,ch:t.ch.slice(),cuts:(t.cuts||[]).slice(),env:(t.env||[]).map(p=>({...p})),log:(t.log||[]).slice(),clr:(t.clr||[]).map(q=>({...q}))},c=cur.get(t.id);if(c){r.mute=c.mute;r.solo=c.solo;r.lock=c.lock;r.vol=c.vol;r.pan=c.pan;r.h=c.h;r.name=c.name}return r});S.sel={...sn.sel};for(const k of TKEYS)if(sn[k])S[k]=sn[k].map(x=>({...x}));if(!byId(S.focus))S.focus=null;changed(true)}
 function undo(){if(S.busy||R.on)return;if(!S.undo.length)return toast(_t("Nichts rückgängig zu machen"));editStop();const u=S.undo.pop();S.redo.push({...snap(),label:u.label,id:u.id});if(S.redo.length>UNDO_MAX)S.redo.shift();restoreSnap(u);toast((_t("Rückgängig:")+' ')+u.label+(S.undo.length?` ${_tf("· noch {0} Schritte",(S.undo.length))}`:''))}
 function redo(){if(S.busy||R.on)return;if(!S.redo.length)return toast(_t("Nichts zu wiederholen"));editStop();const u=S.redo.pop();S.undo.push({...snap(),label:u.label,id:u.id});if(S.undo.length>UNDO_MAX)S.undo.shift();restoreSnap(u);toast((_t("Wiederholt:")+' ')+u.label+(S.redo.length?` · noch ${S.redo.length}`:''))}
+let EDGEN=0,PROJGEN=0;/* EDGEN: Änderungszähler (Speichern im Hintergrund) · PROJGEN: anderes Projekt geladen/neu */
 function changed(struct){if(S.resume)setTimeout(editResume,0);if(struct)renderTracks();else updRows();renderTextUI();clampView();invalidate();updUI();scheduleSave();bkHint()}
 /* einmal pro Sitzung erinnern, wenn die Sicherung an ist, aber noch kein Ordner gewählt wurde */
 let bkHinted=false;function bkHint(){try{if(bkHinted||!S.tracks.some(t=>tLen(t))||!BK.on||bkDir||!window.showDirectoryPicker)return}catch{return}bkHinted=true;
@@ -1415,13 +1419,15 @@ const FDEF={hp:80,lp:9000,ls:150,hs:6000,pk:3000};
 const ENH={leicht:{red:9,thr:-22,ratio:2,pres:1.5,air:1,mud:-1.5},mittel:{red:13,thr:-24,ratio:3,pres:2.5,air:1.5,mud:-2.5},stark:{red:18,thr:-28,ratio:4.5,pres:3.5,air:2,mud:-3.5}};
 const FX=[
 {id:'enh',name:_t("Sprache optimieren"),icon:'enh',star:true,key:'Auto',
- desc:_t("Ein Klick wie „Enhance Speech“: entfernt Brummen und Rauschen, macht die Stimme klarer, gleicht Lautstärke aus und bringt alles auf Podcast-Pegel. (Klassische Signalverarbeitung, keine KI.)"),
+ desc:_t("Führt mehrere Schritte automatisch nacheinander durch: entfernt Rauschen, macht die Stimme klarer, gleicht die Lautstärke aus und bringt alles auf Podcast-Pegel. Welche Schritte dabei sind, wählst du unten. (Klassische Signalverarbeitung, keine KI.)"),
  params:[{k:'str',l:_t("Stärke"),type:'sel',opts:[['leicht',_t("Leicht")],['mittel',_t("Mittel")],['stark',_t("Stark")]],def:'mittel'},{k:'lufs',l:_t("Ziel-Lautheit"),min:-24,max:-12,step:.5,def:-16,u:'LUFS'},
   {k:'nr',l:_t("Rauschen entfernen"),type:'chk',def:true},{k:'lev',l:_t("Lautstärke-Schwankungen ausgleichen (Leveler)"),type:'chk',def:true},{k:'ijx',l:_t("Kurze Einwürfe nicht anheben"),type:'chk',def:true,show:p=>p.lev},
   {k:'quiet',l:_t("Leise Aufnahme verstärken"),type:'chk',def:false},{k:'declip',l:_t("Übersteuerung reparieren"),type:'chk',def:false},{k:'dehum',l:_t("Brummen entfernen"),type:'chk',def:false},
   {k:'mouth',l:_t("Popp- & Schmatzgeräusche entfernen"),type:'chk',def:false},{k:'deess',l:_t("Zischlaute dämpfen"),type:'chk',def:false},
-  {k:'eq',l:_t("Klang: Mulm weg, Präsenz & Luft"),type:'chk',def:false},{k:'comp',l:_t("Dynamik glätten (Kompressor)"),type:'chk',def:false}],
- handle:.5,info(ts){const P=FXP.enh,st=[P.declip&&_t("Übersteuerung"),P.dehum&&_t("Brummen"),P.mouth&&_t("Popp/Schmatz"),P.nr&&_t("Rauschen")+(P.quiet?' (stark)':''),P.deess&&_t("Zischlaute"),P.eq&&'EQ',P.lev&&_t("Leveler"),P.comp&&_t("Kompressor"),P.quiet&&_t("Pausen absenken"),_t("Lautheit")].filter(Boolean);
+  {k:'derev',l:_t("Hall reduzieren"),type:'chk',def:false},
+  {k:'eq',l:_t("Klang: Mulm weg, Präsenz & Luft"),type:'chk',def:false},{k:'comp',l:_t("Dynamik glätten (Kompressor)"),type:'chk',def:false},
+  {k:'umm',l:_t("Ähms ausblenden"),type:'chk',def:false},{k:'trunc',l:_t("Stille kürzen"),type:'chk',def:false}],
+ handle:.5,info(ts){const P=FXP.enh,st=[P.declip&&_t("Übersteuerung"),P.dehum&&_t("Brummen"),P.mouth&&_t("Popp/Schmatz"),P.nr&&_t("Rauschen")+(P.quiet?' (stark)':''),P.derev&&_t("Hall"),P.deess&&_t("Zischlaute"),P.eq&&'EQ',P.lev&&_t("Leveler"),P.comp&&_t("Kompressor"),P.quiet&&_t("Pausen absenken"),_t("Lautheit"),P.umm&&_t("Ähms ausblenden"),P.trunc&&_t("Stille kürzen")].filter(Boolean);
    return scopeTxt(ts)+(_t("<br>Kette:")+' ')+st.join(' → ')+' (Spitzen max. −1,5 dB)'},
  async run(seg,p,c,onp,t){const E=ENH[p.str]||ENH.mittel,notes=[];removeDC(seg);
    if(p.declip){const r=declip(seg,.99);if(r.runs)notes.push(r.runs+(' '+_t("übersteuerte Stellen repariert")))}
@@ -1429,6 +1435,8 @@ const FX=[
    if(p.dehum){const r=await humDetect(seg[0]);if(r.db>10){dehumApply(seg,r.f0,8,18);notes.push((_t("Brummen")+' ')+nf(r.f0,1)+(' '+_t("Hz entfernt")))}}
    if(p.mouth){await blockwise(seg,part=>depopPart(part,50));await blockwise(seg,(part,k0,k1)=>declickPart(part,50,k0,k1))}onp(.08);
    if(p.nr){const pow=S.noise?S.noise.pow:autoProfileFor(t);for(let i=0;i<seg.length;i++)seg[i]=await nrRun(seg[i],pow,{red:E.red+(p.quiet?6:0),sens:6,smooth:3},f=>onp(.08+(i+f)/seg.length*.62))}
+   if(p.derev){const nc=seg.length,n=seg[0].length,a=Math.max(0,(n>>1)-SR*30),b=Math.min(n,(n>>1)+SR*30),m=new Float32Array(b-a);for(const q of seg)for(let i=a;i<b;i++)m[i-a]+=q[i]/nc;const rt=rtEstimate(m)||.5,amt=({leicht:30,mittel:45,stark:60})[p.str]||45;
+     for(let i=0;i<nc;i++)seg[i]=await drvRun(seg[i],{amt,res:false},rt,f=>onp(.7+(i+f)/nc*.02));notes.push(_tf("Hall reduziert ({0} s)",(nf(rt,1))))}
    onp(.7);await yieldUI();if(p.deess)await blockwise(seg,part=>deessPart(part,{freq:5000,red:7,sens:50}));
    onp(.72);await yieldUI();if(p.eq){for(const a of seg){runBiq(a,biq('pk',300,E.mud,1));runBiq(a,biq('pk',3500,E.pres,.9));runBiq(a,biq('hs',10000,E.air))}}
    onp(.78);await yieldUI();if(p.lev)leveler(seg,p.lufs,p.quiet?18:12,10,4,p.ijx!==false);
@@ -1612,6 +1620,9 @@ const TIPS={
  'enh.dehum':[_t("Erkennt Netzbrummen (50 oder 60 Hz) automatisch und filtert es samt Obertönen heraus. Ist kein Brummen da, passiert nichts."),_t("Einschalten, wenn ein tiefes Summen zu hören ist.")],
  'enh.mouth':[_t("Entschärft Plopp-Laute bei „p“ und „b“ und entfernt kurze Schmatz- und Klickgeräusche."),_t("Bei nah besprochenen Mikrofonen sinnvoll.")],
  'enh.deess':[_t("Macht scharfe „s“- und „sch“-Laute etwas leiser."),_t("Einschalten, wenn Zischlaute unangenehm hervorstechen.")],
+ 'enh.derev':[_t("Macht den Raumhall leiser (wie der Effekt „Hall reduzieren“, Hall-Länge automatisch, Stärke passend zu Leicht/Mittel/Stark)."),_t("Nur bei hörbar halligen Aufnahmen einschalten.")],
+ 'enh.umm':[_t("Blendet danach die gefundenen Ähms aus – mit den Einstellungen des Effekts „Ähms entfernen“. Jederzeit zurückholbar über „Ausgeblendete Passagen“."),_t("Aus. Erst mal mit „Ähms entfernen“ allein prüfen, ob die Erkennung passt.")],
+ 'enh.trunc':[_t("Kürzt danach lange Pausen – mit den Einstellungen des Effekts „Stille kürzen“. Die Aufnahme wird dadurch kürzer."),_t("Aus, außer die Aufnahme hat viele lange Pausen.")],
  'enh.comp':[_t("Macht die Stimme gleichmäßiger, indem laute Spitzen etwas gebremst werden. Klingt dadurch „radiomäßiger“."),_t("Aus – der Leveler reicht meist. Einschalten, wenn einzelne Wörter oder Lacher herausstechen.")],
  declip:[_t("Bei zu lauter Aufnahme schneidet das Gerät die Spitzen der Schallwelle einfach ab – das klingt kratzig und verzerrt. Der Filter erkennt diese abgeschnittenen Stellen und rechnet aus, wie die Welle weitergelaufen wäre. Leichte Übersteuerung verschwindet fast ganz, starke wird deutlich besser."),_t("Die Anzeige unten sagt, wie viel übersteuert ist. Unter 0,01 % lohnt es sich nicht.")],
  'declip.thr':[_t("Ab welcher Höhe (im Verhältnis zur lautesten Stelle) eine Spitze als abgeschnitten gilt. Niedriger = findet mehr, auch Stellen, die kurz vor dem Abschneiden lagen."),'99 % (98–99,5 %).'],
@@ -1739,15 +1750,17 @@ let infoT;function updFxInfo(){clearTimeout(infoT);infoT=setTimeout(()=>{const f
 function fxRange(t,fx,p){const n=tLen(t);if(fx.id==='fin'&&!hasSel())return[0,Math.min(n,Math.round(p.dur*SR))];if(fx.id==='fout'&&!hasSel())return[Math.max(0,n-Math.round(p.dur*SR)),n];return trackRange(t)}
 async function applyFx(id){const fx=FXM[id];if(!fx||S.busy||R.on)return;const ts=targets();if(!ts)return;const p=fxParams(fx);editStop();
   if(fx.apply)return fx.apply(ts,p);if(fx.lenChange)return truncSync(ts,p);
-  setBusy(true,fx.name+(ts.length>1?` ${_tf("· {0} Spuren",(ts.length))}`:'')+' …',true);await paintPause();let pushed=false;
+  setBusy(true,fx.name+(ts.length>1?` ${_tf("· {0} Spuren",(ts.length))}`:'')+' …',true);await paintPause();let pushed=false,ok=false;
   try{const c=fx.prepare?fx.prepare(ts,p):{};pushUndo(fx.name);pushed=true;let any=false,maxNew=0;
     for(let i=0;i<ts.length;i++){const t=ts[i],[i0,i1]=fxRange(t,fx,p);if(i1-i0<2)continue;if(ts.length>1)setBusyLabel(_tf("{0} · Spur {1} von {2} …",(fx.name),(i+1),(ts.length)));logFx(t,fx,p,i0,i1);
       const res=await fxApply(fx,p,c,t,i0,i1,f=>progress((i+clamp(f,0,1))/ts.length));any=true;if(res!=='env')maxNew=Math.max(maxNew,res);progress((i+1)/ts.length);await yieldUI()}
     if(!any){S.undo.pop();toast(_t("Bereich ist leer"));return}
     if(fx.lenChange&&hasSel())S.sel.b=S.sel.a+maxNew/SR;
-    S.lastFx=id;changed(true);toast(fx.name+(' '+_t("angewendet"))+(c.note?' · '+c.note:''))}
+    S.lastFx=id;changed(true);toast(fx.name+(' '+_t("angewendet"))+(c.note?' · '+c.note:''));ok=true}
   catch(e){if(pushed){const u=S.undo.pop();restoreSnap(u)}if(e.cancelled)toast(fx.name+(' '+_t("abgebrochen – nichts geändert")));else{console.error(e);toast((_t("Fehler:")+' ')+e.message,4500)}}
-  finally{setBusy(false);setTimeout(editResume,0)}}
+  finally{setBusy(false);setTimeout(editResume,0)}
+  /* „Sprache optimieren“: danach wahlweise Ähms ausblenden und Stille kürzen – mit den Einstellungen dieser Effekte */
+  if(ok&&id==='enh'){if(p.umm)await ummApply(ts,fxParams(FXM.umm));if(p.trunc&&!S.busy)await truncSync(syncSet(ts).filter(t=>tLen(t)),fxParams(FXM.trunc))}}/* Pausen nur dort, wo ALLE mitgekürzten Spuren still sind – sonst würde Sprache anderer Spuren herausgeschnitten */
 async function truncSync(ts,p){/* gemeinsame Pausen aller ausgewählten Spuren finden und in ALLEN Spuren schneiden */
   const A=hasSel()?S.sel.a:Math.min(...ts.map(t=>t.off)),B=hasSel()?S.sel.b:Math.max(...ts.map(tEnd)),n=Math.round((B-A)*SR);if(n<2)return;
   setBusy(true,_t("Suche Pausen …"),true);await paintPause();let cuts;try{cuts=await silenceCutsAsync(ts.flatMap(t=>t.ch.map(s=>({s,st:Math.round((t.off-A)*SR)}))),n,p)}catch(e){if(e.cancelled){setBusy(false);return toast(_t("Stille kürzen abgebrochen – nichts geändert"))}throw e}finally{setBusy(false)}
@@ -1780,7 +1793,9 @@ const TL=[
  {key:'notes',name:_t("Kommentare"),one:_t("Kommentar"),col:'#8ab4ff',bg:'#1c2a3f',fg:'#c4d8ff',k:'K'},
  {key:'subs',name:_t("Untertitel"),one:_t("Untertitel"),col:'#c4b5fd',bg:'#2a2340',fg:'#e2daff',k:'T'}];
 const TLM=Object.fromEntries(TL.map(l=>[l.key,l])), LANES=new Map();
-const sortT=k=>S[k].sort((x,y)=>x.a-y.a);
+const sortT=k=>{S[k].sort((x,y)=>x.a-y.a);dedupT(k)};
+/* exakt doppelte Einträge (gleicher Text, Zeiten ±50 ms) entfernen – entstehen z. B. durch doppelten Import oder erneutes Transkribieren */
+function dedupT(k){const a=S[k];let n=0;for(let i=0;i<a.length;i++){const x=a[i];let d=false;for(let j=n-1;j>=0&&x.a-a[j].a<.05;j--){const y=a[j];if(y.text===x.text&&Math.abs(y.b-x.b)<.05){d=true;break}}if(!d)a[n++]=x}if(n<a.length){a.length=n;if(S.tsel&&S.tsel.key===k&&!a.some(x=>x.id===S.tsel.id))S.tsel=null}}
 const coversAll=ts=>S.tracks.filter(t=>tLen(t)).every(t=>ts.includes(t));
 function fmtChap(t){const s=Math.floor(t+1e-6),h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
 S.laneH=lsGet('laneH',{});if(!S.laneH.v3){if(S.laneH.subs===4*13+8)delete S.laneH.subs;S.laneH.v3=1;lsSet('laneH',S.laneH)}/* einmalig: früher automatisch gesetzte vier Zeilen → neuer Standard */const laneHt=k=>S.laneH[k]||(k==='subs'?3*13+8:22);/* Untertitel standardmäßig dreizeilig, sonst eine Zeile */S.search=null;
@@ -3220,7 +3235,7 @@ async function importAup3(file,wal){if(!editable())return;if(S.tracks.length&&!a
     S.marks=[];S.notes=[];S.subs=[];S.subLink='spk';let nl=0;
     for(const lt of labels)for(const lb of kidsOf(lt,'label')){const a=+lb.attrs.t||0,b=+lb.attrs.t1||a,tx=lb.attrs.title||'';nl++;if(b-a<.001)S.marks.push({id:MID++,a,b:a,text:tx||(_t("Marke")+' ')+nl});else S.notes.push({id:MID++,a,b,text:tx})}
     TKEYS.forEach(sortT);if(S.marks.length)S.lanesOn.marks=true;if(S.notes.length)S.lanesOn.notes=true;lsSet('lanes',S.lanesOn);
-    S.undo=[];S.redo=[];S.sel={a:0,b:0};S.focus=null;S.tsel=null;S.projHandle=S.projOld=null;S.projName=file.name.replace(/\.aup3$/i,'');S.sid=null;
+    S.undo=[];S.redo=[];PROJGEN++;S.sel={a:0,b:0};S.focus=null;S.tsel=null;S.projHandle=S.projOld=null;S.projName=file.name.replace(/\.aup3$/i,'');S.sid=null;
     setBusy(false);renderLanes();changed(true);fit();S.dirty=true;updTitle();
     toast(_tf("Audacity-Projekt importiert: {0} {1}{2}{3}{4}",(tracks.length),(tracks.length===1?_t("Spur"):_t("Spuren")),(nl?_tf(", {0} Textmarken",(nl)):''),(prate!==SR?` ${_tf("· von {0} auf {1} Hz umgerechnet",(prate),(SR))}`:''),(warn.size?(' '+_t("· nicht übernommen:")+' ')+[...warn].join(', '):'')),7000)}
   catch(e){console.error(e);setBusy(false);if(e.cancelled)return toast(_t("Audacity-Import abgebrochen"));
@@ -3322,7 +3337,7 @@ async function writeProject(write,onp,only){const order=[],tracks=[];let off=0;
   for(const s of order)for(const[c]of s.chunks()){if(c.length>=CAP/2){await flush();await write(c);done+=c.length*4;if(onp)onp(done/Math.max(1,off));continue}if(fill+c.length>CAP)await flush();buf.set(c,fill);fill+=c.length}
   await flush();return 16+js.length+off}
 async function projectBlob(){const parts=[];await writeProject(x=>{parts.push(x)});return new Blob(parts,{type:'application/octet-stream'})}
-async function saveProject(as){if(!S.tracks.length)return toast(_t("Noch keine Spuren zum Speichern"));if(R.on||S.busy)return;let h=as?null:S.projHandle,name=(S.projName||safeName(S.tracks[0].name))+PEXT;
+async function saveProject(as){if(!S.tracks.length)return toast(_t("Noch keine Spuren zum Speichern"));if(S.projSaving)return toast(_t("Das Projekt wird gerade noch gespeichert – bitte kurz warten"));if(R.on||S.busy)return;let h=as?null:S.projHandle,name=(S.projName||safeName(S.tracks[0].name))+PEXT;
   /* Speichern unter (und erstes Speichern): einen ORDNER wählen – dort liegen dann Projektdatei, Sicherungen und Exporte zusammen.
      Erst damit startet die automatische Sicherung. Ohne Ordner-Dialog (Firefox/Safari): normaler Speichern-Dialog bzw. Download. */
   let dir=null;
@@ -3332,12 +3347,14 @@ async function saveProject(as){if(!S.tracks.length)return toast(_t("Noch keine S
         if(!same&&!await confirmBox(_t("Datei ersetzen?"),_tf("„{0}“ gibt es im Ordner „{1}“ schon. Ersetzen? (Zum Umbenennen: oben auf den Projektnamen klicken.)",name,dir.name),_t("Ersetzen")))return}
       h=fh||await dir.getFileHandle(name,{create:true})}}
   if(!h&&!dir&&window.showSaveFilePicker){try{h=await showSaveFilePicker({suggestedName:name,...startAt(),types:[{description:_t("Podcast-Editor-Projekt"),accept:{'application/octet-stream':[PEXT]}}]})}catch(e){if(e.name==='AbortError')return;h=null}}
-  setBusy(true,_t("Speichere Projekt …"));try{let size;
-    if(h){const w=await h.createWritable();S.saving=true;try{size=await writeProject(x=>w.write(x),progress);await w.close()}catch(e){try{await w.abort()}catch{}throw e}finally{S.saving=false}S.projHandle=h;S.projOld=null;S.projName=h.name.replace(PEXT_RE,'');rpAdd(h)}
-    else{const blob=await projectBlob();size=blob.size;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);S.projName=name.replace(PEXT_RE,'')}
-    S.dirty=false;updTitle();lsSet('exName',S.projName);toast(_tf("Projekt „{0}“ gespeichert · {1} MB",(S.projName),(nf(size/1048576,1)))+(dir?' · '+_tf("Ordner …/{0}/ – Sicherungen und Exporte landen jetzt auch dort",dir.name):''),dir?6000:2800)
-    if(dir){await setHomeDir(dir);if(!BK.on){BK.on=true;$('#bkOn').checked=true;saveBk()}bkSchedule();updBk();S.dirtyBk=false}}
-  catch(e){console.error(e);toast((_t("Speichern fehlgeschlagen:")+' ')+e.message+(' '+_t("– die Datei ist evtl. leer, bitte erneut speichern")),7000)}finally{setBusy(false)}}
+  /* läuft im Hintergrund wie die Sicherung: Weiterarbeiten geht, Fortschritt unten in der Fußzeile. Der Stand beim Klick wird geschrieben (Audio-Daten sind unveränderlich) */
+  const g0=EDGEN,pg0=PROJGEN,svp=f=>{const v=Math.round(clamp(f,0,1)*100);$('#svInd b').style.width=v+'%';$('#svInd .t').textContent=_t("Speichere Projekt …")+' '+v+' %'};
+  S.projSaving=true;svp(0);document.body.classList.add('saving');try{let size;
+    if(h){const w=await h.createWritable();try{size=await writeProject(x=>w.write(x),svp);await w.close()}catch(e){try{await w.abort()}catch{}throw e}if(PROJGEN!==pg0)return;S.projHandle=h;S.projOld=null;S.projName=h.name.replace(PEXT_RE,'');rpAdd(h)}
+    else{const parts=[];await writeProject(x=>{parts.push(x)},svp);const blob=new Blob(parts,{type:'application/octet-stream'});size=blob.size;if(PROJGEN!==pg0)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);S.projName=name.replace(PEXT_RE,'')}
+    if(EDGEN===g0)S.dirty=false;updTitle();lsSet('exName',S.projName);toast(_tf("Projekt „{0}“ gespeichert · {1} MB",(S.projName),(nf(size/1048576,1)))+(dir?' · '+_tf("Ordner …/{0}/ – Sicherungen und Exporte landen jetzt auch dort",dir.name):''),dir?6000:2800)
+    if(dir){await setHomeDir(dir);if(!BK.on){BK.on=true;$('#bkOn').checked=true;saveBk()}bkSchedule();updBk();if(EDGEN===g0)S.dirtyBk=false}}
+  catch(e){console.error(e);toast((_t("Speichern fehlgeschlagen:")+' ')+e.message+(' '+_t("– die Datei ist evtl. leer, bitte erneut speichern")),7000)}finally{S.projSaving=false;document.body.classList.remove('saving')}}
 /* Nur eine Spur als .podcast speichern (Audio, Hüllkurve, Schnitte, Farben, ausgeblendete Stellen) – z. B. Anfangsmusik für spätere Folgen */
 async function saveTrack(t){if(!t||!tLen(t))return toast(_t("Erst eine Audiospur anklicken"));if(R.on||S.busy)return;const name=safeName(t.name)+PEXT;let h=null;
   if(window.showSaveFilePicker){try{h=await showSaveFilePicker({suggestedName:name,...startAt(),types:[{description:_t("Podcast-Editor-Spur"),accept:{'application/octet-stream':[PEXT]}}]})}catch(e){if(e.name==='AbortError')return;h=null}}
@@ -3396,7 +3413,7 @@ async function openDemo(){if(!editable())return;if(S.tracks.length)return;setBus
     stopAll();S.tracks=tracks;for(const k of TKEYS)S[k]=(d[k]||[]).map(x=>{const{spk,...o}=x;return{...o,id:MID++,text:loc(x.text),...(spk!=null?{tr:tracks[spk].id,trM:true}:{})}});
     /* Ähms schon ausgeblendet (wie „Ähms entfernen“, synchron, von hinten nach vorn) – zeigt die Funktion gleich beim Öffnen */
     for(const[a,b]of(d.hide||[]).slice().sort((x,y)=>y[0]-x[0]))hideRange(ummSet([]),a,b,'umm',.04);
-    S.sel={a:0,b:0};S.subLink='spk';S.undo=[];S.redo=[];S.tsel=null;S.focus=tracks[0].id;S.projHandle=S.projOld=null;S.sid=null;S.projName=loc(d.name);for(const k of TKEYS)S.lanesOn[k]=true;
+    S.sel={a:0,b:0};S.subLink='spk';S.undo=[];S.redo=[];PROJGEN++;S.tsel=null;S.focus=tracks[0].id;S.projHandle=S.projOld=null;S.sid=null;S.projName=loc(d.name);for(const k of TKEYS)S.lanesOn[k]=true;
     setBusy(false);renderLanes();changed(true);fit();clearTimeout(saveT);S.dirty=S.dirtyBk=false;updTitle();/* erst sichern, wenn daran etwas geändert wird */
     toast(_t("Beispiel geladen – Leertaste spielt ab. Die Tipps stehen in der Spur „Kommentare“."),6000)}
   catch(e){setBusy(false);console.error(e);toast((_t("Beispiel konnte nicht geladen werden:")+' ')+e.message,5000)}}
@@ -3413,9 +3430,9 @@ async function readProjectFile(file){const hb=await file.slice(0,16).arrayBuffer
   return{head,tracks}}
 async function openProject(file,handle){if(!editable())return;if(S.tracks.length&&S.dirty&&!await confirmBox(_t("Projekt öffnen?"),_t("Die aktuellen Spuren werden ersetzt. Ungespeicherte Änderungen gehen verloren (Strg+S speichert vorher)."),_t("Öffnen")))return;
   setBusy(true,_t("Öffne Projekt …"));try{const{head,tracks}=await readProjectFile(file);
-    stopAll();S.tracks=tracks;TID=Math.max(head.tid||1,...tracks.map(t=>t.id+1));MID=Math.max(head.mid||1,1);for(const k of TKEYS)S[k]=(head[k]||[]).map(x=>({...x}));
+    stopAll();S.tracks=tracks;TID=Math.max(head.tid||1,...tracks.map(t=>t.id+1));MID=Math.max(head.mid||1,1);for(const k of TKEYS){S[k]=(head[k]||[]).map(x=>({...x}));sortT(k)}
     MID=Math.max(MID,...TKEYS.flatMap(k=>S[k].map(x=>x.id+1)));S.sel=head.sel||{a:0,b:0};S.view=head.view||S.view;S.noise=head.noise?{dur:head.noise.dur,pow:Float32Array.from(head.noise.pow)}:null;
-    S.subLink=head.subLink||'spk';if(head.lanes){S.lanesOn=head.lanes;lsSet('lanes',S.lanesOn)}S.undo=[];S.redo=[];S.tsel=null;S.focus=null;{const old=/\.aeproj$/i.test(file.name);S.projHandle=old?null:handle||null;S.projOld=old?handle||null:null}S.projName=file.name.replace(PEXT_RE,'');S.sid=null;/* eigene Sitzung im Verlauf */
+    S.subLink=head.subLink||'spk';if(head.lanes){S.lanesOn=head.lanes;lsSet('lanes',S.lanesOn)}S.undo=[];S.redo=[];PROJGEN++;S.tsel=null;S.focus=null;{const old=/\.aeproj$/i.test(file.name);S.projHandle=old?null:handle||null;S.projOld=old?handle||null:null}S.projName=file.name.replace(PEXT_RE,'');S.sid=null;/* eigene Sitzung im Verlauf */
     setBusy(false);renderLanes();changed(true);S.dirty=false;updTitle();if(handle)rpAdd(handle);toast(_tf("Projekt „{0}“ geöffnet · {1} Spuren",(S.projName),(tracks.length)))}
   catch(e){setBusy(false);console.error(e);toast((_t("Öffnen fehlgeschlagen:")+' ')+e.message,5000)}}
 
@@ -3459,10 +3476,10 @@ async function bkPick(){if(S.tracks.length&&window.showDirectoryPicker)return sa
 async function bkPerm(ask){if(!bkDir)return false;try{let p=await bkDir.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await bkDir.requestPermission({mode:'readwrite'});return p==='granted'}catch{return false}}
 function bkSchedule(){clearInterval(bkT);if(BK.on)bkT=setInterval(()=>runBackup(false),BK.min*60000)}
 let bkBusy=false;
-async function runBackup(manual){if(bkBusy){if(manual)toast(_t("Eine Sicherung läuft gerade noch – bitte kurz warten"));return}if(!S.tracks.length){if(manual)toast(_t("Nichts zu sichern"));return}if(!manual&&(!S.dirtyBk||R.on||S.busy||isDemo()))return;if(!bkDir)return manual?bkPick():undefined;
+async function runBackup(manual){if(bkBusy){if(manual)toast(_t("Eine Sicherung läuft gerade noch – bitte kurz warten"));return}if(!S.tracks.length){if(manual)toast(_t("Nichts zu sichern"));return}if(!manual&&(!S.dirtyBk||R.on||S.busy||S.projSaving||isDemo()))return;if(!bkDir)return manual?bkPick():undefined;
   if(!await bkPerm(manual)){bkNeed=true;updBk();return}bkNeed=false;
   $('#bAuto').classList.add('run');bkBusy=true;const base=safeName(S.projName||_t("Unbenannt"))+(' '+_t("Backup")+' '),nm=base+fmtStamp(new Date())+PEXT;let w=null,made=false;
-  try{const fh=await bkDir.getFileHandle(nm,{create:true});made=true;w=await fh.createWritable();await writeProject(x=>w.write(x));await w.close();w=null;S.dirtyBk=false;bkLast=Date.now();if(S.sid){bkMap[S.sid]=bkLast;bkSave()}
+  try{const fh=await bkDir.getFileHandle(nm,{create:true});made=true;const g0=EDGEN;w=await fh.createWritable();await writeProject(x=>w.write(x));await w.close();w=null;if(EDGEN===g0)S.dirtyBk=false;bkLast=Date.now();if(S.sid){bkMap[S.sid]=bkLast;bkSave()}
     /* Aufräumen: leere Dateien (abgebrochene Sicherungen) entfernen; behalten werden die neueste und je Haken die neueste, die mindestens so alt ist.
        Das Alter steht im Dateinamen; Dateien ohne lesbare Zeit bleiben sicherheitshalber liegen */
     if(!BK.all){const list=[];for await(const[n,h]of bkDir.entries())if(h.kind==='file'&&n.startsWith(base)&&PEXT_RE.test(n)&&n!==nm){let sz=1;try{sz=(await h.getFile()).size}catch{}if(sz===0){try{await bkDir.removeEntry(n)}catch{}}else list.push(n)}
@@ -3512,10 +3529,10 @@ const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=index
    So kostet z. B. ein Hüllkurvenpunkt fast nichts – nur wirklich neues Audio wird gespeichert. */
 const AID=new WeakMap();let saveN=0;
 /* Schließen/Neuladen mit ungespeicherten Änderungen (oder laufender Aufnahme/Berechnung): Browser fragt nach. Eigener Text ist in Browsern nicht möglich. */
-window.addEventListener('beforeunload',e=>{if(window.__langSw||!(S.tracks.length&&(S.dirty||R.on||S.busy||bkBusy||S.saving)))return;
+window.addEventListener('beforeunload',e=>{if(window.__langSw||!(S.tracks.length&&(S.dirty||R.on||S.busy||bkBusy||S.saving||S.projSaving)))return;
   if(saveT&&!R.on&&!S.busy){clearTimeout(saveT);saveSession()}/* Sitzung im Browser so schnell wie möglich sichern, falls doch geschlossen wird */
   e.preventDefault();e.returnValue=''});
-let saveT;function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(saveSession,2000);S.dirtyBk=true;if(!S.dirty){S.dirty=true;updTitle()}}
+let saveT;function scheduleSave(){EDGEN++;clearTimeout(saveT);saveT=setTimeout(saveSession,2000);S.dirtyBk=true;if(!S.dirty){S.dirty=true;updTitle()}}
 /* Mehrere Sitzungen: Liste „sessions“ (neueste zuerst, max. SES_MAX), je Sitzung ein Dokument „ses:<id>“ mit Block-IDs.
    Audioblöcke („a:…“) werden erst gelöscht, wenn keine gespeicherte Sitzung sie mehr braucht. */
 const SES_MAX=10;
@@ -3590,11 +3607,11 @@ async function restoreSession(sid){if(S.tracks.length)return;setBusy(true,_t("St
         for(const h of t.hid||[]){const sg=[];for(let ci=0;ci<(h.segB||[]).length;ci++){const ids=h.segB[ci],ns=h.segN&&h.segN[ci],bl=[];for(let bi=0;bi<ids.length;bi++){let a=await idb.get(ids[bi]);if(a)AID.set(a,ids[bi]);else{a=new Float32Array(ns&&ns[bi]?ns[bi]:BLK);miss+=a.length}bl.push(a)}sg.push(new Seq(bl))}h.seg=sg;delete h.segB;delete h.segN}
         t.hid=(t.hid||[]).filter(h=>h.seg&&h.seg.length)}
       else if(t.chIds){t.ch=[];for(const id of t.chIds){const a=await idb.get(id);if(!a)throw new Error(_t("Audiodaten fehlen"));t.ch.push(a)}delete t.chIds}}
-    for(const t of d.tracks){if(d.sr!==SR){t.ch=await resample(t.ch,d.sr,SR);for(const h of t.hid||[])h.seg=await resample(h.seg,d.sr,SR)}t.ch=t.ch.map(sq);for(const h of t.hid||[])h.seg=h.seg.map(sq)}S.tracks=d.tracks.map(t=>({...t,sel:false}));TID=Math.max(d.tid||1,...S.tracks.map(t=>t.id+1));S.sel=d.sel||{a:0,b:0};S.view=d.view||S.view;S.undo=[];S.redo=[];S.projName=d.projName||'';S.subLink=d.subLink||'spk';for(const k of TKEYS)S[k]=(d[k]||[]).map(x=>({...x}));MID=Math.max(d.mid||1,...TKEYS.flatMap(k=>S[k].map(x=>x.id+1)));
+    for(const t of d.tracks){if(d.sr!==SR){t.ch=await resample(t.ch,d.sr,SR);for(const h of t.hid||[])h.seg=await resample(h.seg,d.sr,SR)}t.ch=t.ch.map(sq);for(const h of t.hid||[])h.seg=h.seg.map(sq)}S.tracks=d.tracks.map(t=>({...t,sel:false}));TID=Math.max(d.tid||1,...S.tracks.map(t=>t.id+1));S.sel=d.sel||{a:0,b:0};S.view=d.view||S.view;S.undo=[];S.redo=[];PROJGEN++;S.projName=d.projName||'';S.subLink=d.subLink||'spk';for(const k of TKEYS){S[k]=(d[k]||[]).map(x=>({...x}));sortT(k)}MID=Math.max(d.mid||1,...TKEYS.flatMap(k=>S[k].map(x=>x.id+1)));
     S.sid=sid;S.projHandle=S.projOld=null;setBusy(false);changed(true);S.dirty=false;updTitle();
     if(miss)toast(_tf("Sitzung wiederhergestellt – aber ca. {0} Audio fehlten im Browser-Speicher und wurden durch Stille ersetzt{1}. Bitte prüfen und als .podcast sichern.",(fmtShort(miss/SR/Math.max(1,d.tracks.reduce((n,t)=>n+t.ch.length,0)))),(guess?' '+_t("(Länge geschätzt – Zeiten können verschoben sein)"):'')),12000);
     else toast(_t("Sitzung „")+(S.projName||sesName())+'“ wiederhergestellt')}catch(e){setBusy(false);toast((_t("Wiederherstellen fehlgeschlagen:")+' ')+e.message)}}
-async function newProject(){if(!S.tracks.length)return;if(!await confirmBox(_t("Neues Projekt?"),_t("Alle Spuren werden entfernt. Nicht exportierte Arbeit geht verloren."),_t("Leeren")))return;stopAll();S.tracks=[];S.undo=[];S.redo=[];S.clip=null;S.noise=null;S.sel={a:0,b:0};S.marks=[];S.notes=[];S.subs=[];S.subLink='spk';S.tsel=null;S.subPend=null;S.projName='';S.projHandle=S.projOld=null;S.focus=null;S.view={t0:0,pps:60};S.sid=null;changed(true)}
+async function newProject(){if(!S.tracks.length)return;if(!await confirmBox(_t("Neues Projekt?"),_t("Alle Spuren werden entfernt. Nicht exportierte Arbeit geht verloren."),_t("Leeren")))return;stopAll();S.tracks=[];S.undo=[];S.redo=[];PROJGEN++;S.clip=null;S.noise=null;S.sel={a:0,b:0};S.marks=[];S.notes=[];S.subs=[];S.subLink='spk';S.tsel=null;S.subPend=null;S.projName='';S.projHandle=S.projOld=null;S.focus=null;S.view={t0:0,pps:60};S.sid=null;changed(true)}
 
 /* ============================== UI-Allgemein ============================== */
 function setStatus(s){$('#status').textContent=s}
@@ -3829,7 +3846,9 @@ $('#bTone').onclick=testTone;
     m.addEventListener('pointerdown',e=>e.stopPropagation())}
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('.devpop')&&!e.target.closest('#bMic,#bOut'))cl()});
   /* Höhe von Player-Leiste + Statuszeile messen: Hinweise unten (Toast, Transkriptionsbalken) sitzen immer darüber */
-  {const tb=$('#tbar'),ft=$('#foot'),upd=()=>document.documentElement.style.setProperty('--botH',(tb.offsetHeight+ft.offsetHeight)+'px');upd();if(window.ResizeObserver){const ro=new ResizeObserver(upd);ro.observe(tb);ro.observe(ft)}else addEventListener('resize',upd)}
+  {const tb=$('#tbar'),ft=$('#foot'),fit=()=>{/* Überlappen oder abgeschnittene Inhalte → nächste, schmalere Anordnung */const parts=[...tb.children].filter(x=>x.offsetWidth),bad=()=>parts.some((x,i)=>x.scrollWidth>x.clientWidth+1||parts.slice(i+1).some(y=>{const a=x.getBoundingClientRect(),b=y.getBoundingClientRect();return a.right>b.left+1&&b.right>a.left+1&&a.bottom>b.top+1&&b.bottom>a.top+1}));
+    tb.classList.remove('n1','n2');if(bad())tb.classList.add('n1');if(bad()){tb.classList.remove('n1');tb.classList.add('n2')}},
+    upd=()=>{fit();document.documentElement.style.setProperty('--botH',(tb.offsetHeight+ft.offsetHeight)+'px')};upd();addEventListener('resize',upd);window.fitTbar=upd;if(window.ResizeObserver){const ro=new ResizeObserver(upd);ro.observe(tb);ro.observe(ft);for(const x of tb.children){ro.observe(x);for(const y of x.children)ro.observe(y)}}}
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.devpop.open')){cl();e.stopPropagation()}},true);
   for(const n of $$('.devpop [data-tk]'))n.dataset.tip=tipHtml(n.dataset.tk);
   $('#selIn').addEventListener('change',devTip);$('#selOut').addEventListener('change',devTip);window.devTip=devTip;setTimeout(devTip,600)}$('#bMon').onclick=()=>toggleMon();

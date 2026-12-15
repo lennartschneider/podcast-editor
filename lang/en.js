@@ -92,7 +92,7 @@ window.I18N={
 "Linear (Signal)": "Linear (signal)",
 "Weich (S-Kurve)": "Smooth (S-curve)",
 "Sprache optimieren": "Enhance speech",
-"Ein Klick wie „Enhance Speech“: entfernt Brummen und Rauschen, macht die Stimme klarer, gleicht Lautstärke aus und bringt alles auf Podcast-Pegel. (Klassische Signalverarbeitung, keine KI.)": "One click like “Enhance Speech”: removes hum and noise, makes the voice clearer, evens out volume and brings everything to podcast level. (Classic signal processing, no AI.)",
+"Führt mehrere Schritte automatisch nacheinander durch: entfernt Rauschen, macht die Stimme klarer, gleicht die Lautstärke aus und bringt alles auf Podcast-Pegel. Welche Schritte dabei sind, wählst du unten. (Klassische Signalverarbeitung, keine KI.)": "Runs several steps automatically one after another: removes noise, makes the voice clearer, evens out the volume and brings everything to podcast level. Choose the steps below. (Classic signal processing, no AI.)",
 "Stärke": "Strength",
 "Leicht": "Light",
 "Mittel": "Medium",
@@ -1585,5 +1585,15 @@ window.I18N={
 "Zum Kontrollieren: Du hörst nur, was entfernt wird. Sind darin deutlich Wörter zu verstehen, ist die Stärke zu hoch.": "For checking: you only hear what gets removed. If you can clearly understand words in it, the strength is too high.",
 "mehrere Spuren": "several tracks",
 "zeitbezogen": "time-based",
-"Dieser Schritt hat damals mehrere Spuren gleichzeitig verändert (z. B. Ähms auf allen Spuren ausgeblendet). Deshalb ist er standardmäßig abgewählt.": "This step changed several tracks at once (e.g. umms hidden on all tracks). That’s why it is unchecked by default."
+"Dieser Schritt hat damals mehrere Spuren gleichzeitig verändert (z. B. Ähms auf allen Spuren ausgeblendet). Deshalb ist er standardmäßig abgewählt.": "This step changed several tracks at once (e.g. umms hidden on all tracks). That’s why it is unchecked by default.",
+"Ähms ausblenden": "Hide umms",
+"Hall": "Reverb",
+"Hall reduziert ({0} s)": "Reverb reduced ({0} s)",
+"Macht den Raumhall leiser (wie der Effekt „Hall reduzieren“, Hall-Länge automatisch, Stärke passend zu Leicht/Mittel/Stark).": "Lowers room reverb (like the “Reduce reverb” effect, reverb length automatic, strength matching Light/Medium/Strong).",
+"Nur bei hörbar halligen Aufnahmen einschalten.": "Only turn on for audibly reverberant recordings.",
+"Blendet danach die gefundenen Ähms aus – mit den Einstellungen des Effekts „Ähms entfernen“. Jederzeit zurückholbar über „Ausgeblendete Passagen“.": "Then hides the umms it finds – using the settings of the “Remove umms” effect. Can be brought back anytime via “Hidden passages”.",
+"Aus. Erst mal mit „Ähms entfernen“ allein prüfen, ob die Erkennung passt.": "Off. First check with “Remove umms” alone that the detection fits.",
+"Kürzt danach lange Pausen – mit den Einstellungen des Effekts „Stille kürzen“. Die Aufnahme wird dadurch kürzer.": "Then shortens long pauses – using the settings of the “Shorten silence” effect. The recording gets shorter.",
+"Aus, außer die Aufnahme hat viele lange Pausen.": "Off, unless the recording has many long pauses.",
+"Das Projekt wird gerade noch gespeichert – bitte kurz warten": "The project is still being saved – please wait a moment"
 };

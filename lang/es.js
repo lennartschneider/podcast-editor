@@ -93,7 +93,7 @@ window.I18N={
 "Linear (Signal)": "Lineal (señal)",
 "Weich (S-Kurve)": "Suave (curva S)",
 "Sprache optimieren": "Optimizar voz",
-"Ein Klick wie „Enhance Speech“: entfernt Brummen und Rauschen, macht die Stimme klarer, gleicht Lautstärke aus und bringt alles auf Podcast-Pegel. (Klassische Signalverarbeitung, keine KI.)": "Un clic como “Enhance Speech”: quita zumbido y ruido, aclara la voz, iguala el volumen y lo lleva todo al nivel de pódcast. (Procesamiento de señal clásico, sin IA.)",
+"Führt mehrere Schritte automatisch nacheinander durch: entfernt Rauschen, macht die Stimme klarer, gleicht die Lautstärke aus und bringt alles auf Podcast-Pegel. Welche Schritte dabei sind, wählst du unten. (Klassische Signalverarbeitung, keine KI.)": "Realiza varios pasos automáticamente uno tras otro: quita el ruido, aclara la voz, iguala el volumen y lo deja todo a nivel de pódcast. Elige los pasos abajo. (Procesamiento de señal clásico, sin IA.)",
 "Stärke": "Intensidad",
 "Leicht": "Suave",
 "Mittel": "Media",
@@ -1598,5 +1598,15 @@ window.I18N={
 "Zum Kontrollieren: Du hörst nur, was entfernt wird. Sind darin deutlich Wörter zu verstehen, ist die Stärke zu hoch.": "Para comprobar: solo oyes lo que se elimina. Si se entienden palabras, la intensidad es demasiado alta.",
 "mehrere Spuren": "varias pistas",
 "zeitbezogen": "según el tiempo",
-"Dieser Schritt hat damals mehrere Spuren gleichzeitig verändert (z. B. Ähms auf allen Spuren ausgeblendet). Deshalb ist er standardmäßig abgewählt.": "Este paso cambió varias pistas a la vez (p. ej. ocultar los “eh” en todas). Por eso está desmarcado por defecto."
+"Dieser Schritt hat damals mehrere Spuren gleichzeitig verändert (z. B. Ähms auf allen Spuren ausgeblendet). Deshalb ist er standardmäßig abgewählt.": "Este paso cambió varias pistas a la vez (p. ej. ocultar los “eh” en todas). Por eso está desmarcado por defecto.",
+"Ähms ausblenden": "Ocultar los “eh”",
+"Hall": "Reverberación",
+"Hall reduziert ({0} s)": "Reverberación reducida ({0} s)",
+"Macht den Raumhall leiser (wie der Effekt „Hall reduzieren“, Hall-Länge automatisch, Stärke passend zu Leicht/Mittel/Stark).": "Reduce la reverberación (como el efecto “Reducir reverberación”, duración automática, intensidad según Leve/Media/Fuerte).",
+"Nur bei hörbar halligen Aufnahmen einschalten.": "Actívalo solo si la grabación suena con eco.",
+"Blendet danach die gefundenen Ähms aus – mit den Einstellungen des Effekts „Ähms entfernen“. Jederzeit zurückholbar über „Ausgeblendete Passagen“.": "Después oculta los “eh” encontrados, con los ajustes del efecto “Eliminar eh”. Se pueden recuperar en “Pasajes ocultos”.",
+"Aus. Erst mal mit „Ähms entfernen“ allein prüfen, ob die Erkennung passt.": "Desactivado. Comprueba primero con “Eliminar eh” que la detección funciona bien.",
+"Kürzt danach lange Pausen – mit den Einstellungen des Effekts „Stille kürzen“. Die Aufnahme wird dadurch kürzer.": "Después acorta las pausas largas, con los ajustes del efecto “Acortar silencios”. La grabación será más corta.",
+"Aus, außer die Aufnahme hat viele lange Pausen.": "Desactivado, salvo que haya muchas pausas largas.",
+"Das Projekt wird gerade noch gespeichert – bitte kurz warten": "El proyecto aún se está guardando, espera un momento"
 };

@@ -331,9 +331,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261215f"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261215h"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215f"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215h"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -1221,8 +1221,9 @@ const UMB=20,UFE=new WeakMap();
 function ummBands(N,sr2){const mel=f=>2595*Math.log10(1+f/700),imel=m=>700*(Math.pow(10,m/2595)-1),lo=mel(90),hi=mel(4000),ed=[];
   for(let i=0;i<UMB+2;i++)ed.push(imel(lo+(hi-lo)*i/(UMB+1))*N/sr2);
   return Array.from({length:UMB},(_,b)=>{const a=ed[b],c=ed[b+1],e=ed[b+2],w=[];for(let k=Math.floor(a);k<=Math.ceil(e);k++){const v=k<=c?(k-a)/(c-a):(e-k)/(e-c);if(v>0)w.push([k,v])}return w})}
-function ummFeat(t,i0,i1,onp){let m=UFE.get(t.ch[0]);if(!m){m=new Map();UFE.set(t.ch[0],m)}const key=i0+':'+i1+':'+t.ch.length;if(m.has(key))return m.get(key);
-  const pr=ummFeatCalc(t,i0,i1,onp);m.set(key,pr);pr.catch(()=>m.delete(key));return pr}
+function ummFeat(t,i0,i1,onp){let m=UFE.get(t.ch[0]);if(!m){m=new Map();UFE.set(t.ch[0],m)}const key=i0+':'+i1+':'+t.ch.length;
+  /* läuft die Berechnung schon (z. B. für die Info-Anzeige), trotzdem Fortschritt melden */if(m.has(key)){const pr=m.get(key);if(onp&&pr.ls)pr.ls.add(onp);return pr}
+  const ls=new Set(onp?[onp]:[]),pr=ummFeatCalc(t,i0,i1,(f,part)=>{for(const l of ls)l(f,part)});pr.ls=ls;m.set(key,pr);pr.then(()=>{pr.ls=null},()=>{m.delete(key)});return pr}
 async function ummFeatCalc(t,i0,i1,onp){onp=onp||(()=>{});
   const n=i1-i0,F=GF(),nF=Math.ceil(n/F),D=Math.max(1,Math.round(SR/16000)),sr2=SR/D,W=512,N=1024,fft=makeFFT(N);
   /* Fortschritt schon während der Pegelmessung zeigen (bei langen Folgen dauert sie einige Sekunden) */
@@ -1249,7 +1250,7 @@ async function ummFeatCalc(t,i0,i1,onp){onp=onp||(()=>{});
     {const nv=l=>re[l]/r0*wr[0]/wr[l];for(let l=lagMin+1;l<bl;l++){const v=nv(l);if(v>=.8*best&&v>=nv(l-1)&&v>=nv(l+1)){best=Math.max(v,best*.95);bl=l;break}}}/* Oktavfehler vermeiden: erster deutlicher Gipfel */
     let lag=bl;if(bl>lagMin&&bl<lagMax){const y1=re[bl-1],y2=re[bl],y3=re[bl+1],dn=y1-2*y2+y3;if(dn<0)lag=bl+.5*(y1-y3)/dn}
     voi[f]=Math.min(1.2,best);f0[f]=sr2/lag;
-    if(performance.now()-tm>30){await yieldUI();tm=performance.now();onp(.3+.7*f/nF)}}
+    if(performance.now()-tm>30){await yieldUI();tm=performance.now();const fd=f;onp(.3+.7*f/nF,()=>({nF:fd,F,L,thr,vec,voi,f0,sp:st.ok?st.speech:thr+30}))}}/* part: bisher berechnete Rahmen – für den Zähler „… gefunden“ */
   onp(1);return{nF,F,L,thr,vec,voi,f0,sp:st.ok?st.speech:thr+30}}
 const ummSt=(Fe,f)=>12*Math.log2(Math.max(40,Fe.f0[f])/100);/* Tonhöhe in Halbtönen */
 function ummOk(Fe,f){return f>=0&&f<Fe.nF&&Fe.L[f]>Fe.thr&&Fe.voi[f]>.5}
@@ -1305,15 +1306,15 @@ function ummCut(c,Fe,p){
 async function ummClash(t,others,a,b){const n=Math.round((b-a)*SR);if(!others.length||n<GF())return false;const La=await frameLevels(t.ch,Math.round((a-t.off)*SR),n);
   for(const o of others){const st=await trackStats(o.ch);if(!st.ok)continue;const Lo=await frameLevels(o.ch,Math.round((a-o.off)*SR),n);let run=0;
     for(let f=0;f<Lo.length;f++){if(Lo[f]>st.thr&&Lo[f]>La[f]-8){if(++run>=3)return true}else run=0}}return false}
-async function ummScan(ts,p,onp){const res=[];for(let k=0;k<ts.length;k++){const t=ts[k],[i0,i1]=trackRange(t);if(i1-i0<SR*.5)continue;
-    const Fe=await ummFeat(t,i0,i1,f=>onp&&onp((k+f*.95)/ts.length));
-    for(const c of ummFind(Fe,p,t.umm)){const[A,B]=ummCut(c,Fe,p);if(B-A>GF()*10)res.push({t,a:t.off+(i0+A)/SR,b:t.off+(i0+B)/SR,core:c.core})}}
+async function ummScan(ts,p,onp,onCount){const res=[];let tl=0;for(let k=0;k<ts.length;k++){const t=ts[k],[i0,i1]=trackRange(t);if(i1-i0<SR*.5)continue;
+    const Fe=await ummFeat(t,i0,i1,(f,part)=>{onp&&onp((k+f*.95)/ts.length);const now=performance.now();if(part&&onCount&&now-tl>1000){tl=now;onCount(res.length+ummFind(part(),p,t.umm).length)}});
+    for(const c of ummFind(Fe,p,t.umm)){const[A,B]=ummCut(c,Fe,p);if(B-A>GF()*10)res.push({t,a:t.off+(i0+A)/SR,b:t.off+(i0+B)/SR,core:c.core})}if(onCount)onCount(res.length)}
   return res}
 /* Spuren synchron halten: alle Spuren mit Audio (gesperrte nur, wenn ausgewählt) */
 const ummSet=ts=>S.tracks.filter(t=>tLen(t)&&(!t.lock||ts.includes(t)));
 async function ummApply(ts,p){setBusy(true,_t("Suche Ähms …"),true);await paintPause();let skip=0;const cuts=[];
-  try{const found=await ummScan(ts,p,progress);setBusyLabel(_t("Prüfe andere Spuren …"));
-    for(const c of found){const oth=p.sync?ummSet(ts).filter(o=>o!==c.t):[];if(await ummClash(c.t,oth,c.a,c.b)){skip++;continue}cuts.push(c)}}
+  try{const found=await ummScan(ts,p,progress,n=>setBusyLabel(_tf("Suche Ähms … {0} gefunden",(n))));let ci=0;
+    for(const c of found){if(p.sync&&found.length>1){setBusyLabel(_tf("Prüfe andere Spuren … {0} von {1}",(++ci),(found.length)));progress(ci/found.length)}const oth=p.sync?ummSet(ts).filter(o=>o!==c.t):[];if(await ummClash(c.t,oth,c.a,c.b)){skip++;continue}cuts.push(c)}}
   catch(e){setBusy(false);if(e.cancelled)return toast(_t("Ähm-Suche abgebrochen – nichts geändert"));console.error(e);return toast((_t("Fehler:")+' ')+e.message,4500)}
   setBusy(false);
   if(!cuts.length)return toast(skip?_tf("Nichts ausgeblendet – {0} gefunden, aber dort spricht gleichzeitig jemand anderes",(skip)):_t("Keine Ähms gefunden")+(ts.some(t=>!t.umm)?(' '+_t("– Tipp: ein Ähm markieren und „Beispiel aus Auswahl“ wählen")):''),5000);

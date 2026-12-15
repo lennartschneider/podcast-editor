@@ -1611,5 +1611,7 @@ window.I18N={
 "Das Projekt wird gerade noch gespeichert – bitte kurz warten": "El proyecto aún se está guardando, espera un momento",
 "Alle Ähms wieder einblenden?": "¿Recuperar todos los “eh”?",
 "Alle {0} ausgeblendeten Ähms kommen an ihre Stelle zurück. Mit Strg+Z lässt sich das rückgängig machen.": "Los {0} “eh” ocultos vuelven a su sitio. Ctrl+Z lo deshace.",
-"Alle einblenden": "Recuperar todos"
+"Alle einblenden": "Recuperar todos",
+"Suche Ähms … {0} gefunden": "Buscando “eh” … {0} encontrados",
+"Prüfe andere Spuren … {0} von {1}": "Comprobando otras pistas … {0} de {1}"
 };

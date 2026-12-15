@@ -1608,5 +1608,7 @@ window.I18N={
 "Das Projekt wird gerade noch gespeichert – bitte kurz warten": "Le projet est encore en cours d’enregistrement – patientez un instant",
 "Alle Ähms wieder einblenden?": "Réafficher tous les « euh » ?",
 "Alle {0} ausgeblendeten Ähms kommen an ihre Stelle zurück. Mit Strg+Z lässt sich das rückgängig machen.": "Les {0} « euh » masqués reviennent à leur place. Ctrl+Z annule l’opération.",
-"Alle einblenden": "Tout réafficher"
+"Alle einblenden": "Tout réafficher",
+"Suche Ähms … {0} gefunden": "Recherche des « euh » … {0} trouvés",
+"Prüfe andere Spuren … {0} von {1}": "Vérification des autres pistes … {0} sur {1}"
 };

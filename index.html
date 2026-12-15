@@ -328,9 +328,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261215a"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261215c"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215a"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215c"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -551,6 +551,7 @@ const I={
  filt:SV('<path d="M4 2v12M8 2v12M12 2v12" stroke-opacity=".5"/><path d="M2.5 10h3M6.5 5h3M10.5 8.5h3"/>'),/* EQ-Schieber */
  gate:SV('<path d="M1.5 8h1.5l1-3.5 1.2 7 1.2-5 .9 1.5H9"/><path d="M10.5 3.5v9"/><path d="M12.5 8h2" stroke-opacity=".55"/>'),
  xgate:SV('<path d="M1.5 5h2.5l1-2.5 1.2 5 1.2-4 1 1.5h6"/><path d="M1.5 11.5h3M11.5 11.5h3"/><path d="M6 9.5v4M10 9.5v4"/>'),
+ derev:SV('<path d="M2 8h1.6"/><path d="M5.8 5.4a3.6 3.6 0 0 1 0 5.2"/><path d="M8.6 3.6a6.2 6.2 0 0 1 0 8.8" stroke-opacity=".6"/><path d="M11.4 2a8.6 8.6 0 0 1 0 12" stroke-opacity=".3"/>'),
  declip:SV('<path d="M1.5 10.5 3.6 5.5h3.2l2.2 6 2.2-6h3.3"/><path d="M3.6 5.5 5.2 2.8 6.8 5.5" stroke-dasharray="1.2 1.2"/>'),
  deess:SV('<path d="M10.8 4.6c-.6-1.2-2-1.8-3.4-1.6C5.9 3.2 5 4.2 5.3 5.5c.5 2.2 5.4 1.8 5.4 4.5 0 1.6-1.5 2.6-3.2 2.5-1.3 0-2.4-.7-2.9-1.8"/><path d="M13.5 13.5l-11-11" stroke-opacity=".5"/>'),
  dehum:SV('<path d="M1.5 8c1.1-2.8 2.2-2.8 3.3 0s2.2 2.8 3.3 0 2.2-2.8 3.3 0"/><path d="M13.8 3.5v9" stroke-opacity=".55"/>'),
@@ -1052,6 +1053,39 @@ function nrRun(x,pow,p,onp){const msg={x:x.slice(),pow,sr:SR,red:p.red,sens:p.se
   return new Promise((res,rej)=>{let w;if(CANCEL.on)return rej(new Cancelled());try{workerURL=workerURL||URL.createObjectURL(new Blob([WORKER_SRC],{type:'application/javascript'}));w=new Worker(workerURL)}catch(e){yieldUI().then(()=>res(nrProcess(msg.x,pow,SR,msg.red,msg.sens,msg.smooth,msg.res,null)),rej);return}
     const done=()=>{w.terminate();CANCEL.workers.delete(w)};w.__rej=rej;CANCEL.workers.add(w);/* bei Abbruch sofort beenden */
     w.onmessage=e=>{if(e.data.p!=null)onp&&onp(e.data.p);else{done();res(e.data.y)}};w.onerror=e=>{done();rej(new Error(e.message||_t("Worker-Fehler")))};w.postMessage(msg,[msg.x.buffer])})}
+/* Hall reduzieren: Der späte Nachhall in jedem Frequenzband wird aus dem Klang ~50 ms vorher geschätzt (abklingend mit der Hall-Länge RT60)
+   und per spektraler Subtraktion abgesenkt. Direkter Klang und frühe Reflexionen bleiben, die „Fahne“ danach wird leiser. */
+function drvProcess(x,sr,amt,rt,res,prog){const N=2048,H=512,B=N/2+1,F=makeFFT(N),win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+  const s=Math.max(0,Math.min(1,amt/100)),beta=.5+2.5*s,gmin=Math.pow(10,-(4+18*s)/20),hop=H/sr,delta=3*Math.log(10)/Math.max(.1,rt),D=Math.max(1,Math.round(.05/hop)),ed=Math.exp(-2*delta*D*hop),FF=8;
+  const n=x.length,pad=N,nF=Math.ceil((n+pad)/H),y=new Float32Array(n),re=new Float32Array(N),im=new Float32Array(N),sc=1/1.5,R=D+1,hist=[];for(let j=0;j<R;j++)hist.push(new Float32Array(B));
+  const Ps=new Float32Array(B),Q=new Float32Array(B),cs=new Float64Array(B+1),Gp=new Float32Array(B).fill(1),g=new Float32Array(B),gs=new Float32Array(B),lg=new Float64Array(B+1);
+  for(let f=0;f<nF;f++){const st=f*H-pad;for(let i=0;i<N;i++){const k=st+i;re[i]=k>=0&&k<n?x[k]*win[i]:0;im[i]=0}F.fwd(re,im);
+    const old=hist[(f+1)%R],cur=hist[f%R];/* old = geglättete Leistung D Rahmen vorher */
+    for(let k=0;k<B;k++){const P=re[k]*re[k]+im[k]*im[k];Ps[k]=.5*Ps[k]+.5*P}
+    /* Leistung auch über Nachbarfrequenzen mitteln – sonst schwankt das Verhältnis Hall/Signal zu stark und der Hall wird kaum erfasst */
+    cs[0]=0;for(let k=0;k<B;k++)cs[k+1]=cs[k]+Ps[k];for(let k=0;k<B;k++){const a=Math.max(0,k-FF),b=Math.min(B,k+FF+1);Q[k]=(cs[b]-cs[a])/(b-a)}
+    for(let k=0;k<B;k++){const v=1-beta*ed*old[k]/(Q[k]+1e-20);let gg=v>0?Math.sqrt(v):0;if(gg<gmin)gg=gmin;
+      gg=gg>Gp[k]?.8*gg+.2*Gp[k]:.6*gg+.4*Gp[k];/* Einsätze schnell durchlassen, Absenken etwas weicher */Gp[k]=gg;g[k]=gg;cur[k]=Q[k]}
+    lg[0]=0;for(let k=0;k<B;k++)lg[k+1]=lg[k]+Math.log(g[k]);for(let k=0;k<B;k++){const a=Math.max(0,k-1),b=Math.min(B,k+2);gs[k]=Math.exp((lg[b]-lg[a])/(b-a))}
+    for(let k=0;k<B;k++){const m=res?1-gs[k]:gs[k];re[k]*=m;im[k]*=m;if(k>0&&k<N/2){re[N-k]*=m;im[N-k]*=m}}
+    F.inv(re,im);for(let i=0;i<N;i++){const k=st+i;if(k>=0&&k<n)y[k]+=re[i]*win[i]*sc}
+    if(prog&&(f&255)===0)prog(f/nF)}
+  return y}
+const DRV_SRC=makeFFT.toString()+'\n'+drvProcess.toString()+'\nonmessage=e=>{const d=e.data;const y=drvProcess(d.x,d.sr,d.amt,d.rt,d.res,p=>postMessage({p}));postMessage({y},[y.buffer])}';
+let drvURL;
+function drvRun(x,p,rt,onp){const msg={x:x.slice(),sr:SR,amt:p.amt,rt,res:!!p.res};
+  return new Promise((res,rej)=>{let w;if(CANCEL.on)return rej(new Cancelled());try{drvURL=drvURL||URL.createObjectURL(new Blob([DRV_SRC],{type:'application/javascript'}));w=new Worker(drvURL)}catch(e){yieldUI().then(()=>res(drvProcess(msg.x,SR,msg.amt,rt,msg.res,null)),rej);return}
+    const done=()=>{w.terminate();CANCEL.workers.delete(w)};w.__rej=rej;CANCEL.workers.add(w);
+    w.onmessage=e=>{if(e.data.p!=null)onp&&onp(e.data.p);else{done();res(e.data.y)}};w.onerror=e=>{done();rej(new Error(e.message||_t("Worker-Fehler")))};w.postMessage(msg,[msg.x.buffer])})}
+/* Hall-Länge (RT60) blind schätzen: Abklingvorgänge nach Sprechpausen suchen; schneller als der Raum kann Schall nicht abklingen → die steileren Abfälle zeigen den Raum */
+function rtEstimate(x){const sr=SR,hp=Math.round(.01*sr),wl=2*hp,nF=Math.floor((x.length-wl)/hp);if(nF<100)return null;const E=new Float32Array(nF);let mx=-200;
+  for(let f=0;f<nF;f++){let a=0;const o=f*hp;for(let i=0;i<wl;i++){const v=x[o+i];a+=v*v}E[f]=10*Math.log10(a/wl+1e-12);if(E[f]>mx)mx=E[f]}
+  /* je Abklingvorgang die ersten 6 dB überspringen (Ende des direkten Schalls), den Rest als Gerade anpassen; Median über alle */
+  const rts=[];for(let i=3;i<nF-10;i++){if(E[i]<mx-30)continue;let pk=true;for(let j=i-3;j<=i+3;j++)if(E[j]>E[i]){pk=false;break}if(!pk)continue;
+    let j=i+1;while(j<nF&&j-i<150&&E[j]<=E[j-1]+1)j++;let k0=i;while(k0<j-1&&E[k0]>E[i]-6)k0++;const m=j-1-k0;if(m<6||E[k0]-E[j-1]<7){i=j;continue}
+    let sx=0,sy=0,sxx=0,sxy=0;for(let k=0;k<=m;k++){const tx=k*.01,ty=E[k0+k];sx+=tx;sy+=ty;sxx+=tx*tx;sxy+=tx*ty}const sl=((m+1)*sxy-sx*sy)/((m+1)*sxx-sx*sx);if(sl<-1)rts.push(60/-sl);i=j}
+  if(rts.length<3)return null;rts.sort((a,b)=>a-b);return Math.max(.15,Math.min(1.5,rts[rts.length>>1]))}
+function rtOf(t,i0,i1){const c=(i0+i1)>>1,h=SR*30,a=Math.max(i0,c-h),b=Math.min(i1,c+h),nc=t.ch.length,m=new Float32Array(b-a);for(const q of t.ch){const d=q.slice(a,b);for(let i=0;i<d.length;i++)m[i]+=d[i]/nc}return rtEstimate(m)}
 let FFT2048;const hann=N=>{const w=new Float32Array(N);for(let i=0;i<N;i++)w[i]=.5-.5*Math.cos(2*Math.PI*i/N);return w};let HANN2048;
 function specAvg(chs,starts){const N=2048,B=N/2+1;FFT2048=FFT2048||makeFFT(N);HANN2048=HANN2048||hann(N);const acc=new Float64Array(B),r=new Float32Array(N),q=new Float32Array(N);let cnt=0;
   for(const a0 of chs)for(const s of starts){const isS=a0 instanceof Seq,a=isS?a0.slice(s,s+N):a0,o=isS?0:s;for(let i=0;i<N;i++){const k=o+i;r[i]=(k>=0&&k<a.length)?a[k]*HANN2048[i]:0;q[i]=0}FFT2048.fwd(r,q);for(let k=0;k<B;k++)acc[k]+=r[k]*r[k]+q[k]*q[k];cnt++}
@@ -1407,6 +1441,13 @@ const FX=[
  extra(pn){const r=el('div','chipsrow');r.style.margin='8px 0 0';const a=el('button','',_t("Profil aus Auswahl"));a.onclick=captureNoise;const b=el('button','',_t("Automatisch"));b.title=_t("Profil verwerfen und automatisch die leisesten Stellen nutzen");b.onclick=()=>{S.noise=null;updFxInfo();toast(_t("Rauschprofil: automatisch"))};r.append(a,b);pn.append(r)},
  info:ts=>(S.noise?_tf("Rauschprofil: <b>aus Auswahl</b> ({0} s)",(nf(S.noise.dur,1))):_t("Rauschprofil: <b>automatisch</b> (leiseste Stellen)"))+'<br>'+scopeTxt(ts),
  handle:.2,async run(seg,p,c,onp,t){const pow=S.noise?S.noise.pow:autoProfileFor(t),out=[];for(let i=0;i<seg.length;i++)out.push(await nrRun(seg[i],pow,p,f=>onp((i+f)/seg.length)));return out}},
+{id:'derev',name:_t("Hall reduzieren"),icon:'derev',
+ desc:_t("Macht den Raumhall leiser, der nach jedem Wort nachklingt – z. B. bei Aufnahmen in kahlen Räumen, Küchen oder mit Abstand zum Mikrofon. Die Stimme selbst bleibt, die „Fahne“ danach wird kürzer."),
+ params:[{k:'amt',l:_t("Stärke"),min:0,max:100,step:5,def:50,u:'%'},{k:'room',l:_t("Hall-Länge"),type:'sel',opts:[['auto',_t("Automatisch erkennen")],['.3',_t("Kurz (kleiner Raum)")],['.6',_t("Mittel (Wohnzimmer, Büro)")],['1',_t("Lang (großer, kahler Raum)")]],def:'auto'},{k:'res',l:_t("Nur entfernten Hall ausgeben (Kontrolle)"),type:'chk',def:false}],
+ handle:.6,info(ts){const t=ts[0],[i0,i1]=trackRange(t),P=FXP.derev,r=memoAsync(t,'rt60',i0,i1,async()=>({rt:rtOf(t,i0,i1)}));
+   return (P.room!=='auto'?_tf("Hall-Länge: <b>{0} s</b> (von Hand)",(nf(+P.room,1))):r?(r.rt==null?_t("Hall-Länge nicht sicher erkennbar – nimmt 0,5 s"):r.rt<.25?_tf("Kaum Hall erkannt <span class=\"hint\">(ca. {0} s)</span>",(nf(r.rt,2))):_tf("Hall erkannt: ca. <b>{0} s</b> Nachhall",(nf(r.rt,1)))):_t("<span class=\"hint\">Hall wird gemessen …</span>"))+'<br>'+scopeTxt(ts)},
+ async run(seg,p,c,onp,t){let rt=p.room==='auto'?null:+p.room;if(rt==null){const nc=seg.length,n=seg[0].length,a=Math.max(0,(n>>1)-SR*30),b=Math.min(n,(n>>1)+SR*30),m=new Float32Array(b-a);for(const q of seg)for(let i=a;i<b;i++)m[i-a]+=q[i]/nc;rt=rtEstimate(m)||.5}
+   const out=[];for(let i=0;i<seg.length;i++)out.push(await drvRun(seg[i],p,rt,f=>onp((i+f)/seg.length)));c.note=_tf("Hall-Länge {0} s · Stärke {1} %",(nf(rt,2)),(p.amt));return out}},
 {id:'declip',name:_t("Übersteuerung reparieren"),icon:'declip',
  desc:_t("Wurde zu laut aufgenommen, sind die Spitzen der Welle abgeschnitten – das klingt kratzig. Der Filter rechnet die fehlenden Spitzen aus dem Verlauf davor und danach nach. Gut bei leichter bis mittlerer Übersteuerung."),
  params:[{k:'thr',l:_t("Empfindlichkeit"),min:95,max:99.9,step:.1,def:99,fmt:v=>nf(v,1)+' %'},{k:'lim',l:_t("Danach Spitzen sanft begrenzen (−1 dB)"),type:'chk',def:true}],
@@ -1591,7 +1632,11 @@ const TIPS={
  'match.ref':[_t("Die Spur, deren Klang als Vorbild dient – meist die mit dem besseren Mikrofon. Die ausgewählte Spur wird an sie angeglichen."),_t("Die besser klingende Spur.")],
  'match.amt':[_t("Wie weit angeglichen wird. 100 % = so nah wie möglich, weniger = nur ein Stück in die Richtung."),'70 %.'],
  'match.max':[_t("Wie stark ein einzelner Frequenzbereich höchstens angehoben oder abgesenkt wird. Schützt vor zu starken Eingriffen."),'±6 dB.'],
- nr:[_t("Entfernt gleichmäßige Geräusche im Hintergrund – Rauschen, Lüfter, Klimaanlage, Brummen. Gegen einzelne Geräusche wie Husten oder Klicks hilft es nicht."),_t("Zuerst eine Stelle mit reinem Rauschen (ohne Sprache) markieren und „Profil aus Auswahl“ klicken, dann anwenden.")],
+ derev:[_t("Macht den Nachhall des Raums leiser – das „Badezimmer-“ oder „Turnhallen-Gefühl“, wenn jemand weit weg vom Mikrofon oder in einem kahlen Raum spricht. Ganz entfernen lässt sich Hall nicht; zu viel klingt dumpf oder abgehackt."),_t("Erst Rauschreduzierung, dann Hall reduzieren. Mit 30–60 % beginnen und per Vorschau vergleichen.")],
+'derev.amt':[_t("Wie stark der Hall abgesenkt wird. Höher = trockener, aber ab einem Punkt klingen Wortenden abgehackt oder die Stimme blechern."),_t("40–60 %, Standard 50 %.")],
+'derev.room':[_t("Wie lange der Hall im Raum nachklingt. Automatisch misst das an den Sprechpausen. Klingt das Ergebnis zu schwach, eine längere Hall-Länge wählen; klingt es abgehackt, eine kürzere."),_t("Automatisch.")],
+'derev.res':[_t("Zum Kontrollieren: Du hörst nur, was entfernt wird. Sind darin deutlich Wörter zu verstehen, ist die Stärke zu hoch."),_t("Nur zum Testen einschalten.")],
+nr:[_t("Entfernt gleichmäßige Geräusche im Hintergrund – Rauschen, Lüfter, Klimaanlage, Brummen. Gegen einzelne Geräusche wie Husten oder Klicks hilft es nicht."),_t("Zuerst eine Stelle mit reinem Rauschen (ohne Sprache) markieren und „Profil aus Auswahl“ klicken, dann anwenden.")],
  'nr.red':[_t("Wie stark das Rauschen leiser gemacht wird. Zu viel lässt die Stimme blechern oder wie „unter Wasser“ klingen."),_t("6–15 dB, Standard 12 dB.")],
  'nr.sens':[_t("Wie schnell etwas als Rauschen gilt. Höher entfernt mehr, kann aber auch leise Teile der Stimme angreifen."),_t("4–8 dB, Standard 6 dB.")],
  'nr.smooth':[_t("Glättet die Bearbeitung, damit kein „Zwitschern“ oder Blubbern im Hintergrund entsteht."),_t("2–4. Wenn es zwitschert: erhöhen.")],
@@ -2491,10 +2536,10 @@ function opHide(){if(!editable())return;if(pselOn())return toast(_t("Ausblenden 
 /* [a,b) ausblenden; Spuren, die erst danach beginnen, rücken mit (bleiben synchron). tag: 'umm' = gefundenes Ähm */
 function hideRange(set,a,b,tag,fade){const gid='h'+Date.now().toString(36)+(HIDN++).toString(36)+Math.random().toString(36).slice(2,5),txt={};
   const go=textGoes(set,true),inR=(k,it)=>it.a>=a-1e-6&&it.b<=b+1e-6&&go(k,it);for(const k of TKEYS)txt[k]=S[k].filter(it=>inR(k,it)).map(it=>({...it,a:it.a-a,b:it.b-a}));
-  let L=0;for(const t of set){if(!(a<tEnd(t)&&b>t.off)){if(t.off>=b){logOp([t],{k:'del',a,b});removeTime(t,a,b)}continue}
+  let L=0;for(const t of set){if(!(a<tEnd(t)&&b>t.off)){if(t.off>=b){logOp([t],{k:'del',a,b,...(set.length>1?{x:1}:{})});removeTime(t,a,b)}continue}
     const n=tLen(t),i0=clamp(Math.round((a-t.off)*SR),0,n),i1=clamp(Math.round((b-t.off)*SR),0,n);if(i1<=i0)continue;
     const la=i0/SR,lb=i1/SR,seg=t.ch.map(s=>s.sub(i0,i1)),pcs=aPieces(clrAbs(t),t.off+la,t.off+lb,null),env=(t.env||[]).filter(q=>q.t>=la-1e-6&&q.t<=lb+1e-6).map(q=>({t:q.t-la,db:q.db}));
-    const keep=envKeep(t,a,b);logOp([t],{k:'hide',a,b,...(tag?{tag}:{}),...(fade>0?{fade}:{})});removeTime(t,a,b);if(keep)keep(gid);
+    const keep=envKeep(t,a,b);logOp([t],{k:'hide',a,b,...(tag?{tag}:{}),...(fade>0?{fade}:{}),...(set.length>1?{x:1}:{})});removeTime(t,a,b);if(keep)keep(gid);
     /* Blende: vor dem Schnitt aus-, danach einblenden (Hüllkurvenpunkte mit Kennung hf; überdeckte Punkte merken → beim Zurückholen wiederherstellen) */
     let efx=null;if(fade>0){const len=tLen(t)/SR,lc=clamp(a-t.off,0,len),pre=Math.max(0,lc-fade),post=Math.min(len,lc+fade),e=t.env||[],inR=q=>q.t>pre+1e-6&&q.t<post-1e-6;
       const add=[{t:lc,db:ENV_MIN,hf:gid}];if(lc>1e-3)add.push({t:pre,db:envDbAt(t,pre),hf:gid});if(lc<len-1e-3)add.push({t:post,db:envDbAt(t,post),hf:gid});
@@ -2607,29 +2652,30 @@ function syncMenu(){const r=$('#bSync').getBoundingClientRect(),ts=S.tracks;
 function toggleSync(){S.sync=!S.sync;lsSet('sync',S.sync);updTransport();invalidate();if(HM&&HM.open&&HM.btn===$('#bSync'))syncMenu();toast(S.sync?_t("Sync an: Löschen, Einfügen und Stille kürzen wirken auf alle Spuren"):_t("Sync aus: nur ausgewählte Spuren werden verändert"))}
 
 /* ============================== Hüllkurve (Lautstärke-Automation, zerstörungsfrei) ============================== */
-const ENV_MIN=-48,ENV_MAX=12;
+const ENV_MIN=-48,ENV_MAX=0;/* oben = unveränderte (normale) Lautstärke; die Hüllkurve kann nur leiser machen */
 const envGain=db=>db<=ENV_MIN+.01?0:db2lin(db);
 function envDbAt(t,lt){const e=t.env;if(!e||!e.length)return 0;if(lt<=e[0].t)return e[0].db;const L=e[e.length-1];if(lt>=L.t)return L.db;let lo=0,hi=e.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(e[m].t<=lt)lo=m;else hi=m}const p=e[lo],q=e[hi];return p.db+(q.db-p.db)*(lt-p.t)/Math.max(1e-9,q.t-p.t)}
 const envAt=(t,lt)=>(t.env&&t.env.length)?envGain(envDbAt(t,lt)):1;
 /* Abstand zum Spurrand, damit Punkte ganz oben/unten (z. B. „stumm“) gut greifbar bleiben */
 /* Halbe Hüllkurve: reicht nur bis zur Mittellinie (stumm = Nulllinie der Wellenform). Lokal (localhost) Standard, online volle Höhe */
 let ENVMID=lsGet('envMid',true);/* Hüllkurve nur bis zur Mittellinie – überall Standard */
-const ENV_PT=8,ENV_PB=14,envH=h=>Math.max(10,ENVMID?h/2-ENV_PT:h-ENV_PT-ENV_PB);
-const envY=(db,h)=>ENV_PT+envH(h)*(1-(clamp(db,ENV_MIN,ENV_MAX)-ENV_MIN)/(ENV_MAX-ENV_MIN));
+/* Ausgerichtet an der Welle: 0 dB = oberer Rand der Welle (volle Aussteuerung), stumm = Nulllinie der Welle (Mitte). d = Pixelfaktor beim Zeichnen */
+const envTop=(h,d=1)=>(WTOP+1)*d,envH=(h,d=1)=>Math.max(10*d,ENVMID?(h-WTOP*d-3*d)/2-d:h-3*d-envTop(h,d));
+const envY=(db,h,d=1)=>envTop(h,d)+envH(h,d)*(1-(clamp(db,ENV_MIN,ENV_MAX)-ENV_MIN)/(ENV_MAX-ENV_MIN));
 /* Magnet an der 0-dB-Linie (unverändert): 5 Pixel Fangbereich, höchstens ±3 dB (sonst wären bei schmalen Spuren kleine Werte unerreichbar) · Strg beim Ziehen = ohne Magnet */
 const ENV_SNAP=5,envSnapDb=h=>Math.min(3,ENV_SNAP*(ENV_MAX-ENV_MIN)/envH(h));
 const flat0=(orig,dd,thr,free)=>{if(free||!orig.length)return dd;const a=Math.min(...orig),b=Math.max(...orig);return b-a<.05&&Math.abs(orig[0]+dd)<=thr?-orig[0]:dd};/* flacher Abschnitt nahe 0 dB → genau auf 0 */
-function envDb(y,h,free){let v=(1-(y-ENV_PT)/envH(h))*(ENV_MAX-ENV_MIN)+ENV_MIN;if(!free&&Math.abs(v)<=envSnapDb(h))v=0;return Math.round(clamp(v,ENV_MIN,ENV_MAX)*10)/10}
+function envDb(y,h,free){let v=(1-(y-envTop(h))/envH(h))*(ENV_MAX-ENV_MIN)+ENV_MIN;if(!free&&Math.abs(v)<=envSnapDb(h))v=0;return Math.round(clamp(v,ENV_MIN,ENV_MAX)*10)/10}
 function schedEnv(param,t,ls,cs,dur,glide){const e=t.env;if(!e||!e.length){if(glide)param.linearRampToValueAtTime(1,cs);else param.value=1;return}const T=lt=>cs+(lt-ls),lt0=Math.max(ls,0),end=ls+dur;
   if(glide)param.linearRampToValueAtTime(envAt(t,lt0),T(lt0));else param.setValueAtTime(envAt(t,lt0),T(lt0));let cur=lt0;const pts=e.map(p=>p.t).filter(x=>x>lt0&&x<end);pts.push(end);
   for(const nx of pts){if(nx<=cur)continue;const d0=envDbAt(t,cur),d1=envDbAt(t,nx);
     if(Math.abs(d1-d0)>.05){const st=Math.min(64,Math.max(1,Math.ceil((nx-cur)/.04)));for(let k=1;k<=st;k++){const lt=cur+(nx-cur)*k/st;param.linearRampToValueAtTime(envAt(t,lt),T(lt))}}
     else param.setValueAtTime(envGain(d1),T(nx));cur=nx}}
 function drawEnv(t,g,w,h,d,X,n){const has=t.env&&t.env.length;if((!S.envMode&&!has)||!n)return;const xa=Math.max(0,X(t.off)),xb=Math.min(w,X(t.off+n/SR));if(xb<=xa)return;
-  g.save();if(S.envMode){g.setLineDash([2*d,4*d]);g.strokeStyle='#ffffff30';g.lineWidth=d;g.beginPath();const y0=envY(0,h);g.moveTo(xa,y0);g.lineTo(xb,y0);g.stroke();g.setLineDash([])}
+  g.save();if(S.envMode){g.setLineDash([2*d,4*d]);g.strokeStyle='#ffffff30';g.lineWidth=d;g.beginPath();const y0=envY(0,h,d);g.moveTo(xa,y0);g.lineTo(xb,y0);g.stroke();g.setLineDash([])}
   g.strokeStyle=S.envMode?'#ffffff':'#ffffff80'/* weiß: auf jeder Spurfarbe gut sichtbar */;g.lineWidth=(S.envMode?1.6:1)*d;g.beginPath();const pps=S.view.pps*d;
-  for(let x=xa;;x+=2*d){const xx=Math.min(x,xb),y=envY(envDbAt(t,S.view.t0+xx/pps-t.off),h);xx===xa?g.moveTo(xx,y):g.lineTo(xx,y);if(xx>=xb)break}g.stroke();
-  if(S.envMode)for(const p of t.env||[]){const x=X(t.off+p.t),y=envY(p.db,h);if(x<-8||x>w+8)continue;const act=S.envDrag===p;
+  for(let x=xa;;x+=2*d){const xx=Math.min(x,xb),y=envY(envDbAt(t,S.view.t0+xx/pps-t.off),h,d);xx===xa?g.moveTo(xx,y):g.lineTo(xx,y);if(xx>=xb)break}g.stroke();
+  if(S.envMode)for(const p of t.env||[]){const x=X(t.off+p.t),y=envY(p.db,h,d);if(x<-8||x>w+8)continue;const act=S.envDrag===p;
     g.fillStyle=act||p.sel?'#3b82f6':'#ffffff';g.beginPath();g.arc(x,y,(act||p.sel?5:4)*d,0,7);g.fill();g.strokeStyle=p.sel?'#ffffff':'#0c0c0d';g.lineWidth=(p.sel?2:1.2)*d;g.stroke();
     if(act){g.font=`600 ${11*d}px Inter,system-ui,sans-serif`;g.fillStyle='#fff';g.fillText(fmtDb(p.db)+' dB',x+8*d,Math.max(12*d,y-7*d))}}
   g.restore()}
@@ -2932,7 +2978,8 @@ function logFill(ts,m){if(m&&m.filled!=null)for(const t of ts){const l=(t.log||[
 /* Original der Spur beim ersten Protokolleintrag merken (nur Verweise – Seq ist unveränderlich) – Grundlage fürs Entfernen von Effekten */
 function logBase(t){if(!(t.log||[]).length)t.org={off:t.off,n:tLen(t)};if(!(t.log||[]).length)t.base={ch:t.ch.slice(),off:t.off,cuts:(t.cuts||[]).slice(),env:(t.env||[]).map(q=>({...q})),clr:(t.clr||[]).map(q=>({...q}))}}
 let LOGOFF=false;
-function logOp(ts,e){if(LOGOFF)return;for(const t of ts){if(!t)continue;logBase(t);const rel=x=>x==null?x:r4(x-t.off),o={...e,at:Date.now(),u:S.lastUndoId};
+function logOp(ts,e){if(LOGOFF)return;const multi=ts.filter(Boolean).length>1||!!e.z;/* x = Schritt hat (auch) andere Spuren verändert → im Rezept standardmäßig aus */
+  for(const t of ts){if(!t)continue;logBase(t);const rel=x=>x==null?x:r4(x-t.off),o={...e,...(multi?{x:1}:{}),at:Date.now(),u:S.lastUndoId};
     for(const k of['a','b','T','from','to'])if(k in o)o[k]=rel(o[k]);if(o.pts)o.pts=o.pts.map(rel);if(Array.isArray(o.cs))o.cs=o.cs.map(([x,y])=>[rel(x),rel(y)]);if(Array.isArray(o.r))o.r=o.r.map(rel);
     t.log=(t.log||[]).concat([o]);if(t.log.length>LOG_MAX){t.log=t.log.slice(-LOG_MAX);t.logCut=true}}}
 function logEnv(t){logBase(t);const L=t.log||[],last=L[L.length-1],e={k:'env',env:(t.env||[]).map(p=>({t:r4(p.t),db:Math.round(p.db*100)/100})),at:Date.now(),u:S.lastUndoId};
@@ -3017,10 +3064,11 @@ function recipeDialog(r){const ts=targets();if(!ts)return;const same=ts.every(t=
     ${anyT?`<div class="hint" style="font-size:12.5px;margin-top:6px">${same?_t("Die Spur ist gleich lang wie die Originalspur – zeitbezogene Schritte (Schnitte, Löschen, Verschieben …) sind mit ausgewählt."):_tf("<span class=\"warn\">Zeitbezogene Schritte sind abgewählt:</span> Die Spur ist {0} lang, die Originalspur {1}. Schnitte &amp; Co. passen nur bei Aufnahmen mit gleichem Zeitverlauf.",(fmtShort(tLen(ts[0])/SR)),(fmtShort(r.src?r.src.len:0)))}</div>`:''}
     <div class="chipsrow" style="margin-top:8px"><button id="rzAll">${_t("Alle")}</button><button id="rzFx" data-tip="${_t("Nur Schritte, die auf jede Aufnahme passen: Effekte auf der ganzen Spur, Stille kürzen, In Mono")}">${_t("Nur Effekte")}</button><button id="rzNone">${_t("Keine")}</button></div>
     <div id="rzSteps"></div><div class="btns"><button id="rzN">${_t("Abbrechen")}</button><button class="primary" id="rzY">${_t("Anwenden")}</button></div>`,true);
-  const box=$('#rzSteps');r.steps.forEach((e,i)=>{const l=el('label');const c=el('input');c.type='checkbox';c.checked=!isTimed(e)||same;c.dataset.i=i;l.append(c,document.createTextNode((i+1)+'. '+stepTitle(e)));
-    if(isTimed(e)){const z=el('span','z','zeitbezogen');l.append(z);l.dataset.tip=_t("Passt nur auf eine Spur mit gleichem Zeitverlauf wie die Originalspur.")}box.append(l)});
+  const box=$('#rzSteps');r.steps.forEach((e,i)=>{const l=el('label');const c=el('input');c.type='checkbox';c.checked=(!isTimed(e)||same)&&!e.x;c.dataset.i=i;l.append(c,document.createTextNode((i+1)+'. '+stepTitle(e)));
+    if(e.x){const z=el('span','z',_t("mehrere Spuren"));l.append(z);l.dataset.tip=_t("Dieser Schritt hat damals mehrere Spuren gleichzeitig verändert (z. B. Ähms auf allen Spuren ausgeblendet). Deshalb ist er standardmäßig abgewählt.")}
+    else if(isTimed(e)){const z=el('span','z',_t("zeitbezogen"));l.append(z);l.dataset.tip=_t("Passt nur auf eine Spur mit gleichem Zeitverlauf wie die Originalspur.")}box.append(l)});
   const all=v=>$$('#rzSteps input').forEach(c=>c.checked=typeof v==='function'?v(r.steps[+c.dataset.i]):v);
-  $('#rzAll').onclick=()=>all(true);$('#rzNone').onclick=()=>all(false);$('#rzFx').onclick=()=>all(e=>!isTimed(e));$('#rzN').onclick=closeModal;
+  $('#rzAll').onclick=()=>all(true);$('#rzNone').onclick=()=>all(false);$('#rzFx').onclick=()=>all(e=>!isTimed(e)&&!e.x);$('#rzN').onclick=closeModal;
   $('#rzY').onclick=()=>{const steps=$$('#rzSteps input').filter(c=>c.checked).map(c=>r.steps[+c.dataset.i]);closeModal();if(!steps.length)return toast(_t("Kein Schritt ausgewählt"));applyRecipe(ts,steps,r.name)}}
 /* Zurückspringen: alle Schritte bis einschließlich diesem rückgängig machen (global wie Strg+Z, mit Strg+Y wiederherstellbar) */
 async function jumpToStep(t,i){const e=(t.log||[])[i];if(!e)return;const k=S.undo.findIndex(u=>u.id===e.u);if(!e.u||k<0)return toast(_t("Dieser Stand liegt nicht mehr in den letzten 20 Rückgängig-Schritten"));

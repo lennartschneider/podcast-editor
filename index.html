@@ -331,9 +331,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261216k"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261216m"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216k"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216m"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -3341,7 +3341,7 @@ const safeName=s=>(s||_t("Export")).replace(/[\\/:*?"<>|]+/g,'_').trim()||_t("Ex
 let exDir=null;
 /* Ein Ordner für alles: Sicherungen, Export und als Startpunkt für Speichern/Öffnen (bkDir, gespeichert als 'bkdir') */
 const homeDir=()=>S.projDir||bkDir||exDir||null,startAt=h=>{const d=h||homeDir();return d?{startIn:d}:{}};
-async function setHomeDir(d){bkDir=exDir=d;bkNeed=false;bkErr="";try{await idb.set('bkdir',d);await idb.set('exdir',d)}catch{}try{updBk();updTitle()}catch{}}
+async function setHomeDir(d){bkDir=exDir=d;bkNeed=false;bkErr="";try{await idb.set('bkdir',d);await idb.set('exdir',d)}catch{}try{await knownDirAdd(d)}catch{}try{updBk();updTitle()}catch{}}
 const exDirTxt=d=>d?`📁 …/${d.name}/`:_t("Noch kein Ordner");
 async function exCheck(){const h=$('#exExist');if(!h)return;const d=exDir,nm=safeName($('#exName').value)+'.'+($('#exFmt').value.startsWith('mp3')?'mp3':'wav'),each=$('input[name=exT]:checked')?.value==='each';
   let ex=false;if(d&&!each){try{if(await d.queryPermission({mode:'readwrite'})==='granted'){await d.getFileHandle(nm);ex=true}}catch{}}h.style.display=ex?'':'none';if(ex)h.textContent=_tf("„{0}“ gibt es dort schon – Exportieren ersetzt die Datei.",(nm))}
@@ -3463,7 +3463,7 @@ async function addTracksFrom(file){if(!editable())return;let r;setBusy(true,_t("
 /* ---- Zuletzt verwendete Projekte: Verweise auf die Dateien (nur Chrome/Edge), im Browser gespeichert – Maus auf das Ordnersymbol ---- */
 const RP_MAX=10;
 async function rpList(){try{return(await idb.get('recentProj'))||[]}catch{return[]}}
-async function rpAdd(h){if(!h||!h.isSameEntry)return;try{const o=[];for(const e of await rpList()){let same=false;try{same=await e.h.isSameEntry(h)}catch{}if(!same)o.push(e)}o.unshift({h,name:h.name,at:Date.now()});await idb.set('recentProj',o.slice(0,RP_MAX))}catch(e){console.warn(_t("Letzte Projekte:"),e)}}
+async function rpAdd(h){if(!h||!h.isSameEntry)return;try{const o=[];let d=null;for(const e of await rpList()){let same=false;try{same=await e.h.isSameEntry(h)}catch{}if(!same)o.push(e);else if(e.d)d=e.d}try{if(S.projDir&&await S.projDir.resolve(h))d=S.projDir}catch{}/* bekannten Ordner behalten */o.unshift({h,name:h.name,at:Date.now(),...(d?{d}:{})});await idb.set('recentProj',o.slice(0,RP_MAX))}catch(e){console.warn(_t("Letzte Projekte:"),e)}}
 async function rpOpen(e){try{let p=await e.h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await e.h.requestPermission({mode:'readwrite'});if(p!=='granted')return toast(_t("Ohne deine Erlaubnis kann der Browser die Datei nicht öffnen"));
     return openProject(await e.h.getFile(),e.h)}
   catch(err){if(err.name==='NotFoundError'){await idb.set('recentProj',(await rpList()).filter(x=>x.at!==e.at));return toast(_tf("„{0}“ gibt es dort nicht mehr (verschoben oder gelöscht) – aus der Liste entfernt",(e.name.replace(PEXT_RE,''))),5000)}console.error(err);toast((_t("Öffnen fehlgeschlagen:")+' ')+err.message,5000)}}
@@ -3473,14 +3473,20 @@ async function rpOpen(e){try{let p=await e.h.queryPermission({mode:'readwrite'})
 async function askFolderOf(h){if(!window.showDirectoryPicker||!h)return;while($('#modal').classList.contains('on')||S.busy)await new Promise(r=>setTimeout(r,600));if(S.projHandle!==h||S.projDir)return;
   modal(`<h3>${_t("Projektordner bestätigen")}</h3><p style="margin:0 0 12px;line-height:1.5">${esc(_tf("Der Browser verrät nicht, in welchem Ordner „{0}“ liegt. Bitte den Ordner einmal bestätigen – die Auswahl öffnet sich direkt dort. Danach landen automatische Sicherungen und Exporte neben der Projektdatei.",(h.name)))}</p><div class="btns"><button id="afN">${_t("Später")}</button><button class="primary" id="afY">${_t("Ordner bestätigen")}</button></div>`);
   await new Promise(res=>{$('#afN').onclick=()=>{closeModal();res()};$('#afY').onclick=async()=>{let d=null;try{d=await showDirectoryPicker({id:'ae-backup',mode:'readwrite',startIn:h})}catch(e){if(e.name!=='AbortError')toast(e.message)}closeModal();
-    if(d){let ok=false;try{ok=!!(await d.resolve(h))}catch{}if(!ok)toast(_tf("„{0}“ liegt nicht in diesem Ordner – bitte den Ordner wählen, in dem die Projektdatei liegt",(h.name)),5000);else if(S.projHandle===h){S.projDir=d;await setHomeDir(d);toast(_tf("Projektordner: …/{0}/ – Sicherungen landen jetzt dort",(d.name)),4000)}}updTitle();updBk();res()}})}
+    if(d){let ok=false;try{ok=!!(await d.resolve(h))}catch{}if(!ok)toast(_tf("„{0}“ liegt nicht in diesem Ordner – bitte den Ordner wählen, in dem die Projektdatei liegt",(h.name)),5000);else if(S.projHandle===h){S.projDir=d;await setHomeDir(d);rpAdd(h);toast(_tf("Projektordner: …/{0}/ – Sicherungen landen jetzt dort",(d.name)),4000)}}updTitle();updBk();res()}})}
+/* Sitzung ohne gespeicherten Ort (ältere Sitzungen): Projektdatei gleichen Namens unter den zuletzt verwendeten Projekten bzw. in allen bekannten Projektordnern suchen */
+async function findProjFile(nm){try{const e=(await rpList()).find(e=>e.h&&e.h.name===nm);if(e)return e.h}catch{}
+  for(const d of await rpDirs()){try{if(await d.queryPermission({mode:'readwrite'})!=='granted')continue;return await d.getFileHandle(nm)}catch{}}return null}
 /* In welchem bekannten Ordner liegt die geöffnete Projektdatei? (Der Browser verrät den Ordner einer Datei nicht direkt) */
-async function projDirOf(h){for(const d of await rpDirs()){try{if(await d.resolve(h))return d}catch{}}return null}
+/* Alle je benutzten Projektordner merken (nicht nur den letzten) – so findet der Editor den Ordner jedes zuletzt verwendeten Projekts wieder */
+async function knownDirAdd(d){if(!d||!d.isSameEntry)return;const o=[d];for(const x of((await idb.get('projDirs'))||[])){let same=false;try{same=await x.isSameEntry(d)}catch{}if(!same)o.push(x)}await idb.set('projDirs',o.slice(0,40))}
+async function projDirOf(h){try{for(const e of await rpList()){let same=false;try{same=e.d&&await e.h.isSameEntry(h)}catch{}if(same){try{if(await e.d.resolve(h))return e.d}catch{}}}}catch{}
+  for(const d of await rpDirs()){try{if(await d.resolve(h))return d}catch{}}return null}
 /* Datei ohne Handle geöffnet (Import-Knopf): dieselbe Datei unter den zuletzt verwendeten Projekten bzw. bekannten Ordnern suchen – gleicher Name, gleiche Größe, gleiches Änderungsdatum */
 async function knownHandleFor(f){if(!f||!window.showDirectoryPicker)return null;const same=async h=>{try{if(await h.queryPermission({mode:'read'})!=='granted')return false;const g=await h.getFile();return g.size===f.size&&g.lastModified===f.lastModified}catch{return false}};
   try{for(const e of await rpList())if(e.h&&e.h.name===f.name&&await same(e.h))return e.h}catch{}
   for(const d of await rpDirs()){try{if(await d.queryPermission({mode:'read'})!=='granted')continue;const h=await d.getFileHandle(f.name);if(await same(h))return h}catch{}}return null}
-async function rpDirs(){const ds=[];try{const x=await idb.get('exdir');if(x)ds.push(x)}catch{}if(bkDir)ds.push(bkDir);const u=[];for(const d of ds){let dup=false;for(const v of u){try{if(await v.isSameEntry(d))dup=true}catch{}}if(!dup)u.push(d)}return u}
+async function rpDirs(){const ds=[];try{const x=await idb.get('exdir');if(x)ds.push(x)}catch{}if(bkDir)ds.push(bkDir);try{ds.push(...((await idb.get('projDirs'))||[]))}catch{}const u=[];for(const d of ds){let dup=false;for(const v of u){try{if(await v.isSameEntry(d))dup=true}catch{}}if(!dup)u.push(d)}return u}
 async function rpPath(h,ds){let best=null;for(const d of ds){try{const p=await d.resolve(h);if(p&&(!best||p.length<best.length))best=[d.name,...p.slice(0,-1)]}catch{}}return best?best.join('/')+'/':''}
 async function openMenu(){const b=$('#bOpen'),L=await rpList(),cur=[],dirs=window.showDirectoryPicker?await rpDirs():[],pth=[];for(const e of L){let c=false;try{c=!!S.projHandle&&await e.h.isSameEntry(S.projHandle)}catch{}cur.push(c);pth.push(dirs.length?await rpPath(e.h,dirs):'')}if(!HM||HM.btn!==b)return;
   const r=b.getBoundingClientRect(),ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?_t("gerade eben"):m<60?_tf("vor {0} Min.",(m)):m<1440?_tf("vor {0} Std.",(Math.floor(m/60))):m<2880?_t("gestern"):new Date(t).toLocaleDateString(LOC,{day:'numeric',month:'short'})},
@@ -3521,7 +3527,7 @@ async function openProject(file,handle){if(!editable())return;if(!handle)handle=
     stopAll();S.tracks=tracks;TID=Math.max(head.tid||1,...tracks.map(t=>t.id+1));MID=Math.max(head.mid||1,1);for(const k of TKEYS){S[k]=(head[k]||[]).map(x=>({...x}));sortT(k)}
     MID=Math.max(MID,...TKEYS.flatMap(k=>S[k].map(x=>x.id+1)));S.sel=head.sel||{a:0,b:0};S.view=head.view||S.view;S.noise=head.noise?{dur:head.noise.dur,pow:Float32Array.from(head.noise.pow)}:null;
     S.subLink=head.subLink||'spk';if(head.lanes){S.lanesOn=head.lanes;lsSet('lanes',S.lanesOn)}S.undo=[];S.redo=[];PROJGEN++;S.tsel=null;S.focus=null;{const old=/\.aeproj$/i.test(file.name);S.projHandle=old?null:handle||null;S.projOld=old?handle||null:null;S.projDir=null}/* Ordner des vorigen Projekts nicht übernehmen – wird unten ermittelt */S.projName=file.name.replace(PEXT_RE,'');S.sid=null;/* eigene Sitzung im Verlauf */
-    setBusy(false);renderLanes();changed(true);S.dirty=false;updTitle();if(handle){rpAdd(handle);if(S.projHandle===handle)projDirOf(handle).then(d=>{if(S.projHandle!==handle)return;if(d){S.projDir=d;updTitle();updBk();askAccess(d)}else askFolderOf(handle)})}toast(_tf("Projekt „{0}“ geöffnet · {1} Spuren",(S.projName),(tracks.length)))}
+    setBusy(false);renderLanes();changed(true);S.dirty=false;updTitle();if(handle){rpAdd(handle);if(S.projHandle===handle)projDirOf(handle).then(d=>{if(S.projHandle!==handle)return;if(d){S.projDir=d;updTitle();updBk();rpAdd(handle);knownDirAdd(d);askAccess(d)}else askFolderOf(handle)})}toast(_tf("Projekt „{0}“ geöffnet · {1} Spuren",(S.projName),(tracks.length)))}
   catch(e){setBusy(false);console.error(e);toast((_t("Öffnen fehlgeschlagen:")+' ')+e.message,5000)}}
 
 /* ---- Automatische Sicherung in einen lokalen Ordner ---- */
@@ -3715,7 +3721,7 @@ async function restoreSession(sid){if(S.tracks.length)return;setBusy(true,_t("St
         t.hid=(t.hid||[]).filter(h=>h.seg&&h.seg.length)}
       else if(t.chIds){t.ch=[];for(const id of t.chIds){const a=await idb.get(id);if(!a)throw new Error(_t("Audiodaten fehlen"));t.ch.push(a)}delete t.chIds}}
     for(const t of d.tracks){if(d.sr!==SR){t.ch=await resample(t.ch,d.sr,SR);for(const h of t.hid||[])h.seg=await resample(h.seg,d.sr,SR)}t.ch=t.ch.map(sq);for(const h of t.hid||[])h.seg=h.seg.map(sq)}S.tracks=d.tracks.map(t=>({...t,sel:false}));TID=Math.max(d.tid||1,...S.tracks.map(t=>t.id+1));S.sel=d.sel||{a:0,b:0};S.view=d.view||S.view;S.undo=[];S.redo=[];PROJGEN++;S.projName=d.projName||'';S.subLink=d.subLink||'spk';for(const k of TKEYS){S[k]=(d[k]||[]).map(x=>({...x}));sortT(k)}MID=Math.max(d.mid||1,...TKEYS.flatMap(k=>S[k].map(x=>x.id+1)));
-    S.sid=sid;S.projHandle=d.projH||null;S.projOld=null;S.projDir=d.projD||null;if(!S.projHandle&&S.projName){try{const e=(await rpList()).find(e=>e.h&&e.h.name===safeName(S.projName)+PEXT);if(e){S.projHandle=e.h;S.projDir=S.projDir||await projDirOf(e.h)}}catch{}}setBusy(false);bkCheck();if(S.projDir)askAccess(S.projDir);else if(S.projHandle)askFolderOf(S.projHandle);changed(true);S.dirty=false;updTitle();
+    S.sid=sid;S.projHandle=d.projH||null;S.projOld=null;S.projDir=d.projD||null;if(!S.projHandle&&S.projName){const h=await findProjFile(safeName(S.projName)+PEXT);if(h){S.projHandle=h;S.projDir=S.projDir||await projDirOf(h)}}setBusy(false);bkCheck();if(S.projDir)askAccess(S.projDir);else if(S.projHandle)askFolderOf(S.projHandle);changed(true);S.dirty=false;updTitle();
     if(miss)toast(_tf("Sitzung wiederhergestellt – aber ca. {0} Audio fehlten im Browser-Speicher und wurden durch Stille ersetzt{1}. Bitte prüfen und als .podcast sichern.",(fmtShort(miss/SR/Math.max(1,d.tracks.reduce((n,t)=>n+t.ch.length,0)))),(guess?' '+_t("(Länge geschätzt – Zeiten können verschoben sein)"):'')),12000);
     else toast(_t("Sitzung „")+(S.projName||sesName())+'“ wiederhergestellt')}catch(e){setBusy(false);toast((_t("Wiederherstellen fehlgeschlagen:")+' ')+e.message)}}
 /* Beim Ordnerwechsel: Sicherungen dieses Projekts aus dem alten Ordner in den neuen verschieben, alte Projektdatei löschen (sie liegt jetzt aktuell im neuen Ordner) */

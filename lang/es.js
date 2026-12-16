@@ -1663,5 +1663,10 @@ window.I18N={
 "Hinweis: Für MP3 wird beim ersten Export der MP3-Encoder (lamejs) von cdnjs.cloudflare.com geladen. Dabei wird deine IP-Adresse an diesen Server übertragen – dein Audio verlässt das Gerät nicht. WAV funktioniert ohne Download.": "Aviso: para MP3, en la primera exportación se carga el codificador MP3 (lamejs) desde cdnjs.cloudflare.com. Tu dirección IP se transmite a ese servidor; tu audio no sale del dispositivo. WAV funciona sin descarga.",
 "Sprachmodell laden": "Cargar modelo de voz",
 "Für die Transkription werden einmalig die Bibliothek Transformers.js von cdn.jsdelivr.net und das Sprachmodell Whisper von huggingface.co geladen (je nach Qualität ca. 80–1600 MB) und im Browser gespeichert. Dabei wird deine IP-Adresse an diese Server übertragen. <b>Dein Audio verlässt das Gerät nicht</b> – die Erkennung läuft komplett auf deinem Rechner.": "Para la transcripción se cargan una sola vez la biblioteca Transformers.js desde cdn.jsdelivr.net y el modelo de voz Whisper desde huggingface.co (unos 80–1600 MB según la calidad) y se guardan en el navegador. Tu dirección IP se transmite a esos servidores. <b>Tu audio no sale del dispositivo</b>: el reconocimiento se hace por completo en tu ordenador.",
-"Laden und transkribieren": "Cargar y transcribir"
+"Laden und transkribieren": "Cargar y transcribir",
+"Projektordner bestätigen": "Confirmar carpeta del proyecto",
+"Der Browser verrät nicht, in welchem Ordner „{0}“ liegt. Bitte den Ordner einmal bestätigen – die Auswahl öffnet sich direkt dort. Danach landen automatische Sicherungen und Exporte neben der Projektdatei.": "El navegador no indica en qué carpeta está «{0}». Confirma la carpeta una vez: el selector se abre justo ahí. Después, las copias automáticas y las exportaciones irán junto al archivo del proyecto.",
+"Ordner bestätigen": "Confirmar carpeta",
+"„{0}“ liegt nicht in diesem Ordner – bitte den Ordner wählen, in dem die Projektdatei liegt": "«{0}» no está en esta carpeta: elige la carpeta que contiene el archivo del proyecto",
+"Projektordner: …/{0}/ – Sicherungen landen jetzt dort": "Carpeta del proyecto: …/{0}/: las copias irán allí"
 };

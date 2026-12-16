@@ -331,9 +331,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261216j"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261216k"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216j"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216k"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -3183,7 +3183,7 @@ $('#logApply').dataset.tip=_t("Wiederholt ein gespeichertes Rezept oder das Prot
 $('#logClr').dataset.tip=_t("Löscht das Protokoll dieser Spur (das Audio bleibt unverändert). Mit Strg+Z rückgängig.");
 
 /* ============================== Import ============================== */
-async function importFiles(files){files=[...files].filter(f=>f&&f.size);const rz=files.find(f=>/\.aerezept$/i.test(f.name));if(rz)return openRecipeFile(rz);const pj=files.find(f=>PEXT_RE.test(f.name));if(pj)return S.tracks.some(t=>tLen(t))?addTracksFrom(pj):openProject(pj,null);/* Projekt offen → Spuren daraus einfügen; Öffnen-Knopf ersetzt das Projekt */
+async function importFiles(files,hp){files=[...files].filter(f=>f&&f.size);const rz=files.find(f=>/\.aerezept$/i.test(f.name));if(rz)return openRecipeFile(rz);const pj=files.find(f=>PEXT_RE.test(f.name));if(pj)return S.tracks.some(t=>tLen(t))?addTracksFrom(pj):openProject(pj,hp?((await hp)||[]).find(h=>h&&h.kind==='file'&&h.name===pj.name)||null:null);/* Projekt offen → Spuren daraus einfügen; Öffnen-Knopf ersetzt das Projekt */
   const au=files.find(f=>/\.aup3$/i.test(f.name));if(au)return importAup3(au,files.find(f=>f.name.toLowerCase()===au.name.toLowerCase()+'-wal'));
   if(files.some(f=>/\.aup3-wal$/i.test(f.name)))return toast(_t("Die .aup3-wal-Datei gehört zu einem Audacity-Projekt – bitte zusammen mit der passenden .aup3-Datei auswählen."),6000);if(files.some(f=>/\.aup$/i.test(f.name)))return toast(_t("Alte Audacity-Projekte (.aup, bis Version 2.4) bitte in Audacity 3 öffnen und als .aup3 speichern – dann hier importieren."),7000);
   const txt=files.filter(f=>/\.(srt|vtt|txt|json)$/i.test(f.name));for(const f of txt)await importTextFile(f);files=files.filter(f=>!txt.includes(f));if(!files.length)return;
@@ -3469,8 +3469,17 @@ async function rpOpen(e){try{let p=await e.h.queryPermission({mode:'readwrite'})
   catch(err){if(err.name==='NotFoundError'){await idb.set('recentProj',(await rpList()).filter(x=>x.at!==e.at));return toast(_tf("„{0}“ gibt es dort nicht mehr (verschoben oder gelöscht) – aus der Liste entfernt",(e.name.replace(PEXT_RE,''))),5000)}console.error(err);toast((_t("Öffnen fehlgeschlagen:")+' ')+err.message,5000)}}
 /* Ordnerweg einer Projektdatei: Der Browser verrät bei Dateien nur den Namen – liegt sie aber in einem Ordner, den der Editor kennt
    (Sicherungs- oder Export-Ordner), lässt sich der Weg ab diesem Ordner bestimmen, z. B. „Fun Facts/Folge 3“ */
+/* Projektdatei aus einem noch unbekannten Ordner geöffnet: den Ordner einmal bestätigen lassen (Auswahl öffnet direkt dort), damit Sicherungen daneben landen */
+async function askFolderOf(h){if(!window.showDirectoryPicker||!h)return;while($('#modal').classList.contains('on')||S.busy)await new Promise(r=>setTimeout(r,600));if(S.projHandle!==h||S.projDir)return;
+  modal(`<h3>${_t("Projektordner bestätigen")}</h3><p style="margin:0 0 12px;line-height:1.5">${esc(_tf("Der Browser verrät nicht, in welchem Ordner „{0}“ liegt. Bitte den Ordner einmal bestätigen – die Auswahl öffnet sich direkt dort. Danach landen automatische Sicherungen und Exporte neben der Projektdatei.",(h.name)))}</p><div class="btns"><button id="afN">${_t("Später")}</button><button class="primary" id="afY">${_t("Ordner bestätigen")}</button></div>`);
+  await new Promise(res=>{$('#afN').onclick=()=>{closeModal();res()};$('#afY').onclick=async()=>{let d=null;try{d=await showDirectoryPicker({id:'ae-backup',mode:'readwrite',startIn:h})}catch(e){if(e.name!=='AbortError')toast(e.message)}closeModal();
+    if(d){let ok=false;try{ok=!!(await d.resolve(h))}catch{}if(!ok)toast(_tf("„{0}“ liegt nicht in diesem Ordner – bitte den Ordner wählen, in dem die Projektdatei liegt",(h.name)),5000);else if(S.projHandle===h){S.projDir=d;await setHomeDir(d);toast(_tf("Projektordner: …/{0}/ – Sicherungen landen jetzt dort",(d.name)),4000)}}updTitle();updBk();res()}})}
 /* In welchem bekannten Ordner liegt die geöffnete Projektdatei? (Der Browser verrät den Ordner einer Datei nicht direkt) */
 async function projDirOf(h){for(const d of await rpDirs()){try{if(await d.resolve(h))return d}catch{}}return null}
+/* Datei ohne Handle geöffnet (Import-Knopf): dieselbe Datei unter den zuletzt verwendeten Projekten bzw. bekannten Ordnern suchen – gleicher Name, gleiche Größe, gleiches Änderungsdatum */
+async function knownHandleFor(f){if(!f||!window.showDirectoryPicker)return null;const same=async h=>{try{if(await h.queryPermission({mode:'read'})!=='granted')return false;const g=await h.getFile();return g.size===f.size&&g.lastModified===f.lastModified}catch{return false}};
+  try{for(const e of await rpList())if(e.h&&e.h.name===f.name&&await same(e.h))return e.h}catch{}
+  for(const d of await rpDirs()){try{if(await d.queryPermission({mode:'read'})!=='granted')continue;const h=await d.getFileHandle(f.name);if(await same(h))return h}catch{}}return null}
 async function rpDirs(){const ds=[];try{const x=await idb.get('exdir');if(x)ds.push(x)}catch{}if(bkDir)ds.push(bkDir);const u=[];for(const d of ds){let dup=false;for(const v of u){try{if(await v.isSameEntry(d))dup=true}catch{}}if(!dup)u.push(d)}return u}
 async function rpPath(h,ds){let best=null;for(const d of ds){try{const p=await d.resolve(h);if(p&&(!best||p.length<best.length))best=[d.name,...p.slice(0,-1)]}catch{}}return best?best.join('/')+'/':''}
 async function openMenu(){const b=$('#bOpen'),L=await rpList(),cur=[],dirs=window.showDirectoryPicker?await rpDirs():[],pth=[];for(const e of L){let c=false;try{c=!!S.projHandle&&await e.h.isSameEntry(S.projHandle)}catch{}cur.push(c);pth.push(dirs.length?await rpPath(e.h,dirs):'')}if(!HM||HM.btn!==b)return;
@@ -3507,12 +3516,12 @@ async function readProjectFile(file){const hb=await file.slice(0,16).arrayBuffer
       const hid=[];for(const h of t.hid||[]){let sg=[];for(const c of h.ch)sg.push(new Float32Array(await file.slice(ds+c.o,ds+c.o+c.n*4).arrayBuffer()));if(head.sr!==SR)sg=await resample(sg,head.sr,SR);hid.push({...h,ch:undefined,seg:sg.map(sq)})}
       tracks.push({...t,ch:chs.map(sq),hid,sel:false,cuts:t.cuts||[],env:t.env||[],org:t.org&&head.sr!==SR?{off:t.org.off,n:Math.round(t.org.n*SR/head.sr)}:t.org||null})}
   return{head,tracks}}
-async function openProject(file,handle){if(!editable())return;if(S.tracks.length&&S.dirty&&!await confirmBox(_t("Projekt öffnen?"),_t("Die aktuellen Spuren werden ersetzt. Ungespeicherte Änderungen gehen verloren (Strg+S speichert vorher)."),_t("Öffnen")))return;
+async function openProject(file,handle){if(!editable())return;if(!handle)handle=await knownHandleFor(file);if(S.tracks.length&&S.dirty&&!await confirmBox(_t("Projekt öffnen?"),_t("Die aktuellen Spuren werden ersetzt. Ungespeicherte Änderungen gehen verloren (Strg+S speichert vorher)."),_t("Öffnen")))return;
   setBusy(true,_t("Öffne Projekt …"));try{const{head,tracks}=await readProjectFile(file);
     stopAll();S.tracks=tracks;TID=Math.max(head.tid||1,...tracks.map(t=>t.id+1));MID=Math.max(head.mid||1,1);for(const k of TKEYS){S[k]=(head[k]||[]).map(x=>({...x}));sortT(k)}
     MID=Math.max(MID,...TKEYS.flatMap(k=>S[k].map(x=>x.id+1)));S.sel=head.sel||{a:0,b:0};S.view=head.view||S.view;S.noise=head.noise?{dur:head.noise.dur,pow:Float32Array.from(head.noise.pow)}:null;
-    S.subLink=head.subLink||'spk';if(head.lanes){S.lanesOn=head.lanes;lsSet('lanes',S.lanesOn)}S.undo=[];S.redo=[];PROJGEN++;S.tsel=null;S.focus=null;{const old=/\.aeproj$/i.test(file.name);S.projHandle=old?null:handle||null;S.projOld=old?handle||null:null}S.projName=file.name.replace(PEXT_RE,'');S.sid=null;/* eigene Sitzung im Verlauf */
-    setBusy(false);renderLanes();changed(true);S.dirty=false;updTitle();if(handle){rpAdd(handle);if(S.projHandle===handle)projDirOf(handle).then(d=>{if(S.projHandle===handle&&d){S.projDir=d;updTitle();updBk();askAccess(d)}})}toast(_tf("Projekt „{0}“ geöffnet · {1} Spuren",(S.projName),(tracks.length)))}
+    S.subLink=head.subLink||'spk';if(head.lanes){S.lanesOn=head.lanes;lsSet('lanes',S.lanesOn)}S.undo=[];S.redo=[];PROJGEN++;S.tsel=null;S.focus=null;{const old=/\.aeproj$/i.test(file.name);S.projHandle=old?null:handle||null;S.projOld=old?handle||null:null;S.projDir=null}/* Ordner des vorigen Projekts nicht übernehmen – wird unten ermittelt */S.projName=file.name.replace(PEXT_RE,'');S.sid=null;/* eigene Sitzung im Verlauf */
+    setBusy(false);renderLanes();changed(true);S.dirty=false;updTitle();if(handle){rpAdd(handle);if(S.projHandle===handle)projDirOf(handle).then(d=>{if(S.projHandle!==handle)return;if(d){S.projDir=d;updTitle();updBk();askAccess(d)}else askFolderOf(handle)})}toast(_tf("Projekt „{0}“ geöffnet · {1} Spuren",(S.projName),(tracks.length)))}
   catch(e){setBusy(false);console.error(e);toast((_t("Öffnen fehlgeschlagen:")+' ')+e.message,5000)}}
 
 /* ---- Automatische Sicherung in einen lokalen Ordner ---- */
@@ -3706,7 +3715,7 @@ async function restoreSession(sid){if(S.tracks.length)return;setBusy(true,_t("St
         t.hid=(t.hid||[]).filter(h=>h.seg&&h.seg.length)}
       else if(t.chIds){t.ch=[];for(const id of t.chIds){const a=await idb.get(id);if(!a)throw new Error(_t("Audiodaten fehlen"));t.ch.push(a)}delete t.chIds}}
     for(const t of d.tracks){if(d.sr!==SR){t.ch=await resample(t.ch,d.sr,SR);for(const h of t.hid||[])h.seg=await resample(h.seg,d.sr,SR)}t.ch=t.ch.map(sq);for(const h of t.hid||[])h.seg=h.seg.map(sq)}S.tracks=d.tracks.map(t=>({...t,sel:false}));TID=Math.max(d.tid||1,...S.tracks.map(t=>t.id+1));S.sel=d.sel||{a:0,b:0};S.view=d.view||S.view;S.undo=[];S.redo=[];PROJGEN++;S.projName=d.projName||'';S.subLink=d.subLink||'spk';for(const k of TKEYS){S[k]=(d[k]||[]).map(x=>({...x}));sortT(k)}MID=Math.max(d.mid||1,...TKEYS.flatMap(k=>S[k].map(x=>x.id+1)));
-    S.sid=sid;S.projHandle=d.projH||null;S.projOld=null;S.projDir=d.projD||null;setBusy(false);bkCheck();if(S.projDir)askAccess(S.projDir);changed(true);S.dirty=false;updTitle();
+    S.sid=sid;S.projHandle=d.projH||null;S.projOld=null;S.projDir=d.projD||null;if(!S.projHandle&&S.projName){try{const e=(await rpList()).find(e=>e.h&&e.h.name===safeName(S.projName)+PEXT);if(e){S.projHandle=e.h;S.projDir=S.projDir||await projDirOf(e.h)}}catch{}}setBusy(false);bkCheck();if(S.projDir)askAccess(S.projDir);else if(S.projHandle)askFolderOf(S.projHandle);changed(true);S.dirty=false;updTitle();
     if(miss)toast(_tf("Sitzung wiederhergestellt – aber ca. {0} Audio fehlten im Browser-Speicher und wurden durch Stille ersetzt{1}. Bitte prüfen und als .podcast sichern.",(fmtShort(miss/SR/Math.max(1,d.tracks.reduce((n,t)=>n+t.ch.length,0)))),(guess?' '+_t("(Länge geschätzt – Zeiten können verschoben sein)"):'')),12000);
     else toast(_t("Sitzung „")+(S.projName||sesName())+'“ wiederhergestellt')}catch(e){setBusy(false);toast((_t("Wiederherstellen fehlgeschlagen:")+' ')+e.message)}}
 /* Beim Ordnerwechsel: Sicherungen dieses Projekts aus dem alten Ordner in den neuen verschieben, alte Projektdatei löschen (sie liegt jetzt aktuell im neuen Ordner) */
@@ -3914,7 +3923,7 @@ let dragN=0;
 window.addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){dragN++;document.body.classList.add('drag')}});
 window.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;document.body.classList.remove('drag')}});
 window.addEventListener('dragover',e=>e.preventDefault());
-window.addEventListener('drop',e=>{e.preventDefault();dragN=0;document.body.classList.remove('drag');importFiles(e.dataTransfer.files)});
+window.addEventListener('drop',e=>{e.preventDefault();dragN=0;document.body.classList.remove('drag');let hp=null;try{const its=[...e.dataTransfer.items].filter(i=>i.kind==='file'&&i.getAsFileSystemHandle);if(its.length)hp=Promise.all(its.map(i=>i.getAsFileSystemHandle().catch(()=>null)))}catch{}importFiles(e.dataTransfer.files,hp)});
 
 /* ============================== Tastatur ============================== */
 /* Nach einer Auswahl in einem Dropdown den Fokus abgeben – sonst schluckt das Dropdown Leertaste & Tastenkürzel */

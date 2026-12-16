@@ -1651,5 +1651,10 @@ window.I18N={
 "Hinweis: Für MP3 wird beim ersten Export der MP3-Encoder (lamejs) von cdnjs.cloudflare.com geladen. Dabei wird deine IP-Adresse an diesen Server übertragen – dein Audio verlässt das Gerät nicht. WAV funktioniert ohne Download.": "Note: for MP3, the MP3 encoder (lamejs) is loaded from cdnjs.cloudflare.com on the first export. Your IP address is sent to that server – your audio never leaves your device. WAV works without any download.",
 "Sprachmodell laden": "Load speech model",
 "Für die Transkription werden einmalig die Bibliothek Transformers.js von cdn.jsdelivr.net und das Sprachmodell Whisper von huggingface.co geladen (je nach Qualität ca. 80–1600 MB) und im Browser gespeichert. Dabei wird deine IP-Adresse an diese Server übertragen. <b>Dein Audio verlässt das Gerät nicht</b> – die Erkennung läuft komplett auf deinem Rechner.": "For transcription, the Transformers.js library from cdn.jsdelivr.net and the Whisper speech model from huggingface.co are loaded once (about 80–1600 MB depending on quality) and stored in the browser. Your IP address is sent to these servers. <b>Your audio never leaves your device</b> – recognition runs entirely on your computer.",
-"Laden und transkribieren": "Load and transcribe"
+"Laden und transkribieren": "Load and transcribe",
+"Projektordner bestätigen": "Confirm project folder",
+"Der Browser verrät nicht, in welchem Ordner „{0}“ liegt. Bitte den Ordner einmal bestätigen – die Auswahl öffnet sich direkt dort. Danach landen automatische Sicherungen und Exporte neben der Projektdatei.": "The browser doesn’t reveal which folder “{0}” is in. Please confirm the folder once – the picker opens right there. Automatic backups and exports will then go next to the project file.",
+"Ordner bestätigen": "Confirm folder",
+"„{0}“ liegt nicht in diesem Ordner – bitte den Ordner wählen, in dem die Projektdatei liegt": "“{0}” isn’t in this folder – please choose the folder that contains the project file",
+"Projektordner: …/{0}/ – Sicherungen landen jetzt dort": "Project folder: …/{0}/ – backups now go there"
 };

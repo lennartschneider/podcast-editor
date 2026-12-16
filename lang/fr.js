@@ -1660,5 +1660,10 @@ window.I18N={
 "Hinweis: Für MP3 wird beim ersten Export der MP3-Encoder (lamejs) von cdnjs.cloudflare.com geladen. Dabei wird deine IP-Adresse an diesen Server übertragen – dein Audio verlässt das Gerät nicht. WAV funktioniert ohne Download.": "Remarque : pour le MP3, l’encodeur MP3 (lamejs) est chargé depuis cdnjs.cloudflare.com lors du premier export. Ton adresse IP est transmise à ce serveur – ton audio ne quitte pas l’appareil. Le WAV fonctionne sans téléchargement.",
 "Sprachmodell laden": "Charger le modèle vocal",
 "Für die Transkription werden einmalig die Bibliothek Transformers.js von cdn.jsdelivr.net und das Sprachmodell Whisper von huggingface.co geladen (je nach Qualität ca. 80–1600 MB) und im Browser gespeichert. Dabei wird deine IP-Adresse an diese Server übertragen. <b>Dein Audio verlässt das Gerät nicht</b> – die Erkennung läuft komplett auf deinem Rechner.": "Pour la transcription, la bibliothèque Transformers.js (cdn.jsdelivr.net) et le modèle vocal Whisper (huggingface.co) sont chargés une seule fois (environ 80–1600 Mo selon la qualité) et enregistrés dans le navigateur. Ton adresse IP est transmise à ces serveurs. <b>Ton audio ne quitte pas l’appareil</b> – la reconnaissance se fait entièrement sur ton ordinateur.",
-"Laden und transkribieren": "Charger et transcrire"
+"Laden und transkribieren": "Charger et transcrire",
+"Projektordner bestätigen": "Confirmer le dossier du projet",
+"Der Browser verrät nicht, in welchem Ordner „{0}“ liegt. Bitte den Ordner einmal bestätigen – die Auswahl öffnet sich direkt dort. Danach landen automatische Sicherungen und Exporte neben der Projektdatei.": "Le navigateur n’indique pas dans quel dossier se trouve « {0} ». Confirme le dossier une fois – le sélecteur s’ouvre directement là. Les sauvegardes automatiques et les exports iront ensuite à côté du fichier projet.",
+"Ordner bestätigen": "Confirmer le dossier",
+"„{0}“ liegt nicht in diesem Ordner – bitte den Ordner wählen, in dem die Projektdatei liegt": "« {0} » n’est pas dans ce dossier – choisis le dossier qui contient le fichier projet",
+"Projektordner: …/{0}/ – Sicherungen landen jetzt dort": "Dossier du projet : …/{0}/ – les sauvegardes iront là"
 };

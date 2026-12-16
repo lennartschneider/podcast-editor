@@ -26,9 +26,9 @@
 #bAuto.on{color:#4ade80}
 #bAuto.nodir{color:#ff5d5d;background:#2a1717}
 #bAuto .bkt{font-size:12.5px;font-weight:600;white-space:nowrap}#bAuto.on .bkt{font-weight:500}
-#bAuto.warn{color:#f5b942;background:#2a2412}
+#bAuto.warn{color:#ff5d5d;background:#2a1717}/* rot = es wird gerade NICHT gesichert (kein Ordner, kein Zugriff, Fehler) */
 #bAuto.run svg{animation:spin 1s linear infinite}
-#pname{font-weight:600;color:#cfcfd6;max-width:340px;overflow:hidden;white-space:nowrap;cursor:pointer;margin:0 4px 0 6px;display:flex;align-items:center;min-width:0}#pname .pn{overflow:hidden;text-overflow:ellipsis;min-width:40px}#pname .pdir{display:flex;align-items:center;gap:4px;color:#7b7b84;font-weight:500;min-width:0;flex:0 1 auto;cursor:pointer;border-radius:6px}#pname .pdir:hover i{color:#cfcfd6;text-decoration:underline;text-underline-offset:3px}#pname .pdir.ask{color:#f5b942}#pname .pdir.ask:hover i{color:#ffd27a}#pname .pdir i{font-style:normal;overflow:hidden;text-overflow:ellipsis;max-width:150px}#pname .pdir .ic{width:14px;height:14px;flex:none}#pname .pdir .psep{margin:0 5px 0 1px;color:#55555c}
+#pname{font-weight:600;color:#cfcfd6;max-width:340px;overflow:hidden;white-space:nowrap;cursor:pointer;margin:0 4px 0 6px;display:flex;align-items:center;min-width:0}#pname .pn{overflow:hidden;text-overflow:ellipsis;min-width:40px}#pname .pdir{display:flex;align-items:center;gap:4px;color:#7b7b84;font-weight:500;min-width:0;flex:0 1 auto;cursor:pointer;border-radius:6px}#pname .pdir:hover i{color:#cfcfd6;text-decoration:underline;text-underline-offset:3px}#pname .pdir.ask{color:#ff5d5d}#pname .pdir.ask:hover i{color:#ff9a9a}#pname .pdir i{font-style:normal;overflow:hidden;text-overflow:ellipsis;max-width:150px}#pname .pdir .ic{width:14px;height:14px;flex:none}#pname .pdir .psep{margin:0 5px 0 1px;color:#55555c}
 #pname:hover{color:#fff}
 #pname b{color:#f5b942;font-weight:700;margin-left:3px}
 #pname .pnin{font:600 13px Inter,system-ui,sans-serif;color:#fff;background:#1f1f22;border:1px solid #3a3a40;border-radius:8px;padding:3px 8px;width:170px;outline:none}#pname .pnin:focus{border-color:#5b8def}
@@ -202,7 +202,7 @@ body.sideoff #side{display:none}
 #side.sorting .sec>:not(h4){display:none!important}#side.sorting .sec{padding-bottom:4px}
 .sec.sdrag{position:relative;z-index:30;background:#1d1d21;border-radius:12px;box-shadow:0 10px 28px #000a,0 0 0 1px #5b8def66;transition:none!important}body.secdragging,body.secdragging *{cursor:grabbing!important;user-select:none}
 #secBk .bkst{display:none;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:500}#secBk.col .bkst{display:inline-flex}
-#secBk .bkst i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}#secBk .bkst.ok{color:#4ade80}#secBk .bkst.warn{color:#f5b942}#secBk .bkst.bad{color:#ff7b7b}#secBk .bkst.off{color:#6b6b73}
+#secBk .bkst i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}#secBk .bkst.ok{color:#4ade80}#secBk .bkst.warn{color:#ff7b7b}#secBk .bkst.bad{color:#ff7b7b}#secBk .bkst.off{color:#6b6b73}
 #editChips .eg{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#56565e;margin:8px 0 4px 2px}#editChips .eg:first-child{margin-top:0}
 #editChips .er{gap:4px}#editChips .er button{display:inline-flex;align-items:center;gap:6px}#editChips .er button .ic{width:14px;height:14px;flex:none;opacity:.85}
 #hidList{max-height:42vh;overflow:auto;margin:0 -4px;padding:0 4px;scrollbar-width:thin}
@@ -331,9 +331,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261216i"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261216j"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216i"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216j"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -3615,8 +3615,8 @@ function updBkSt(){const e=$('#secBk .bkst');if(!e)return;const no=!window.showD
 function updBk(){updBkIcon();updBkSt();const b=$('#bkDirB');if(!b)return;b.textContent=bkNeed?_t("Zugriff erlauben"):bkDir?'📁 …/'+bkDir.name+'/':_t("Ordner wählen …");b.title=bkDir&&!bkNeed?_tf("Sicherungsordner „{0}“ – den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus · Klick: anderen Ordner wählen",(bkDir.name)):'';b.classList.toggle('on',bkNeed);
   const tm=bkLast?new Date(bkLast).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):null;
   const pb=projBytes(),est=pb?_tf("<br>Je Sicherung ca. <b>{0}</b> · belegt höchstens ca. <b>{1}</b>{2}",(fmtMB(pb)),(!BK.all?fmtMB(pb*(1+BK.ages.length)):_t("unbegrenzt")),(BK.all?' <span class="warn">'+_t("(„alle behalten“ kann die Festplatte füllen)")+'</span>':'')):'';
-  $('#bkInfo').innerHTML=(!bkDir?_t("Wähle einen Ordner – dort landen die Sicherungen als .podcast-Dateien. Derselbe Ordner gilt für den Export, und Speichern/Öffnen starten dort. Empfehlung: der Projektordner der Folge."):bkNeed?_t("<span style=\"color:#f5b942\">Sicherung pausiert: Der Browser braucht nach dem Neustart einmal deine Erlaubnis – „Zugriff erlauben“ klicken.</span>"):
-    (bkErr?_tf("<span style=\"color:#f5b942\">Letzte Sicherung fehlgeschlagen: {0}</span><br>",(esc(bkErr))):'')+(BK.on?(S.projHandle?_tf("Sichert alle {0} Min. (nur bei Änderungen): aktualisiert die Projektdatei „{1}“, die vorherige Fassung bleibt als Backup",(BK.min),(esc(S.projHandle.name))):_tf("Sichert alle {0} Min. (nur bei Änderungen)",(BK.min))):_t("Automatische Sicherung aus"))+(tm?_tf("<br>Letzte Sicherung: <b>{0}</b> ({1} Uhr)",(bkAgo()),(tm)):''))+est}
+  $('#bkInfo').innerHTML=(!bkDir?_t("Wähle einen Ordner – dort landen die Sicherungen als .podcast-Dateien. Derselbe Ordner gilt für den Export, und Speichern/Öffnen starten dort. Empfehlung: der Projektordner der Folge."):bkNeed?_t("<span style=\"color:#ff7b7b\">Sicherung pausiert: Der Browser braucht nach dem Neustart einmal deine Erlaubnis – „Zugriff erlauben“ klicken.</span>"):
+    (bkErr?_tf("<span style=\"color:#ff7b7b\">Letzte Sicherung fehlgeschlagen: {0}</span><br>",(esc(bkErr))):'')+(BK.on?(S.projHandle?_tf("Sichert alle {0} Min. (nur bei Änderungen): aktualisiert die Projektdatei „{1}“, die vorherige Fassung bleibt als Backup",(BK.min),(esc(S.projHandle.name))):_tf("Sichert alle {0} Min. (nur bei Änderungen)",(BK.min))):_t("Automatische Sicherung aus"))+(tm?_tf("<br>Letzte Sicherung: <b>{0}</b> ({1} Uhr)",(bkAgo()),(tm)):''))+est}
 
 /* ============================== Sitzung (Autospeichern) ============================== */
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('audioeditor',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));

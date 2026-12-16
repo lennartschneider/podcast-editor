@@ -1623,5 +1623,15 @@ window.I18N={
 "Sicherung fehlgeschlagen": "Copia fallida",
 "Letzte Sicherung fehlgeschlagen: {0}\nKlick: Menü (jetzt sichern …)": "Última copia fallida: {0}\nClic: menú (copiar ahora …)",
 "<span style=\"color:#f5b942\">Letzte Sicherung fehlgeschlagen: {0}</span><br>": "<span style=\"color:#f5b942\">Última copia fallida: {0}</span><br>",
-"Sichert alle {0} Min. (nur bei Änderungen): aktualisiert die Projektdatei „{1}“, die vorherige Fassung bleibt als Backup": "Copia cada {0} min (solo si hay cambios): actualiza el archivo del proyecto «{1}», la versión anterior se guarda como copia"
+"Sichert alle {0} Min. (nur bei Änderungen): aktualisiert die Projektdatei „{1}“, die vorherige Fassung bleibt als Backup": "Copia cada {0} min (solo si hay cambios): actualiza el archivo del proyecto «{1}», la versión anterior se guarda como copia",
+"Speicherordner „{0}“ – dort liegen Projektdatei, Sicherungen und Exporte. Den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus.": "Carpeta «{0}»: aquí van el archivo del proyecto, las copias y las exportaciones. El navegador no muestra la ruta completa por privacidad.",
+"Alle Spuren werden entfernt. Nicht gespeicherte Änderungen gehen verloren.": "Se eliminarán todas las pistas. Los cambios no guardados se perderán.",
+"Weiter": "Continuar",
+"z. B. Folge 12 – Gast": "p. ej. Episodio 12 – Invitado",
+"In diesem Ordner liegen Projektdatei, automatische Sicherungen und Exporte. Empfehlung: ein eigener Ordner pro Folge.": "Esta carpeta contiene el archivo del proyecto, las copias automáticas y las exportaciones. Recomendado: una carpeta por episodio.",
+"Projekt anlegen": "Crear proyecto",
+"📁 Ordner wählen …": "📁 Elegir carpeta …",
+"„{0}“ gibt es in diesem Ordner schon – beim Speichern wird die Datei ersetzt.": "«{0}» ya existe en esta carpeta: se reemplazará al guardar.",
+"Neues Projekt „{0}“ – wird in …/{1}/ gespeichert": "Nuevo proyecto «{0}»: se guarda en …/{1}/",
+"Neues Projekt „{0}“": "Nuevo proyecto «{0}»"
 };

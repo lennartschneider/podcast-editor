@@ -1620,5 +1620,15 @@ window.I18N={
 "Sicherung fehlgeschlagen": "Échec de la sauvegarde",
 "Letzte Sicherung fehlgeschlagen: {0}\nKlick: Menü (jetzt sichern …)": "Dernière sauvegarde échouée : {0}\nClic : menu (sauvegarder maintenant …)",
 "<span style=\"color:#f5b942\">Letzte Sicherung fehlgeschlagen: {0}</span><br>": "<span style=\"color:#f5b942\">Dernière sauvegarde échouée : {0}</span><br>",
-"Sichert alle {0} Min. (nur bei Änderungen): aktualisiert die Projektdatei „{1}“, die vorherige Fassung bleibt als Backup": "Sauvegarde toutes les {0} min (seulement en cas de modification) : met à jour le fichier projet « {1} », la version précédente est conservée en sauvegarde"
+"Sichert alle {0} Min. (nur bei Änderungen): aktualisiert die Projektdatei „{1}“, die vorherige Fassung bleibt als Backup": "Sauvegarde toutes les {0} min (seulement en cas de modification) : met à jour le fichier projet « {1} », la version précédente est conservée en sauvegarde",
+"Speicherordner „{0}“ – dort liegen Projektdatei, Sicherungen und Exporte. Den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus.": "Dossier « {0} » : fichier projet, sauvegardes et exports y sont enregistrés. Le navigateur ne révèle pas le chemin complet pour des raisons de confidentialité.",
+"Alle Spuren werden entfernt. Nicht gespeicherte Änderungen gehen verloren.": "Toutes les pistes seront supprimées. Les modifications non enregistrées seront perdues.",
+"Weiter": "Continuer",
+"z. B. Folge 12 – Gast": "p. ex. Épisode 12 – Invité",
+"In diesem Ordner liegen Projektdatei, automatische Sicherungen und Exporte. Empfehlung: ein eigener Ordner pro Folge.": "Ce dossier contient le fichier projet, les sauvegardes automatiques et les exports. Recommandé : un dossier par épisode.",
+"Projekt anlegen": "Créer le projet",
+"📁 Ordner wählen …": "📁 Choisir un dossier …",
+"„{0}“ gibt es in diesem Ordner schon – beim Speichern wird die Datei ersetzt.": "« {0} » existe déjà dans ce dossier – il sera remplacé à l’enregistrement.",
+"Neues Projekt „{0}“ – wird in …/{1}/ gespeichert": "Nouveau projet « {0} » – enregistré dans …/{1}/",
+"Neues Projekt „{0}“": "Nouveau projet « {0} »"
 };

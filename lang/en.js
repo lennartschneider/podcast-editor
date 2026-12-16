@@ -1610,5 +1610,16 @@ window.I18N={
 "Sicherung fehlgeschlagen": "Backup failed",
 "Letzte Sicherung fehlgeschlagen: {0}\nKlick: Menü (jetzt sichern …)": "Last backup failed: {0}\nClick: menu (back up now …)",
 "<span style=\"color:#f5b942\">Letzte Sicherung fehlgeschlagen: {0}</span><br>": "<span style=\"color:#f5b942\">Last backup failed: {0}</span><br>",
-"Sichert alle {0} Min. (nur bei Änderungen): aktualisiert die Projektdatei „{1}“, die vorherige Fassung bleibt als Backup": "Backs up every {0} min (only when changed): updates the project file “{1}”, the previous version is kept as a backup"
+"Sichert alle {0} Min. (nur bei Änderungen): aktualisiert die Projektdatei „{1}“, die vorherige Fassung bleibt als Backup": "Backs up every {0} min (only when changed): updates the project file “{1}”, the previous version is kept as a backup",
+"Speicherordner „{0}“ – dort liegen Projektdatei, Sicherungen und Exporte. Den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus.": "Save folder “{0}” – project file, backups and exports go here. The browser doesn’t reveal the full path for privacy reasons.",
+"Alle Spuren werden entfernt. Nicht gespeicherte Änderungen gehen verloren.": "All tracks will be removed. Unsaved changes will be lost.",
+"Weiter": "Continue",
+"Name": "Name",
+"z. B. Folge 12 – Gast": "e.g. Episode 12 – Guest",
+"In diesem Ordner liegen Projektdatei, automatische Sicherungen und Exporte. Empfehlung: ein eigener Ordner pro Folge.": "This folder holds the project file, automatic backups and exports. Recommended: one folder per episode.",
+"Projekt anlegen": "Create project",
+"📁 Ordner wählen …": "📁 Choose folder …",
+"„{0}“ gibt es in diesem Ordner schon – beim Speichern wird die Datei ersetzt.": "“{0}” already exists in this folder – it will be replaced when saving.",
+"Neues Projekt „{0}“ – wird in …/{1}/ gespeichert": "New project “{0}” – saved in …/{1}/",
+"Neues Projekt „{0}“": "New project “{0}”"
 };

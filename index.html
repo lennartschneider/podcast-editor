@@ -28,7 +28,7 @@
 #bAuto .bkt{font-size:12.5px;font-weight:600;white-space:nowrap}#bAuto.on .bkt{font-weight:500}
 #bAuto.warn{color:#f5b942;background:#2a2412}
 #bAuto.run svg{animation:spin 1s linear infinite}
-#pname{font-weight:600;color:#cfcfd6;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:0 4px 0 6px}
+#pname{font-weight:600;color:#cfcfd6;max-width:340px;overflow:hidden;white-space:nowrap;cursor:pointer;margin:0 4px 0 6px;display:flex;align-items:center;min-width:0}#pname .pn{overflow:hidden;text-overflow:ellipsis;min-width:40px}#pname .pdir{display:flex;align-items:center;gap:4px;color:#7b7b84;font-weight:500;min-width:0;flex:0 1 auto;cursor:default}#pname .pdir i{font-style:normal;overflow:hidden;text-overflow:ellipsis;max-width:150px}#pname .pdir .ic{width:14px;height:14px;flex:none}#pname .pdir .psep{margin:0 5px 0 1px;color:#55555c}
 #pname:hover{color:#fff}
 #pname b{color:#f5b942;font-weight:700;margin-left:3px}
 #pname .pnin{font:600 13px Inter,system-ui,sans-serif;color:#fff;background:#1f1f22;border:1px solid #3a3a40;border-radius:8px;padding:3px 8px;width:170px;outline:none}#pname .pnin:focus{border-color:#5b8def}
@@ -331,9 +331,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261215l"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261216a"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261215l"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216a"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -3284,7 +3284,7 @@ async function importAup3(file,wal){if(!editable())return;if(S.tracks.length&&!a
     S.marks=[];S.notes=[];S.subs=[];S.subLink='spk';let nl=0;
     for(const lt of labels)for(const lb of kidsOf(lt,'label')){const a=+lb.attrs.t||0,b=+lb.attrs.t1||a,tx=lb.attrs.title||'';nl++;if(b-a<.001)S.marks.push({id:MID++,a,b:a,text:tx||(_t("Marke")+' ')+nl});else S.notes.push({id:MID++,a,b,text:tx})}
     TKEYS.forEach(sortT);if(S.marks.length)S.lanesOn.marks=true;if(S.notes.length)S.lanesOn.notes=true;lsSet('lanes',S.lanesOn);
-    S.undo=[];S.redo=[];PROJGEN++;S.sel={a:0,b:0};S.focus=null;S.tsel=null;S.projHandle=S.projOld=null;S.projName=file.name.replace(/\.aup3$/i,'');S.sid=null;
+    S.undo=[];S.redo=[];PROJGEN++;S.sel={a:0,b:0};S.focus=null;S.tsel=null;S.projHandle=S.projOld=S.projDir=null;S.projName=file.name.replace(/\.aup3$/i,'');S.sid=null;
     setBusy(false);renderLanes();changed(true);fit();S.dirty=true;updTitle();
     toast(_tf("Audacity-Projekt importiert: {0} {1}{2}{3}{4}",(tracks.length),(tracks.length===1?_t("Spur"):_t("Spuren")),(nl?_tf(", {0} Textmarken",(nl)):''),(prate!==SR?` ${_tf("· von {0} auf {1} Hz umgerechnet",(prate),(SR))}`:''),(warn.size?(' '+_t("· nicht übernommen:")+' ')+[...warn].join(', '):'')),7000)}
   catch(e){console.error(e);setBusy(false);if(e.cancelled)return toast(_t("Audacity-Import abgebrochen"));
@@ -3317,7 +3317,7 @@ const safeName=s=>(s||_t("Export")).replace(/[\\/:*?"<>|]+/g,'_').trim()||_t("Ex
 let exDir=null;
 /* Ein Ordner für alles: Sicherungen, Export und als Startpunkt für Speichern/Öffnen (bkDir, gespeichert als 'bkdir') */
 const homeDir=()=>bkDir||exDir||null,startAt=h=>{const d=h||homeDir();return d?{startIn:d}:{}};
-async function setHomeDir(d){bkDir=exDir=d;bkNeed=false;bkErr="";try{await idb.set('bkdir',d);await idb.set('exdir',d)}catch{}try{updBk()}catch{}}
+async function setHomeDir(d){bkDir=exDir=d;bkNeed=false;bkErr="";try{await idb.set('bkdir',d);await idb.set('exdir',d)}catch{}try{updBk();updTitle()}catch{}}
 const exDirTxt=d=>d?`📁 …/${d.name}/`:_t("Noch kein Ordner");
 async function exCheck(){const h=$('#exExist');if(!h)return;const d=exDir,nm=safeName($('#exName').value)+'.'+($('#exFmt').value.startsWith('mp3')?'mp3':'wav'),each=$('input[name=exT]:checked')?.value==='each';
   let ex=false;if(d&&!each){try{if(await d.queryPermission({mode:'readwrite'})==='granted'){await d.getFileHandle(nm);ex=true}}catch{}}h.style.display=ex?'':'none';if(ex)h.textContent=_tf("„{0}“ gibt es dort schon – Exportieren ersetzt die Datei.",(nm))}
@@ -3373,7 +3373,8 @@ function renameProject(){const pn=$('#pname');if(pn.querySelector('input'))retur
   const fin=ok=>{if(done)return;done=true;const v=inp.value.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
     if(ok&&v!==old){S.projName=v;lsSet('exName',v);if(S.tracks.length){S.dirty=true;scheduleSave()}toast(v?(S.projHandle?_tf("Umbenannt in „{0}“ – die gespeicherte Datei behält ihren Namen, bis du „Speichern unter“ wählst",(v)):_tf("Projekt heißt jetzt „{0}“",(v))):_t("Name zurückgesetzt"),S.projHandle?4500:2200)}inp.remove();updTitle()};
   inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true);inp.onclick=e=>e.stopPropagation()}
-function updTitle(){const n=S.projName||_t("Unbenannt");if($('#pname input'))return;$('#pname').innerHTML=esc(n)+(S.dirty&&S.tracks.length?'<b title="'+_t("Ungespeicherte Änderungen")+'">•</b>':'');document.title=(S.dirty&&S.tracks.length?'• ':'')+(S.projName?S.projName+(' '+_t("– Podcast Editor")):'Podcast Editor')/* Projektname im Tab erst, wenn das Projekt einen hat – sonst nur der App-Name */}
+function updTitle(){const n=S.projName||_t("Unbenannt");if($('#pname input'))return;const fd=homeDir();
+  $('#pname').innerHTML=(fd?`<span class="pdir" title="${esc(_tf("Speicherordner „{0}“ – dort liegen Projektdatei, Sicherungen und Exporte. Den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus.",(fd.name)))}">${I.open}<i>${esc(fd.name)}</i><span class="psep">/</span></span>`:'')+'<span class="pn">'+esc(n)+'</span>'+(S.dirty&&S.tracks.length?'<b title="'+_t("Ungespeicherte Änderungen")+'">•</b>':'');document.title=(S.dirty&&S.tracks.length?'• ':'')+(S.projName?S.projName+(' '+_t("– Podcast Editor")):'Podcast Editor')/* Projektname im Tab erst, wenn das Projekt einen hat – sonst nur der App-Name */}
 /* Projektdatei stückweise schreiben (Kopf, dann jeden Block) – nie das ganze Projekt auf einmal im Speicher */
 async function writeProject(write,onp,only){const order=[],tracks=[];let off=0;
   for(const t of only||S.tracks){tracks.push({id:t.id,name:t.name,off:t.off,vol:t.vol,pan:t.pan,mute:t.mute,solo:t.solo,color:t.color,h:t.h,cuts:t.cuts||[],env:t.env||[],log:t.log||[],org:t.org||null,logCut:!!t.logCut,lock:!!t.lock,umm:t.umm||null,clr:t.clr||[],ch:t.ch.map(s=>{const o={o:off,n:s.length};off+=s.length*4;order.push(s);return o}),
@@ -3387,6 +3388,7 @@ async function writeProject(write,onp,only){const order=[],tracks=[];let off=0;
   await flush();return 16+js.length+off}
 async function projectBlob(){const parts=[];await writeProject(x=>{parts.push(x)});return new Blob(parts,{type:'application/octet-stream'})}
 async function saveProject(as){if(!S.tracks.length)return toast(_t("Noch keine Spuren zum Speichern"));if(S.projSaving)return toast(_t("Das Projekt wird gerade noch gespeichert – bitte kurz warten"));if(R.on||S.busy)return;let h=as?null:S.projHandle,name=(S.projName||safeName(S.tracks[0].name))+PEXT;
+  if(!h&&!as&&S.projDir){try{h=await S.projDir.getFileHandle(name,{create:true})}catch{h=null}}/* beim Anlegen gewählter Ordner */
   /* Speichern unter (und erstes Speichern): einen ORDNER wählen – dort liegen dann Projektdatei, Sicherungen und Exporte zusammen.
      Erst damit startet die automatische Sicherung. Ohne Ordner-Dialog (Firefox/Safari): normaler Speichern-Dialog bzw. Download. */
   let dir=null;
@@ -3462,7 +3464,7 @@ async function openDemo(){if(!editable())return;if(S.tracks.length)return;setBus
     stopAll();S.tracks=tracks;for(const k of TKEYS)S[k]=(d[k]||[]).map(x=>{const{spk,...o}=x;return{...o,id:MID++,text:loc(x.text),...(spk!=null?{tr:tracks[spk].id,trM:true}:{})}});
     /* Ähms schon ausgeblendet (wie „Ähms entfernen“, synchron, von hinten nach vorn) – zeigt die Funktion gleich beim Öffnen */
     for(const[a,b]of(d.hide||[]).slice().sort((x,y)=>y[0]-x[0]))hideRange(ummSet([]),a,b,'umm',.04);
-    S.sel={a:0,b:0};S.subLink='spk';S.undo=[];S.redo=[];PROJGEN++;S.tsel=null;S.focus=tracks[0].id;S.projHandle=S.projOld=null;S.sid=null;S.projName=loc(d.name);for(const k of TKEYS)S.lanesOn[k]=true;
+    S.sel={a:0,b:0};S.subLink='spk';S.undo=[];S.redo=[];PROJGEN++;S.tsel=null;S.focus=tracks[0].id;S.projHandle=S.projOld=S.projDir=null;S.sid=null;S.projName=loc(d.name);for(const k of TKEYS)S.lanesOn[k]=true;
     setBusy(false);renderLanes();changed(true);fit();clearTimeout(saveT);S.dirty=S.dirtyBk=false;updTitle();/* erst sichern, wenn daran etwas geändert wird */
     toast(_t("Beispiel geladen – Leertaste spielt ab. Die Tipps stehen in der Spur „Kommentare“."),6000)}
   catch(e){setBusy(false);console.error(e);toast((_t("Beispiel konnte nicht geladen werden:")+' ')+e.message,5000)}}
@@ -3520,7 +3522,7 @@ function bkKeepMenu(){let m=$('#bkKeepDD');if(m){m.remove();$('#bkKeepB').classL
 document.addEventListener('mousedown',e=>{const m=$('#bkKeepDD');if(m&&!m.contains(e.target)&&!e.target.closest('#bkKeepB')){m.remove();$('#bkKeepB').classList.remove('ds-open')}},true);
 const fmtStamp=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}-${String(d.getMinutes()).padStart(2,'0')}-${String(d.getSeconds()).padStart(2,'0')}`;
 async function bkInit(){if(!window.showDirectoryPicker){$('#bkInfo').textContent=_t("Automatische Sicherung braucht Chrome oder Edge.");$$('#secBk input,#secBk select,#secBk button').forEach(x=>x.disabled=true);return}
-  bkDir=(await idb.get('bkdir'))||null;if(!bkDir){try{const x=await idb.get('exdir');if(x){bkDir=x;await idb.set('bkdir',x)}}catch{}}if(bkDir&&BK.on)bkNeed=!(await bkPerm(false));$('#bkOn').checked=BK.on;$('#bkMin').value=String(BK.min);updKeepBtn();bkSchedule();updBk()}
+  bkDir=(await idb.get('bkdir'))||null;if(!bkDir){try{const x=await idb.get('exdir');if(x){bkDir=x;await idb.set('bkdir',x)}}catch{}}if(bkDir&&BK.on)bkNeed=!(await bkPerm(false));$('#bkOn').checked=BK.on;$('#bkMin').value=String(BK.min);updKeepBtn();bkSchedule();updBk();updTitle()}
 async function bkPick(){if(S.tracks.length&&window.showDirectoryPicker)return saveProject(true);try{await setHomeDir(await showDirectoryPicker({id:'ae-backup',mode:'readwrite',...(bkDir?{startIn:bkDir}:{})}));BK.on=true;$('#bkOn').checked=true;saveBk();bkSchedule();updBk();toast((_t("Sicherungsordner:")+' ')+bkDir.name);S.dirtyBk=true;runBackup(false)}catch(e){if(e.name!=='AbortError')toast(e.message);updBk()}}
 async function bkPerm(ask){if(!bkDir)return false;try{let p=await bkDir.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await bkDir.requestPermission({mode:'readwrite'});if(p!=='granted')return false;
   const m=S.projHandle;if(m&&m.kind==='file'){let q=await m.queryPermission({mode:'readwrite'});if(q!=='granted'&&ask)q=await m.requestPermission({mode:'readwrite'});if(q!=='granted')return false}return true}catch{return false}}
@@ -3534,6 +3536,7 @@ async function runBackup(manual){if(bkBusy){if(manual)toast(_t("Eine Sicherung l
   if(!await bkPerm(manual)){bkNeed=true;updBk();return}bkNeed=false;
   /* Ist das Projekt schon gespeichert (Hauptdatei), wird DIESE aktualisiert – die bisherige Fassung wandert vorher als „… Backup <Zeit>“ in den Sicherungsordner.
      Noch nie gespeichert: nur eine Sicherungsdatei mit dem aktuellen Stand */
+  if(!S.projHandle&&S.projDir&&S.projName){try{if(await S.projDir.isSameEntry(bkDir)){S.projHandle=await bkDir.getFileHandle(safeName(S.projName)+PEXT,{create:true});S.projDir=null;rpAdd(S.projHandle)}}catch{}}/* Projekt aus „Neues Projekt“: Hauptdatei jetzt anlegen */
   const main=S.projHandle&&S.projHandle.kind==='file'?S.projHandle:null;let useMain=false;
   if(main){try{let q=await main.queryPermission({mode:'readwrite'});if(q!=='granted'&&manual)q=await main.requestPermission({mode:'readwrite'});useMain=q==='granted'}catch{}}
   $('#bAuto').classList.add('run');bkBusy=true;const base=safeName(S.projName||_t("Unbenannt"))+(' '+_t("Backup")+' ');let nm=base+fmtStamp(new Date())+PEXT,w=null,made=false,mainOk=false;
@@ -3674,10 +3677,27 @@ async function restoreSession(sid){if(S.tracks.length)return;setBusy(true,_t("St
         t.hid=(t.hid||[]).filter(h=>h.seg&&h.seg.length)}
       else if(t.chIds){t.ch=[];for(const id of t.chIds){const a=await idb.get(id);if(!a)throw new Error(_t("Audiodaten fehlen"));t.ch.push(a)}delete t.chIds}}
     for(const t of d.tracks){if(d.sr!==SR){t.ch=await resample(t.ch,d.sr,SR);for(const h of t.hid||[])h.seg=await resample(h.seg,d.sr,SR)}t.ch=t.ch.map(sq);for(const h of t.hid||[])h.seg=h.seg.map(sq)}S.tracks=d.tracks.map(t=>({...t,sel:false}));TID=Math.max(d.tid||1,...S.tracks.map(t=>t.id+1));S.sel=d.sel||{a:0,b:0};S.view=d.view||S.view;S.undo=[];S.redo=[];PROJGEN++;S.projName=d.projName||'';S.subLink=d.subLink||'spk';for(const k of TKEYS){S[k]=(d[k]||[]).map(x=>({...x}));sortT(k)}MID=Math.max(d.mid||1,...TKEYS.flatMap(k=>S[k].map(x=>x.id+1)));
-    S.sid=sid;S.projHandle=S.projOld=null;setBusy(false);changed(true);S.dirty=false;updTitle();
+    S.sid=sid;S.projHandle=S.projOld=S.projDir=null;setBusy(false);changed(true);S.dirty=false;updTitle();
     if(miss)toast(_tf("Sitzung wiederhergestellt – aber ca. {0} Audio fehlten im Browser-Speicher und wurden durch Stille ersetzt{1}. Bitte prüfen und als .podcast sichern.",(fmtShort(miss/SR/Math.max(1,d.tracks.reduce((n,t)=>n+t.ch.length,0)))),(guess?' '+_t("(Länge geschätzt – Zeiten können verschoben sein)"):'')),12000);
     else toast(_t("Sitzung „")+(S.projName||sesName())+'“ wiederhergestellt')}catch(e){setBusy(false);toast((_t("Wiederherstellen fehlgeschlagen:")+' ')+e.message)}}
-async function newProject(){if(!S.tracks.length)return;if(!await confirmBox(_t("Neues Projekt?"),_t("Alle Spuren werden entfernt. Nicht exportierte Arbeit geht verloren."),_t("Leeren")))return;stopAll();S.tracks=[];S.undo=[];S.redo=[];PROJGEN++;S.clip=null;S.noise=null;S.sel={a:0,b:0};S.marks=[];S.notes=[];S.subs=[];S.subLink='spk';S.tsel=null;S.subPend=null;S.projName='';S.projHandle=S.projOld=null;S.focus=null;S.view={t0:0,pps:60};S.sid=null;changed(true)}
+/* Neues Projekt: Name und Speicherordner gleich zu Beginn festlegen – die Projektdatei entsteht dort beim ersten Speichern bzw. der ersten automatischen Sicherung */
+async function newProject(){if(S.tracks.length&&S.dirty&&!await confirmBox(_t("Neues Projekt?"),_t("Alle Spuren werden entfernt. Nicht gespeicherte Änderungen gehen verloren."),_t("Weiter")))return;
+  const has=!!window.showDirectoryPicker;let dir=has?homeDir():null;
+  modal(`<h3>${_t("Neues Projekt")}</h3><div class="fld"><label>${_t("Name")}</label><input id="npN" style="width:100%" placeholder="${esc(_t("z. B. Folge 12 – Gast"))}" spellcheck="false"></div>`+
+    (has?`<div class="fld"><label>${_t("Speicherort")}</label><div style="display:flex;gap:8px;align-items:center"><button id="npD" style="flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></button></div>
+      <div class="hint" style="font-size:12.5px;margin-top:6px">${_t("In diesem Ordner liegen Projektdatei, automatische Sicherungen und Exporte. Empfehlung: ein eigener Ordner pro Folge.")}</div><div id="npW" class="hint" style="font-size:12.5px;margin-top:4px;color:#f5b942"></div></div>`:'')+
+    `<div class="btns"><button id="npC">${_t("Abbrechen")}</button><button class="primary" id="npY">${_t("Projekt anlegen")}</button></div>`);
+  const nI=$('#npN'),clean=v=>v.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+  const upd=async()=>{const b=$('#npD');if(!b)return;b.textContent=dir?'📁 …/'+dir.name+'/':_t("📁 Ordner wählen …");let w='';const n=clean(nI.value);
+    if(dir&&n){try{await dir.getFileHandle(n+PEXT);w=_tf("„{0}“ gibt es in diesem Ordner schon – beim Speichern wird die Datei ersetzt.",(n+PEXT))}catch{}}$('#npW').textContent=w};
+  nI.oninput=upd;upd();setTimeout(()=>nI.focus(),30);
+  if(has)$('#npD').onclick=async()=>{try{dir=await showDirectoryPicker({id:'ae-backup',mode:'readwrite',...startAt()});upd()}catch(e){if(e.name!=='AbortError')toast(e.message)}};
+  const ok=await new Promise(res=>{$('#npC').onclick=()=>res(false);$('#npY').onclick=()=>res(true);nI.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')res(true);else if(e.key==='Escape')res(false)}});
+  const name=clean(nI.value);closeModal();if(!ok)return;
+  if(dir&&has){try{let q=await dir.queryPermission({mode:'readwrite'});if(q!=='granted')q=await dir.requestPermission({mode:'readwrite'});if(q!=='granted')dir=null}catch{dir=null}}
+  stopAll();S.tracks=[];S.undo=[];S.redo=[];PROJGEN++;S.clip=null;S.noise=null;S.sel={a:0,b:0};S.marks=[];S.notes=[];S.subs=[];S.subLink='spk';S.tsel=null;S.subPend=null;S.projName=name;S.projHandle=S.projOld=null;S.projDir=dir;S.focus=null;S.view={t0:0,pps:60};S.sid=null;
+  if(name)lsSet('exName',name);if(dir)await setHomeDir(dir);changed(true);S.dirty=false;updTitle();
+  toast(dir?_tf("Neues Projekt „{0}“ – wird in …/{1}/ gespeichert",(name||_t("Unbenannt")),(dir.name)):_tf("Neues Projekt „{0}“",(name||_t("Unbenannt"))),3500)}
 
 /* ============================== UI-Allgemein ============================== */
 function setStatus(s){$('#status').textContent=s}
@@ -3877,7 +3897,7 @@ $$('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',I[e.dataset.i]));
 $('#bImport').onclick=$('#wImport').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{importFiles(e.target.files);e.target.value=''};
 $('#bNew').onclick=newProject;$('#bPlay').onclick=togglePlay;$('#bPause').onclick=togglePause;$('#bStop').onclick=()=>{if(R.starting)R.cancel=true;else if(R.on)stopRec();else stopAll()};
-$('#bAuto').onclick=bkMenu;hoverMenu($('#bSync'),syncMenu);$('#bOpen').onclick=()=>{hoverMenuClose(true);openProjectPicker()};hoverMenu($('#bOpen'),openMenu);$('#bSave').onclick=()=>{hoverMenuClose(true);saveProject(false)};hoverMenu($('#bSave'),saveMenu);$('#pname').onclick=renameProject;$('#bEnv').onclick=toggleEnv;
+$('#bAuto').onclick=bkMenu;hoverMenu($('#bSync'),syncMenu);$('#bOpen').onclick=()=>{hoverMenuClose(true);openProjectPicker()};hoverMenu($('#bOpen'),openMenu);$('#bSave').onclick=()=>{hoverMenuClose(true);saveProject(false)};hoverMenu($('#bSave'),saveMenu);$('#pname').onclick=e=>{if(e.target.closest('.pdir'))return;renameProject()};$('#bEnv').onclick=toggleEnv;
 $('#bRec').onclick=toggleRec;$('#wEmpty').onclick=()=>{addTrack();toast(_t("Leeres Projekt – jetzt aufnehmen (R), Dateien hineinziehen, einfügen (Strg+V) oder Kapitel/Untertitel anlegen"),5000)};$('#bStart').onclick=()=>moveCur(0);$('#bEnd').onclick=()=>moveCur(projDur());
 $('#bLoop').onclick=()=>{S.loop=!S.loop;updTransport()};$('#bSync').onclick=toggleSync;$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
 $('#bZIn').onclick=()=>zoomAt(1.6);$('#bZOut').onclick=()=>zoomAt(1/1.6);$('#bFit').onclick=fit;$('#bZSel').onclick=zoomSel;$('#bHelp').onclick=showHelp;$('#bExport').onclick=openExport;$('#bAddTrack').onclick=addTrackMenu;

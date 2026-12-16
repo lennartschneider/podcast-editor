@@ -331,9 +331,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261216a"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261216b"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216a"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216b"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -960,7 +960,7 @@ let workletP;
 const loadWorklet=()=>workletP||(workletP=AC.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'application/javascript'}))).catch(e=>{workletP=null;throw e}));
 async function getStream(){if(!navigator.mediaDevices?.getUserMedia)throw new Error(_t("Mikrofonzugriff nur über http://localhost (Start.bat) oder https möglich"));
   const c={echoCancellation:cfg.ec,noiseSuppression:cfg.ns,autoGainControl:cfg.agc,channelCount:{ideal:+cfg.recCh}};if(cfg.inDev)c.deviceId={exact:cfg.inDev};
-  try{return await navigator.mediaDevices.getUserMedia({audio:c})}catch(e){if(e.name==='OverconstrainedError'&&cfg.inDev){delete c.deviceId;return navigator.mediaDevices.getUserMedia({audio:c})}throw e}}
+  try{return await navigator.mediaDevices.getUserMedia({audio:c})}catch(e){if((e.name==='OverconstrainedError'||e.name==='NotFoundError')&&cfg.inDev){delete c.deviceId;return navigator.mediaDevices.getUserMedia({audio:c})}throw e}}
 async function toggleRec(){if(R.on)return stopRec();if(R.starting){R.cancel=true;return}if(S.busy)return;stopAll();
   let stream;R.starting=true;R.cancel=false;updTransport();setStatus(_t("Warte auf Mikrofon … (nochmal R/Esc = abbrechen)"));
   try{await AC.resume();await loadWorklet();stream=await getStream()}catch(e){R.starting=false;updTransport();setStatus(_t("Bereit"));return toast((_t("Aufnahme nicht möglich:")+' ')+(e.name==='NotAllowedError'?_t("Mikrofonzugriff verweigert"):e.message||e.name),4500)}
@@ -979,14 +979,26 @@ async function toggleRec(){if(R.on)return stopRec();if(R.starting){R.cancel=true
   node.port.onmessage=e=>{const d=e.data;if(d==='done'){R.flushed&&R.flushed();return}if(!R.on||R.t!==t||R.stopped)return;
     for(let c=0;c<nch;c++){const g=G[c],x=d[c];if(g.n+x.length>g.a.length){const z=new Float32Array(Math.max(g.a.length*2,g.n+x.length));z.set(g.a.subarray(0,g.n));g.a=z}g.a.set(x,g.n);g.n+=x.length}
     t.ch=G.map(g=>Seq.from(g.a.subarray(0,g.n)));const now=performance.now();if(now-R.last>90){R.last=now;drawTrack(t);drawHbar();drawRuler();updRows()}};
-  changed(true);updTransport();setStatus(_t("● Aufnahme läuft – Leertaste oder R zum Beenden"));requestAnimationFrame(tick)}
-async function stopRec(){if(!R.on||R.stopping)return;R.stopping=true;const{t,G,node,src,stream,sink}=R;
+  changed(true);updTransport();setStatus(_t("● Aufnahme läuft – Leertaste oder R zum Beenden"));requestAnimationFrame(tick);recWatch(t,stream)}
+/* Aufnahme-Wächter: Kommt vom Mikrofon nichts an (typisch nach dem Anschließen/Wechseln eines Geräts), erst selbst reparieren –
+   sonst nicht stumm „Stopp“ anzeigen, sondern abbrechen und sagen, was los ist */
+function recWatch(t,stream){const tr=stream.getAudioTracks()[0],st=performance.now();let fixed=false,warned=false;
+  const end=msg=>{clearInterval(R.wd);R.wd=null;if(R.on&&R.t===t)stopRec().then(()=>toast(msg,8000))};
+  if(tr)tr.addEventListener('ended',()=>end(_t("Das Mikrofon wurde getrennt – Aufnahme beendet. Bisher Aufgenommenes bleibt erhalten.")));
+  clearInterval(R.wd);R.wd=setInterval(async()=>{if(!R.on||R.t!==t||R.stopping){clearInterval(R.wd);R.wd=null;return}const el=performance.now()-st,n=R.G[0].n;
+    if(AC.state!=='running'){try{await AC.resume()}catch{}}
+    /* Audio-Verarbeitung hängt (z. B. Ausgabegerät weg): Ausgabe neu öffnen, das startet die Verarbeitung wieder */
+    if(n===0&&el>1500&&!fixed){fixed=true;try{if(typeof AC.setSinkId==='function')await AC.setSinkId(cfg.outDev||'')}catch{try{await AC.setSinkId('')}catch{}}try{await AC.resume()}catch{}}
+    if(n===0&&el>4500)return end(_t("Vom Mikrofon kommen keine Daten – Aufnahme abgebrochen. Häufig nach dem Anschließen eines neuen Geräts: unten beim Mikrofon-Symbol das richtige Gerät wählen oder die Seite neu laden."));
+    if(!warned&&n>SR*2&&el<15000){const a=R.G[0].a;let mx=0;for(let i=n-SR*2;i<n;i++){const v=Math.abs(a[i]);if(v>mx)mx=v}
+      if(mx===0){warned=true;toast(_t("Das Mikrofon liefert nur Stille – ist das richtige Gerät gewählt? (unten beim Mikrofon-Symbol)"),8000)}}},500)}
+async function stopRec(){if(!R.on||R.stopping)return;R.stopping=true;clearInterval(R.wd);R.wd=null;const{t,G,node,src,stream,sink}=R;
   /* Rest aus dem Puffer holen, dann den Aufnahme-Baustein endgültig beenden (getrennt würde er sonst weiter Stille liefern) */
   await new Promise(res=>{R.flushed=res;node.port.postMessage('flush');setTimeout(res,400)});R.stopped=true;node.port.postMessage('stop');node.port.onmessage=null;R.on=false;R.stopping=false;
   try{src.disconnect();node.disconnect();sink.disconnect()}catch{}stream.getTracks().forEach(x=>x.stop());stopPlay();
   let chs=G.map(g=>g.a.slice(0,g.n));if(t.off<0){const drop=Math.min(chs[0].length,Math.round(-t.off*SR));chs=chs.map(a=>a.slice(drop));t.off=0}
   t.ch=chs.map(sq);delete t.rec;setStatus(_t("Bereit"));
-  if(!tLen(t)){S.tracks=S.tracks.filter(x=>x!==t);S.undo.pop();toast(_t("Keine Audiodaten empfangen – Mikrofon prüfen"))}else toast((_t("Aufnahme beendet ·")+' ')+fmtT(tLen(t)/SR));
+  if(!tLen(t)){S.tracks=S.tracks.filter(x=>x!==t);S.undo.pop();toast(_t("Keine Audiodaten empfangen – Mikrofon prüfen"),5000)}else toast((_t("Aufnahme beendet ·")+' ')+fmtT(tLen(t)/SR));
   updTransport();changed(true)}
 
 /* ============================== Geräte ============================== */
@@ -3941,7 +3953,7 @@ $('#bTone').onclick=testTone;
 $('#bPerm').onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());await refreshDevices();if(cfg.outDev)setOutput(cfg.outDev,true)}catch(e){toast((_t("Zugriff verweigert:")+' ')+e.message)}};
 $('#recCh').value=String(cfg.recCh);$('#recCh').onchange=e=>{cfg.recCh=+e.target.value;saveCfg()};
 [['recPlay','recPlay'],['recEc','ec'],['recNs','ns'],['recAgc','agc']].forEach(([id,k])=>{const c=$('#'+id);c.checked=!!cfg[k];c.onchange=()=>{cfg[k]=c.checked;saveCfg()}});
-navigator.mediaDevices?.addEventListener?.('devicechange',refreshDevices);
+navigator.mediaDevices?.addEventListener?.('devicechange',async()=>{await refreshDevices();if(cfg.inDev&&$('#selIn').value!==cfg.inDev&&!window.__inGone){window.__inGone=1;toast(_t("Das gewählte Mikrofon ist nicht mehr da – die Aufnahme nutzt jetzt das Standard-Mikrofon"),5000)}else if($('#selIn').value===cfg.inDev)window.__inGone=0});
 /* Seitenleiste & einklappbare Abschnitte */
 function toggleSide(force){const off=force!=null?!force:!document.body.classList.contains('sideoff');document.body.classList.toggle('sideoff',off);$('#bSide').classList.toggle('on',!off);lsSet('sideoff',off);clampView();invalidate()}
 $('#bSide').onclick=()=>toggleSide();

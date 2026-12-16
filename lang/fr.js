@@ -1630,5 +1630,9 @@ window.I18N={
 "📁 Ordner wählen …": "📁 Choisir un dossier …",
 "„{0}“ gibt es in diesem Ordner schon – beim Speichern wird die Datei ersetzt.": "« {0} » existe déjà dans ce dossier – il sera remplacé à l’enregistrement.",
 "Neues Projekt „{0}“ – wird in …/{1}/ gespeichert": "Nouveau projet « {0} » – enregistré dans …/{1}/",
-"Neues Projekt „{0}“": "Nouveau projet « {0} »"
+"Neues Projekt „{0}“": "Nouveau projet « {0} »",
+"Das Mikrofon wurde getrennt – Aufnahme beendet. Bisher Aufgenommenes bleibt erhalten.": "Le micro a été débranché – enregistrement arrêté. Ce qui a été enregistré est conservé.",
+"Vom Mikrofon kommen keine Daten – Aufnahme abgebrochen. Häufig nach dem Anschließen eines neuen Geräts: unten beim Mikrofon-Symbol das richtige Gerät wählen oder die Seite neu laden.": "Aucune donnée ne vient du micro – enregistrement annulé. Fréquent après avoir branché un nouvel appareil : choisissez le bon via l’icône micro en bas ou rechargez la page.",
+"Das Mikrofon liefert nur Stille – ist das richtige Gerät gewählt? (unten beim Mikrofon-Symbol)": "Le micro ne fournit que du silence – le bon appareil est-il choisi ? (icône micro en bas)",
+"Das gewählte Mikrofon ist nicht mehr da – die Aufnahme nutzt jetzt das Standard-Mikrofon": "Le micro choisi n’est plus là – l’enregistrement utilise maintenant le micro par défaut"
 };

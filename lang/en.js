@@ -1621,5 +1621,9 @@ window.I18N={
 "📁 Ordner wählen …": "📁 Choose folder …",
 "„{0}“ gibt es in diesem Ordner schon – beim Speichern wird die Datei ersetzt.": "“{0}” already exists in this folder – it will be replaced when saving.",
 "Neues Projekt „{0}“ – wird in …/{1}/ gespeichert": "New project “{0}” – saved in …/{1}/",
-"Neues Projekt „{0}“": "New project “{0}”"
+"Neues Projekt „{0}“": "New project “{0}”",
+"Das Mikrofon wurde getrennt – Aufnahme beendet. Bisher Aufgenommenes bleibt erhalten.": "The microphone was disconnected – recording stopped. Everything recorded so far is kept.",
+"Vom Mikrofon kommen keine Daten – Aufnahme abgebrochen. Häufig nach dem Anschließen eines neuen Geräts: unten beim Mikrofon-Symbol das richtige Gerät wählen oder die Seite neu laden.": "No data is coming from the microphone – recording cancelled. This often happens after plugging in a new device: choose the right one via the microphone icon at the bottom, or reload the page.",
+"Das Mikrofon liefert nur Stille – ist das richtige Gerät gewählt? (unten beim Mikrofon-Symbol)": "The microphone is only delivering silence – is the right device selected? (microphone icon at the bottom)",
+"Das gewählte Mikrofon ist nicht mehr da – die Aufnahme nutzt jetzt das Standard-Mikrofon": "The selected microphone is gone – recording now uses the default microphone"
 };

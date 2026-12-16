@@ -1633,5 +1633,9 @@ window.I18N={
 "📁 Ordner wählen …": "📁 Elegir carpeta …",
 "„{0}“ gibt es in diesem Ordner schon – beim Speichern wird die Datei ersetzt.": "«{0}» ya existe en esta carpeta: se reemplazará al guardar.",
 "Neues Projekt „{0}“ – wird in …/{1}/ gespeichert": "Nuevo proyecto «{0}»: se guarda en …/{1}/",
-"Neues Projekt „{0}“": "Nuevo proyecto «{0}»"
+"Neues Projekt „{0}“": "Nuevo proyecto «{0}»",
+"Das Mikrofon wurde getrennt – Aufnahme beendet. Bisher Aufgenommenes bleibt erhalten.": "Se desconectó el micrófono: grabación detenida. Lo grabado hasta ahora se conserva.",
+"Vom Mikrofon kommen keine Daten – Aufnahme abgebrochen. Häufig nach dem Anschließen eines neuen Geräts: unten beim Mikrofon-Symbol das richtige Gerät wählen oder die Seite neu laden.": "No llegan datos del micrófono: grabación cancelada. Suele pasar al conectar un dispositivo nuevo: elige el correcto en el icono del micrófono abajo o recarga la página.",
+"Das Mikrofon liefert nur Stille – ist das richtige Gerät gewählt? (unten beim Mikrofon-Symbol)": "El micrófono solo entrega silencio: ¿está elegido el dispositivo correcto? (icono del micrófono abajo)",
+"Das gewählte Mikrofon ist nicht mehr da – die Aufnahme nutzt jetzt das Standard-Mikrofon": "El micrófono elegido ya no está: la grabación usa ahora el micrófono predeterminado"
 };

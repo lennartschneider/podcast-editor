@@ -1635,7 +1635,7 @@ window.I18N={
 "Vom Mikrofon kommen keine Daten – Aufnahme abgebrochen. Häufig nach dem Anschließen eines neuen Geräts: unten beim Mikrofon-Symbol das richtige Gerät wählen oder die Seite neu laden.": "Aucune donnée ne vient du micro – enregistrement annulé. Fréquent après avoir branché un nouvel appareil : choisissez le bon via l’icône micro en bas ou rechargez la page.",
 "Das Mikrofon liefert nur Stille – ist das richtige Gerät gewählt? (unten beim Mikrofon-Symbol)": "Le micro ne fournit que du silence – le bon appareil est-il choisi ? (icône micro en bas)",
 "Das gewählte Mikrofon ist nicht mehr da – die Aufnahme nutzt jetzt das Standard-Mikrofon": "Le micro choisi n’est plus là – l’enregistrement utilise maintenant le micro par défaut",
-"Speicherort wählen": "Choisir l’emplacement",
+"Speicherort wählen": "Choisir un dossier",
 "Noch nicht gesichert": "Pas encore sauvegardé",
 "Dieses Projekt hat noch keinen Speicherort – es wird nicht automatisch gesichert. Klick: Ordner wählen": "Ce projet n’a pas encore d’emplacement – il n’est pas sauvegardé automatiquement. Clic : choisir un dossier",
 "Speicherordner „{0}“ – dort liegen Projektdatei, Sicherungen und Exporte. Klick: anderen Ordner wählen. (Den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus.)": "Dossier « {0} » : fichier projet, sauvegardes et exports y sont enregistrés. Clic : choisir un autre dossier. (Le navigateur ne révèle pas le chemin complet pour des raisons de confidentialité.)",

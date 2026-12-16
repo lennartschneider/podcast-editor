@@ -1638,7 +1638,7 @@ window.I18N={
 "Vom Mikrofon kommen keine Daten – Aufnahme abgebrochen. Häufig nach dem Anschließen eines neuen Geräts: unten beim Mikrofon-Symbol das richtige Gerät wählen oder die Seite neu laden.": "No llegan datos del micrófono: grabación cancelada. Suele pasar al conectar un dispositivo nuevo: elige el correcto en el icono del micrófono abajo o recarga la página.",
 "Das Mikrofon liefert nur Stille – ist das richtige Gerät gewählt? (unten beim Mikrofon-Symbol)": "El micrófono solo entrega silencio: ¿está elegido el dispositivo correcto? (icono del micrófono abajo)",
 "Das gewählte Mikrofon ist nicht mehr da – die Aufnahme nutzt jetzt das Standard-Mikrofon": "El micrófono elegido ya no está: la grabación usa ahora el micrófono predeterminado",
-"Speicherort wählen": "Elegir ubicación",
+"Speicherort wählen": "Elegir carpeta",
 "Noch nicht gesichert": "Aún sin copia",
 "Dieses Projekt hat noch keinen Speicherort – es wird nicht automatisch gesichert. Klick: Ordner wählen": "Este proyecto aún no tiene ubicación: no se copia automáticamente. Clic: elegir carpeta",
 "Speicherordner „{0}“ – dort liegen Projektdatei, Sicherungen und Exporte. Klick: anderen Ordner wählen. (Den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus.)": "Carpeta «{0}»: aquí van el archivo del proyecto, las copias y las exportaciones. Clic: elegir otra carpeta. (El navegador no muestra la ruta completa por privacidad.)",

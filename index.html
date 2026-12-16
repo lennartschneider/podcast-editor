@@ -331,9 +331,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261216f"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261216i"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216f"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216i"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -342,9 +342,9 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
     <button id="bImport" class="ib" data-i="import" title="Importieren (Strg+O): Audio, Spuren aus .podcast-Dateien, Audacity-Projekte (.aup3), Untertitel" aria-label="Importieren"></button>
     <button id="bNew" class="ib" data-i="new" title="Neues Projekt"></button>
     <button id="bOpen" class="ib" data-i="open" aria-label="Projekt öffnen – Maus darauf halten: zuletzt verwendete Projekte"></button>
-    <span id="pname" title="Klick: Projekt umbenennen"></span>
     <button id="bSave" class="ib" data-i="save" aria-label="Speichern (Strg+S) – Maus darauf halten: weitere Optionen"></button>
     <button id="bAuto" class="ib" data-i="autobk" title="Automatische Sicherung" aria-label="Automatische Sicherung"></button>
+    <span id="pname" title="Klick: Projekt umbenennen"></span>
     <span class="sp"></span>
     <button id="bEnv" class="ib" data-i="envi" title="Hüllkurve (H): Punkte setzen und ziehen · im markierten Bereich ziehen = Passage lauter/leiser">Hüllkurve</button>
     <button id="bSync" class="ib" data-i="link" aria-label="Spuren synchron halten (Y) – Maus darauf halten: Spuren auswählen">Sync</button>
@@ -3592,7 +3592,7 @@ const bkNoLoc=()=>BK.on&&!!window.showDirectoryPicker&&!S.projDir&&S.tracks.some
 function updBkIcon(){const a=$('#bAuto');if(!a)return;const nl=bkNoLoc();const tm=bkLast?new Date(bkLast).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):null;
   const saved=!!S.projHandle&&!S.dirty;a.classList.toggle('on',BK.on&&!!S.projDir&&!bkNeed&&!bkErr&&!nl&&(!!bkLast||saved));a.classList.toggle('warn',(nl||BK.on&&(bkNeed||!!bkErr)&&!!bkDir)&&!!window.showDirectoryPicker);a.classList.toggle('nodir',(!BK.on||!bkDir&&!nl)&&!!window.showDirectoryPicker);/* rot: keine Sicherung aktiv (aus oder noch kein Ordner) */
   /* Text neben dem Symbol: aus → Hinweis, aktiv → wie lange die letzte Sicherung her ist */
-  {const has=!!window.showDirectoryPicker,off=(!bkDir||!BK.on)&&has,ago=bkAgo(),txt=!has?'':nl?_t("Speicherort wählen"):off?_t("Keine automatische Sicherung"):bkNeed?_t("Zugriff erlauben"):bkErr?_t("Sicherung fehlgeschlagen"):ago?ago.charAt(0).toUpperCase()+ago.slice(1):saved?_t("Gespeichert"):S.tracks.some(t=>tLen(t))?_t("Noch nicht gesichert"):_t("Sicherung aktiv");
+  {const has=!!window.showDirectoryPicker,off=(!bkDir||!BK.on)&&has,ago=bkAgo(),txt=!has||nl?'':off?_t("Keine automatische Sicherung"):bkNeed?_t("Zugriff erlauben"):bkErr?_t("Sicherung fehlgeschlagen"):ago?ago.charAt(0).toUpperCase()+ago.slice(1):saved?_t("Gespeichert"):S.tracks.some(t=>tLen(t))?_t("Noch nicht gesichert"):_t("Sicherung aktiv");
    let l=a.querySelector('.bkt');if(txt&&!l){l=el('span','bkt');a.append(l)}if(l){if(txt)l.textContent=txt;else l.remove()}}
   a.title=!window.showDirectoryPicker?_t("Automatische Sicherung: braucht Chrome oder Edge"):nl?_t("Dieses Projekt hat noch keinen Speicherort – es wird nicht automatisch gesichert. Klick: Ordner wählen"):!bkDir?(BK.on?_t("Automatische Sicherung wartet auf einen Ordner – sie startet, sobald du das Projekt mit „Speichern unter“ in einem Ordner speicherst · Klick: Menü"):_t("Automatische Sicherung aus – Klick: Menü (Ordner wählen und einschalten)")):bkNeed?_t("Sicherung pausiert – Klick: Menü (Zugriff erlauben, jetzt sichern …)"):bkErr?_tf("Letzte Sicherung fehlgeschlagen: {0}\nKlick: Menü (jetzt sichern …)",(bkErr)):
     BK.on?_tf("Automatische Sicherung aktiv: alle {0} Min. nach „{1}“{2}\nKlick: Jetzt sichern · deaktivieren",(BK.min),(bkDir.name),(tm?' · '+_t("letzte")+' '+bkAgo()+' ('+tm+(' '+_t("Uhr)")):'')):_tf("Automatische Sicherung aus (Ordner „{0}“)\nKlick: aktivieren · jetzt sichern",(bkDir.name))}

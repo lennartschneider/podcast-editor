@@ -28,7 +28,7 @@
 #bAuto .bkt{font-size:12.5px;font-weight:600;white-space:nowrap}#bAuto.on .bkt{font-weight:500}
 #bAuto.warn{color:#f5b942;background:#2a2412}
 #bAuto.run svg{animation:spin 1s linear infinite}
-#pname{font-weight:600;color:#cfcfd6;max-width:340px;overflow:hidden;white-space:nowrap;cursor:pointer;margin:0 4px 0 6px;display:flex;align-items:center;min-width:0}#pname .pn{overflow:hidden;text-overflow:ellipsis;min-width:40px}#pname .pdir{display:flex;align-items:center;gap:4px;color:#7b7b84;font-weight:500;min-width:0;flex:0 1 auto;cursor:default}#pname .pdir i{font-style:normal;overflow:hidden;text-overflow:ellipsis;max-width:150px}#pname .pdir .ic{width:14px;height:14px;flex:none}#pname .pdir .psep{margin:0 5px 0 1px;color:#55555c}
+#pname{font-weight:600;color:#cfcfd6;max-width:340px;overflow:hidden;white-space:nowrap;cursor:pointer;margin:0 4px 0 6px;display:flex;align-items:center;min-width:0}#pname .pn{overflow:hidden;text-overflow:ellipsis;min-width:40px}#pname .pdir{display:flex;align-items:center;gap:4px;color:#7b7b84;font-weight:500;min-width:0;flex:0 1 auto;cursor:pointer;border-radius:6px}#pname .pdir:hover i{color:#cfcfd6;text-decoration:underline;text-underline-offset:3px}#pname .pdir.ask{color:#f5b942}#pname .pdir.ask:hover i{color:#ffd27a}#pname .pdir i{font-style:normal;overflow:hidden;text-overflow:ellipsis;max-width:150px}#pname .pdir .ic{width:14px;height:14px;flex:none}#pname .pdir .psep{margin:0 5px 0 1px;color:#55555c}
 #pname:hover{color:#fff}
 #pname b{color:#f5b942;font-weight:700;margin-left:3px}
 #pname .pnin{font:600 13px Inter,system-ui,sans-serif;color:#fff;background:#1f1f22;border:1px solid #3a3a40;border-radius:8px;padding:3px 8px;width:170px;outline:none}#pname .pnin:focus{border-color:#5b8def}
@@ -331,9 +331,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261216b"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261216f"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216b"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261216f"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -342,8 +342,8 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
     <button id="bImport" class="ib" data-i="import" title="Importieren (Strg+O): Audio, Spuren aus .podcast-Dateien, Audacity-Projekte (.aup3), Untertitel" aria-label="Importieren"></button>
     <button id="bNew" class="ib" data-i="new" title="Neues Projekt"></button>
     <button id="bOpen" class="ib" data-i="open" aria-label="Projekt öffnen – Maus darauf halten: zuletzt verwendete Projekte"></button>
-    <button id="bSave" class="ib" data-i="save" aria-label="Speichern (Strg+S) – Maus darauf halten: weitere Optionen"></button>
     <span id="pname" title="Klick: Projekt umbenennen"></span>
+    <button id="bSave" class="ib" data-i="save" aria-label="Speichern (Strg+S) – Maus darauf halten: weitere Optionen"></button>
     <button id="bAuto" class="ib" data-i="autobk" title="Automatische Sicherung" aria-label="Automatische Sicherung"></button>
     <span class="sp"></span>
     <button id="bEnv" class="ib" data-i="envi" title="Hüllkurve (H): Punkte setzen und ziehen · im markierten Bereich ziehen = Passage lauter/leiser">Hüllkurve</button>
@@ -696,7 +696,12 @@ function restoreSnap(sn){S.psel=[];const cur=new Map(S.tracks.map(t=>[t.id,t]));
 function undo(){if(S.busy||R.on)return;if(!S.undo.length)return toast(_t("Nichts rückgängig zu machen"));editStop();const u=S.undo.pop();S.redo.push({...snap(),label:u.label,id:u.id});if(S.redo.length>UNDO_MAX)S.redo.shift();restoreSnap(u);toast((_t("Rückgängig:")+' ')+u.label+(S.undo.length?` ${_tf("· noch {0} Schritte",(S.undo.length))}`:''))}
 function redo(){if(S.busy||R.on)return;if(!S.redo.length)return toast(_t("Nichts zu wiederholen"));editStop();const u=S.redo.pop();S.undo.push({...snap(),label:u.label,id:u.id});if(S.undo.length>UNDO_MAX)S.undo.shift();restoreSnap(u);toast((_t("Wiederholt:")+' ')+u.label+(S.redo.length?` · noch ${S.redo.length}`:''))}
 let EDGEN=0,PROJGEN=0;/* EDGEN: Änderungszähler (Speichern im Hintergrund) · PROJGEN: anderes Projekt geladen/neu */
-function changed(struct){if(S.resume)setTimeout(editResume,0);if(struct)renderTracks();else updRows();renderTextUI();clampView();invalidate();updUI();scheduleSave();bkHint()}
+let PASK=true;/* „Projektstart“ noch nicht abgefragt */
+function projGate(){if(!S.tracks.length){PASK=true;return}if(!PASK||!window.showDirectoryPicker||S.projDir||S.projHandle||isDemo())return;PASK=false;
+  const go=async()=>{if(S.busy||R.on||$('#modal').classList.contains('on')){setTimeout(go,800);return}if(S.projDir||S.projHandle||!S.tracks.length)return;
+    const r=await askProject({title:_t("Projekt speichern"),text:_t("Wie soll das Projekt heißen und wo soll es liegen? Dort landen auch die automatischen Sicherungen."),name:S.projName||(S.tracks[0]&&S.tracks[0].name)||'',ok:_t("Speichern"),cancel:_t("Später")});
+    if(!r||!r.dir){updBk();updTitle();return}S.projName=r.name;S.projDir=r.dir;await setHomeDir(r.dir);updTitle();if(S.tracks.some(t=>tLen(t)))await saveProject();updBk()};setTimeout(go,300)}
+function changed(struct){if(S.resume)setTimeout(editResume,0);if(struct)renderTracks();else updRows();renderTextUI();clampView();invalidate();updUI();scheduleSave();bkHint();projGate()}
 /* einmal pro Sitzung erinnern, wenn die Sicherung an ist, aber noch kein Ordner gewählt wurde */
 let bkHinted=false;function bkHint(){try{if(bkHinted||!S.tracks.some(t=>tLen(t))||!BK.on||bkDir||!window.showDirectoryPicker)return}catch{return}bkHinted=true;
   setTimeout(()=>toast(_t("Die automatische Sicherung startet, sobald du das Projekt mit „Speichern unter“ (Strg+Shift+S) in einem Ordner speicherst."),7000),1200)}
@@ -1469,8 +1474,8 @@ const FX=[
   {k:'mouth',l:_t("Popp- & Schmatzgeräusche entfernen"),type:'chk',def:false},{k:'deess',l:_t("Zischlaute dämpfen"),type:'chk',def:false},
   {k:'derev',l:_t("Hall reduzieren"),type:'chk',def:false},
   {k:'eq',l:_t("Klang: Mulm weg, Präsenz & Luft"),type:'chk',def:false},{k:'comp',l:_t("Dynamik glätten (Kompressor)"),type:'chk',def:false},
-  {k:'umm',l:_t("Ähms ausblenden"),type:'chk',def:false},{k:'trunc',l:_t("Stille kürzen"),type:'chk',def:false}],
- handle:.5,info(ts){const P=FXP.enh,st=[P.declip&&_t("Übersteuerung"),P.dehum&&_t("Brummen"),P.mouth&&_t("Popp/Schmatz"),P.nr&&_t("Rauschen")+(P.quiet?' (stark)':''),P.derev&&_t("Hall"),P.deess&&_t("Zischlaute"),P.eq&&'EQ',P.lev&&_t("Leveler"),P.comp&&_t("Kompressor"),P.quiet&&_t("Pausen absenken"),_t("Lautheit"),P.umm&&_t("Ähms ausblenden"),P.trunc&&_t("Stille kürzen")].filter(Boolean);
+  {k:'gate',l:_t("Pausen absenken"),type:'chk',def:true},{k:'umm',l:_t("Ähms ausblenden"),type:'chk',def:false},{k:'trunc',l:_t("Stille kürzen"),type:'chk',def:false}],
+ handle:.5,info(ts){const P=FXP.enh,st=[P.declip&&_t("Übersteuerung"),P.dehum&&_t("Brummen"),P.mouth&&_t("Popp/Schmatz"),P.nr&&_t("Rauschen")+(P.quiet?' (stark)':''),P.derev&&_t("Hall"),P.deess&&_t("Zischlaute"),P.eq&&'EQ',P.lev&&_t("Leveler"),P.comp&&_t("Kompressor"),P.quiet&&!P.gate&&_t("Pausen absenken"),_t("Lautheit"),P.gate&&_t("Pausen absenken"),P.umm&&_t("Ähms ausblenden"),P.trunc&&_t("Stille kürzen")].filter(Boolean);
    return scopeTxt(ts)+(_t("<br>Kette:")+' ')+st.join(' → ')+' (Spitzen max. −1,5 dB)'},
  async run(seg,p,c,onp,t){const E=ENH[p.str]||ENH.mittel,notes=[];removeDC(seg);
    if(p.declip){const r=declip(seg,.99);if(r.runs)notes.push(r.runs+(' '+_t("übersteuerte Stellen repariert")))}
@@ -1484,7 +1489,7 @@ const FX=[
    onp(.72);await yieldUI();if(p.eq){for(const a of seg){runBiq(a,biq('pk',300,E.mud,1));runBiq(a,biq('pk',3500,E.pres,.9));runBiq(a,biq('hs',10000,E.air))}}
    onp(.78);await yieldUI();if(p.lev)leveler(seg,p.lufs,p.quiet?18:12,10,4,p.ijx!==false);
    onp(.85);await yieldUI();if(p.comp){const L=lufs(seg);const off=isFinite(L)?L+16:0;compress(seg,{thr:E.thr+off,ratio:E.ratio,att:8,rel:150,knee:10})}
-   if(p.quiet){/* verstärktes Rauschen in den Pausen absenken (−15 dB, weich) */const L=await frameLevels(seg,0,seg[0].length),st=levelStats(L);if(st.ok){const want=new Uint8Array(L.length);for(let f=0;f<L.length;f++)want[f]=L[f]>st.thr?2:L[f]>st.thr-4?1:0;applyGate(seg,holdOpen(want,250),{red:15,rel:150})}}
+   if(p.quiet&&!p.gate){/* verstärktes Rauschen in den Pausen absenken (−15 dB, weich) */const L=await frameLevels(seg,0,seg[0].length),st=levelStats(L);if(st.ok){const want=new Uint8Array(L.length);for(let f=0;f<L.length;f++)want[f]=L[f]>st.thr?2:L[f]>st.thr-4?1:0;applyGate(seg,holdOpen(want,250),{red:15,rel:150})}}
    onp(.93);await yieldUI();normLufs(seg,p.lufs,true,c);if(notes.length)c.note=notes.join(' · ')+(c.note?' · '+c.note:'');return seg}},
 {id:'nr',name:_t("Rauschreduzierung"),icon:'nr',
  desc:_t("Ohne Profil sucht der Editor automatisch die leisesten Stellen der Spur. Genauer: Stelle mit reinem Rauschen markieren → „Profil aus Auswahl“, dann Bereich wählen (nichts gewählt = ganze Spur) → Anwenden."),
@@ -1664,7 +1669,8 @@ const TIPS={
  'enh.mouth':[_t("Entschärft Plopp-Laute bei „p“ und „b“ und entfernt kurze Schmatz- und Klickgeräusche."),_t("Bei nah besprochenen Mikrofonen sinnvoll.")],
  'enh.deess':[_t("Macht scharfe „s“- und „sch“-Laute etwas leiser."),_t("Einschalten, wenn Zischlaute unangenehm hervorstechen.")],
  'enh.derev':[_t("Macht den Raumhall leiser (wie der Effekt „Hall reduzieren“, Hall-Länge automatisch, Stärke passend zu Leicht/Mittel/Stark)."),_t("Nur bei hörbar halligen Aufnahmen einschalten.")],
- 'enh.umm':[_t("Blendet danach die gefundenen Ähms aus – mit den Einstellungen des Effekts „Ähms entfernen“. Jederzeit zurückholbar über „Ausgeblendete Passagen“."),_t("Aus. Erst mal mit „Ähms entfernen“ allein prüfen, ob die Erkennung passt.")],
+ 'enh.gate':[_t("Senkt danach die Pausen zwischen dem Sprechen ab – Atmen, Rauschen, leise Geräusche. Nutzt die Einstellungen des Effekts „Pausen absenken“ und setzt standardmäßig Hüllkurvenpunkte, die du nachträglich anpassen kannst."),_t("An. Klingt es zu abgehackt, beim Effekt „Pausen absenken“ die Absenkung verringern (z. B. −15 dB).")],
+'enh.umm':[_t("Blendet danach die gefundenen Ähms aus – mit den Einstellungen des Effekts „Ähms entfernen“. Jederzeit zurückholbar über „Ausgeblendete Passagen“."),_t("Aus. Erst mal mit „Ähms entfernen“ allein prüfen, ob die Erkennung passt.")],
  'enh.trunc':[_t("Kürzt danach lange Pausen – mit den Einstellungen des Effekts „Stille kürzen“. Die Aufnahme wird dadurch kürzer."),_t("Aus, außer die Aufnahme hat viele lange Pausen.")],
  'enh.comp':[_t("Macht die Stimme gleichmäßiger, indem laute Spitzen etwas gebremst werden. Klingt dadurch „radiomäßiger“."),_t("Aus – der Leveler reicht meist. Einschalten, wenn einzelne Wörter oder Lacher herausstechen.")],
  declip:[_t("Bei zu lauter Aufnahme schneidet das Gerät die Spitzen der Schallwelle einfach ab – das klingt kratzig und verzerrt. Der Filter erkennt diese abgeschnittenen Stellen und rechnet aus, wie die Welle weitergelaufen wäre. Leichte Übersteuerung verschwindet fast ganz, starke wird deutlich besser."),_t("Die Anzeige unten sagt, wie viel übersteuert ist. Unter 0,01 % lohnt es sich nicht.")],
@@ -1803,7 +1809,7 @@ async function applyFx(id){const fx=FXM[id];if(!fx||S.busy||R.on)return;const ts
   catch(e){if(pushed){const u=S.undo.pop();restoreSnap(u)}if(e.cancelled)toast(fx.name+(' '+_t("abgebrochen – nichts geändert")));else{console.error(e);toast((_t("Fehler:")+' ')+e.message,4500)}}
   finally{setBusy(false);setTimeout(editResume,0)}
   /* „Sprache optimieren“: danach wahlweise Ähms ausblenden und Stille kürzen – mit den Einstellungen dieser Effekte */
-  if(ok&&id==='enh'){if(p.umm)await ummApply(ts,fxParams(FXM.umm));if(p.trunc&&!S.busy)await truncSync(syncSet(ts).filter(t=>tLen(t)),fxParams(FXM.trunc))}}/* Pausen nur dort, wo ALLE mitgekürzten Spuren still sind – sonst würde Sprache anderer Spuren herausgeschnitten */
+  if(ok&&id==='enh'){if(p.gate&&!S.busy)await applyFx('gate');if(p.umm&&!S.busy)await ummApply(ts,fxParams(FXM.umm));if(p.trunc&&!S.busy)await truncSync(syncSet(ts).filter(t=>tLen(t)),fxParams(FXM.trunc))}}/* Pausen nur dort, wo ALLE mitgekürzten Spuren still sind – sonst würde Sprache anderer Spuren herausgeschnitten */
 async function truncSync(ts,p){/* gemeinsame Pausen aller ausgewählten Spuren finden und in ALLEN Spuren schneiden */
   const A=hasSel()?S.sel.a:Math.min(...ts.map(t=>t.off)),B=hasSel()?S.sel.b:Math.max(...ts.map(tEnd)),n=Math.round((B-A)*SR);if(n<2)return;
   setBusy(true,_t("Suche Pausen …"),true);await paintPause();let cuts;try{cuts=await silenceCutsAsync(ts.flatMap(t=>t.ch.map(s=>({s,st:Math.round((t.off-A)*SR)}))),n,p)}catch(e){if(e.cancelled){setBusy(false);return toast(_t("Stille kürzen abgebrochen – nichts geändert"))}throw e}finally{setBusy(false)}
@@ -2362,7 +2368,8 @@ function trsAskLang(code){return new Promise(res=>{const known=TRS_LANGS.some(l=
   <div class="fld"><label>${_t("Sprache")}</label><select id="tlS" style="width:100%">${(code&&!known?`<option value="${esc(code)}">${esc(code)}</option>`:'')+TRS_LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></div>
   <div class="btns"><button id="tlN">${_t("Abbrechen")}</button><button class="primary" id="tlY">${_t("Mit dieser Sprache transkribieren")}</button></div>`);
   $('#tlS').value=code||(TRS_LANGS.some(l=>l[0]===LANG)?LANG:'de');$('#tlN').onclick=()=>{closeModal();res(null)};$('#tlY').onclick=()=>{const v=$('#tlS').value;closeModal();res(v)}})}
-async function runTranscribe(o){if(TRS.on)return toast(_t("Es läuft schon eine Transkription"));TRS.on=true;TRS.cancel=false;const t0=performance.now();let added=0,dropped=0,stopped=[],ok=false,lost=0,tmr=0,saveSpd=null;
+async function runTranscribe(o){if(TRS.on)return toast(_t("Es läuft schon eine Transkription"));
+  if(!await extOk('trs',_t("Sprachmodell laden"),_t("Für die Transkription werden einmalig die Bibliothek Transformers.js von cdn.jsdelivr.net und das Sprachmodell Whisper von huggingface.co geladen (je nach Qualität ca. 80–1600 MB) und im Browser gespeichert. Dabei wird deine IP-Adresse an diese Server übertragen. <b>Dein Audio verlässt das Gerät nicht</b> – die Erkennung läuft komplett auf deinem Rechner."),_t("Laden und transkribieren")))return;TRS.on=true;TRS.cancel=false;const t0=performance.now();let added=0,dropped=0,stopped=[],ok=false,lost=0,tmr=0,saveSpd=null;
   try{const g=await trsGpu();trsShow(_t("Whisper wird vorbereitet …"),0);
     let M=trsModel(o.q,g);const Mq=M,inC=!!(await trsCached(M)),d0=performance.now();M=await trsLoad(M,(f,tot)=>{const el=(performance.now()-d0)/1000,rem=f>.02&&el>2?el*(1-f)/f:0;trsShow(_tf("Modell wird geladen … {0} %",(Math.round(f*100))),f,(inC?_tf("Aus dem Browser-Speicher ({0}), kein Download nötig",(fmtMB(tot))):_tf("Einmaliger Download ({0}), danach aus dem Browser-Speicher",(fmtMB(tot))))+(rem?' · '+_tf("noch etwa {0}",(fmtDur(rem,true))):''))});if(TRS.cancel)return;
     /* Pläne je Spur */trsShow(_t("Sprachabschnitte werden gesucht …"),0);const plans=[];for(const t of o.tracks){const p=await trsPlan(t,o.a,o.b);if(p.length)plans.push({t,p,snap:{ch:t.ch.slice(),off:t.off}})}
@@ -3312,6 +3319,11 @@ function wavChunk(chs,bits){const nc=chs.length,n=chs[0].length,bps=bits/8,v=new
     else if(bits===24){s=clamp(s,-1,1);let x=Math.round(s<0?s*8388608:s*8388607);if(x<0)x+=16777216;v.setUint8(o,x&255);v.setUint8(o+1,(x>>8)&255);v.setUint8(o+2,(x>>16)&255);o+=3}
     else{v.setFloat32(o,s,true);o+=4}}
   return new Uint8Array(v.buffer)}
+/* Externe Downloads (fremde Server sehen dabei die IP-Adresse): vor dem ersten Laden kurz darauf hinweisen, Bestätigung merken */
+const EXT=lsGet('extOk',{}),extOkSet=k=>{EXT[k]=1;lsSet('extOk',EXT)};
+async function extOk(k,title,txt,yes){if(EXT[k])return true;
+  modal(`<h3>${esc(title)}</h3><p style="margin:0 0 12px;line-height:1.5">${txt}</p><div class="btns"><button id="xoN">${_t("Abbrechen")}</button><button class="primary" id="xoY">${esc(yes||_t("Laden"))}</button></div>`);
+  const ok=await new Promise(res=>{$('#xoN').onclick=()=>res(false);$('#xoY').onclick=()=>res(true)});closeModal();if(ok)extOkSet(k);return ok}
 let lameP;const loadLame=()=>lameP||(lameP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';s.onload=()=>window.lamejs?res(window.lamejs):rej(new Error(_t("MP3-Encoder fehlt")));s.onerror=()=>{lameP=null;rej(new Error(_t("MP3-Encoder konnte nicht geladen werden (Internet nötig) – WAV geht immer")))};document.head.append(s)}));
 const toI16=a=>{const r=new Int16Array(a.length);for(let i=0;i<a.length;i++){const s=clamp(a[i],-1,1);r[i]=s<0?s*32768:s*32767}return r};
 /* Mix in 30-s-Abschnitten rendern: wenig Speicher, laufender Fortschritt. Bei abweichender Abtastrate etwas Vorlauf, damit die Umrechnung an den Nahtstellen sauber ist */
@@ -3328,13 +3340,13 @@ const safeName=s=>(s||_t("Export")).replace(/[\\/:*?"<>|]+/g,'_').trim()||_t("Ex
 /* Export-Ordner: zuletzt gewählter, sonst der Sicherungsordner. Exportiert wird direkt hinein (ohne Speichern-Dialog) */
 let exDir=null;
 /* Ein Ordner für alles: Sicherungen, Export und als Startpunkt für Speichern/Öffnen (bkDir, gespeichert als 'bkdir') */
-const homeDir=()=>bkDir||exDir||null,startAt=h=>{const d=h||homeDir();return d?{startIn:d}:{}};
+const homeDir=()=>S.projDir||bkDir||exDir||null,startAt=h=>{const d=h||homeDir();return d?{startIn:d}:{}};
 async function setHomeDir(d){bkDir=exDir=d;bkNeed=false;bkErr="";try{await idb.set('bkdir',d);await idb.set('exdir',d)}catch{}try{updBk();updTitle()}catch{}}
 const exDirTxt=d=>d?`📁 …/${d.name}/`:_t("Noch kein Ordner");
 async function exCheck(){const h=$('#exExist');if(!h)return;const d=exDir,nm=safeName($('#exName').value)+'.'+($('#exFmt').value.startsWith('mp3')?'mp3':'wav'),each=$('input[name=exT]:checked')?.value==='each';
   let ex=false;if(d&&!each){try{if(await d.queryPermission({mode:'readwrite'})==='granted'){await d.getFileHandle(nm);ex=true}}catch{}}h.style.display=ex?'':'none';if(ex)h.textContent=_tf("„{0}“ gibt es dort schon – Exportieren ersetzt die Datei.",(nm))}
 async function openExport(){if(!S.tracks.some(t=>tLen(t)))return toast(_t("Nichts zu exportieren"));if(R.on||S.busy)return;stopAll();
-  const canDir=!!window.showDirectoryPicker;if(canDir){let d=null;try{d=await idb.get('exdir')}catch{}exDir=bkDir||d||exDir||null}const ex=lsGet('export',{fmt:'mp3-320',tr:'mix',ch:'2',sr:'0',v2:1});if(!ex.v2){ex.fmt='mp3-320';ex.v2=1}/* Standard: MP3 in hoher Qualität (einmalige Umstellung) */
+  const canDir=!!window.showDirectoryPicker;if(canDir)exDir=S.projDir||null;/* Standard: Projektordner – ohne eigenen Ordner wird beim Export gefragt */const ex=lsGet('export',{fmt:'mp3-320',tr:'mix',ch:'2',sr:'0',v2:1});if(!ex.v2){ex.fmt='mp3-320';ex.v2=1}/* Standard: MP3 in hoher Qualität (einmalige Umstellung) */
   modal(`<h3>${_t("Exportieren")}</h3>
   <div class="fld"><label>${_t("Format")}</label><select id="exFmt" style="width:100%"><option value="wav16">${_t("WAV · 16 Bit (Standard)")}</option><option value="wav24">${_t("WAV · 24 Bit")}</option><option value="wav32">${_t("WAV · 32 Bit Float (verlustfrei für Weiterbearbeitung)")}</option><option value="mp3-128">${_t("MP3 · 128 kbit/s (Sprache/Podcast)")}</option><option value="mp3-192">MP3 · 192 kbit/s</option><option value="mp3-320">MP3 · 320 kbit/s</option></select></div>
   <div class="fld"><label>${_t("Bereich")}</label><div class="opts"><label>${_tf("<input type=\"radio\" name=\"exR\" value=\"all\" {0}> Ganzes Projekt ({1})",(hasSel()?'':'checked'),(fmtShort(projDur())))}</label><label>${_tf("<input type=\"radio\" name=\"exR\" value=\"sel\" {0}> Nur Auswahl{1}",(hasSel()?'checked':'disabled'),(hasSel()?' ('+nf(S.sel.b-S.sel.a,1)+' s)':''))}</label></div></div>
@@ -3343,12 +3355,13 @@ async function openExport(){if(!S.tracks.some(t=>tLen(t)))return toast(_t("Nicht
   ${S.marks.length?`<div class="fld"><label class="fchk" style="margin:0">${_tf("<input type=\"checkbox\" id=\"exChap\" {0}> {1} Kapitelmarken in MP3 einbetten <span class=\"hint\" style=\"margin:0\">(ID3-Kapitel · Untertitel/Kommentare über „Kapitel &amp; Text → Exportieren“)</span>",(lsGet('exChap',true)?'checked':''),(S.marks.length))}</label></div>`:''}
   ${canDir?`<div class="fld" id="exDirRow"><label>${_t("Speicherort")}</label><div class="row" style="align-items:center"><span id="exDirN" class="exdir"></span><button id="exDirB">${_t("Ändern …")}</button></div></div>`:''}
   <div class="fld"><label>${_t("Dateiname")}</label><input type="text" id="exName" value="${esc(lsGet('exName','')||S.tracks.find(t=>tLen(t)).name)}"><div class="hint warn" id="exExist" style="display:none;margin-top:4px"></div></div>
+  <div class="hint" id="exExt" style="display:none;font-size:12.5px;margin:-2px 0 8px">${_t("Hinweis: Für MP3 wird beim ersten Export der MP3-Encoder (lamejs) von cdnjs.cloudflare.com geladen. Dabei wird deine IP-Adresse an diesen Server übertragen – dein Audio verlässt das Gerät nicht. WAV funktioniert ohne Download.")}</div>
   <div class="fld" id="exProg" style="display:none"><div class="bar"><b></b></div></div>
   <div class="btns"><button id="exCancel">${_t("Abbrechen")}</button><button class="primary" id="exGo">${_t("Exportieren")}</button></div>`);
-  $('#exFmt').value=ex.fmt;$('#exCh').value=ex.ch;$('#exSr').value=ex.sr;($(`input[name=exT][value=${ex.tr}]`)||$('input[name=exT]')).checked=true;
+  $('#exFmt').value=ex.fmt;{const xu=()=>{$('#exExt').style.display=$('#exFmt').value.startsWith('mp3')&&!EXT.lame&&!lameP?'':'none'};xu();$('#exFmt').addEventListener('change',xu)}$('#exCh').value=ex.ch;$('#exSr').value=ex.sr;($(`input[name=exT][value=${ex.tr}]`)||$('input[name=exT]')).checked=true;
   if(canDir){const upd=()=>{const n=$('#exDirN');n.textContent=exDirTxt(exDir);n.title=exDir?_tf("Ordner „{0}“ – den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus",(exDir.name)):_t("Beim Exportieren wirst du nach dem Speicherort gefragt");$('#exDirB').textContent=exDir?_t("Ändern …"):_t("Ordner wählen …");exCheck()};upd();
-    $('#exDirB').dataset.tip=_t("Ordner, in den direkt exportiert wird – ohne Nachfrage. Es ist derselbe Ordner wie für die automatische Sicherung: Änderst du ihn hier, gilt er auch dort. Speichern und Öffnen starten ebenfalls hier. <span class=\"rec\"><b>Tipp:</b> der Projektordner der Folge.</span>");
-    $('#exDirB').onclick=async()=>{try{const d=await showDirectoryPicker({id:'ae-backup',mode:'readwrite',...(exDir?{startIn:exDir}:{})});await setHomeDir(d);upd()}catch(e){if(e.name!=='AbortError')toast(e.message)}};
+    $('#exDirB').dataset.tip=_t("Ordner, in den direkt exportiert wird – ohne Nachfrage. Vorgabe ist der Ordner des Projekts. Änderst du ihn hier, gilt das nur für diesen Export – Projekt und Sicherungen bleiben, wo sie sind. <span class=\"rec\"><b>Empfehlung:</b> im Projektordner lassen.</span>");
+    $('#exDirB').onclick=async()=>{try{const d=await showDirectoryPicker({id:'ae-export',mode:'readwrite',...startAt(exDir||undefined)});exDir=d;upd()}catch(e){if(e.name!=='AbortError')toast(e.message)}};
     for(const x of['#exName','#exFmt'])$(x).addEventListener('input',exCheck);$('#exFmt').addEventListener('change',exCheck);$$('input[name=exT]').forEach(r=>r.addEventListener('change',exCheck))}
   $('#exCancel').onclick=closeModal;$('#exGo').onclick=()=>doExport({fmt:$('#exFmt').value,range:$('input[name=exR]:checked').value,tr:$('input[name=exT]:checked').value,ch:+$('#exCh').value,sr:+$('#exSr').value||SR,name:$('#exName').value,chap:!!$('#exChap')?.checked})}
 async function doExport(o){lsSet('export',{fmt:o.fmt,tr:o.tr,ch:String(o.ch),sr:String(o.sr===SR?0:o.sr),v2:1});lsSet('exName',o.name);if($('#exChap'))lsSet('exChap',o.chap);
@@ -3364,7 +3377,7 @@ async function doExport(o){lsSet('export',{fmt:o.fmt,tr:o.tr,ch:String(o.ch),sr:
   const bar=$('#exProg b');$('#exProg').style.display='';$('#exGo').disabled=true;let clipped=0;
   try{for(let j=0;j<jobs.length;j++){const jb=jobs[j],pg=f=>bar.style.width=((j+f)/jobs.length*100)+'%';pg(.02);
       const sink=await makeSink(handle,dir,jb.name,mime);let pk=0;const peak=chs=>{for(const a of chs){const v=peakOf(a);if(v>pk)pk=v}};
-      if(mp3){const L=await loadLame(),enc=new L.Mp3Encoder(o.ch,o.sr,+o.fmt.split('-')[1]);
+      if(mp3){extOkSet('lame');const L=await loadLame(),enc=new L.Mp3Encoder(o.ch,o.sr,+o.fmt.split('-')[1]);
         if(o.chap){const cl=chapList(from,to);if(cl.length)await sink.write(id3Chap(cl,jb.name.replace(/\.mp3$/i,'')))}
         await renderChunks(jb.ts,from,to,o.sr,o.ch,jb.ign,async chs=>{peak(chs);const l=toI16(chs[0]),r=o.ch>1?toI16(chs[1]):null,B=1152*20;
           for(let i=0;i<l.length;i+=B){const d=r?enc.encodeBuffer(l.subarray(i,i+B),r.subarray(i,i+B)):enc.encodeBuffer(l.subarray(i,i+B));if(d.length)await sink.write(new Uint8Array(d))}},pg);
@@ -3385,8 +3398,9 @@ function renameProject(){const pn=$('#pname');if(pn.querySelector('input'))retur
   const fin=ok=>{if(done)return;done=true;const v=inp.value.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
     if(ok&&v!==old){S.projName=v;lsSet('exName',v);if(S.tracks.length){S.dirty=true;scheduleSave()}toast(v?(S.projHandle?_tf("Umbenannt in „{0}“ – die gespeicherte Datei behält ihren Namen, bis du „Speichern unter“ wählst",(v)):_tf("Projekt heißt jetzt „{0}“",(v))):_t("Name zurückgesetzt"),S.projHandle?4500:2200)}inp.remove();updTitle()};
   inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true);inp.onclick=e=>e.stopPropagation()}
-function updTitle(){const n=S.projName||_t("Unbenannt");if($('#pname input'))return;const fd=homeDir();
-  $('#pname').innerHTML=(fd?`<span class="pdir" title="${esc(_tf("Speicherordner „{0}“ – dort liegen Projektdatei, Sicherungen und Exporte. Den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus.",(fd.name)))}">${I.open}<i>${esc(fd.name)}</i><span class="psep">/</span></span>`:'')+'<span class="pn">'+esc(n)+'</span>'+(S.dirty&&S.tracks.length?'<b title="'+_t("Ungespeicherte Änderungen")+'">•</b>':'');document.title=(S.dirty&&S.tracks.length?'• ':'')+(S.projName?S.projName+(' '+_t("– Podcast Editor")):'Podcast Editor')/* Projektname im Tab erst, wenn das Projekt einen hat – sonst nur der App-Name */}
+function updTitle(){const n=S.projName||_t("Unbenannt");if($('#pname input'))return;const fd=S.projDir,ask=!fd&&!!window.showDirectoryPicker&&S.tracks.length>0&&!isDemo();
+  $('#pname').innerHTML=(fd?`<span class="pdir" title="${esc(_tf("Speicherordner „{0}“ – dort liegen Projektdatei, Sicherungen und Exporte. Klick: anderen Ordner wählen. (Den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus.)",(fd.name)))}"><i>${esc(fd.name)}</i><span class="psep">/</span></span>`:
+    ask?`<span class="pdir ask" title="${esc(_t("Dieses Projekt hat noch keinen Speicherort – Klick: Ordner wählen. Dort landen Projektdatei, automatische Sicherungen und Exporte."))}"><i>${esc(_t("Speicherort wählen"))}</i><span class="psep">/</span></span>`:'')+'<span class="pn">'+esc(n)+'</span>'+(S.dirty&&S.tracks.length?'<b title="'+_t("Ungespeicherte Änderungen")+'">•</b>':'');document.title=(S.dirty&&S.tracks.length?'• ':'')+(S.projName?S.projName+(' '+_t("– Podcast Editor")):'Podcast Editor')/* Projektname im Tab erst, wenn das Projekt einen hat – sonst nur der App-Name */}
 /* Projektdatei stückweise schreiben (Kopf, dann jeden Block) – nie das ganze Projekt auf einmal im Speicher */
 async function writeProject(write,onp,only){const order=[],tracks=[];let off=0;
   for(const t of only||S.tracks){tracks.push({id:t.id,name:t.name,off:t.off,vol:t.vol,pan:t.pan,mute:t.mute,solo:t.solo,color:t.color,h:t.h,cuts:t.cuts||[],env:t.env||[],log:t.log||[],org:t.org||null,logCut:!!t.logCut,lock:!!t.lock,umm:t.umm||null,clr:t.clr||[],ch:t.ch.map(s=>{const o={o:off,n:s.length};off+=s.length*4;order.push(s);return o}),
@@ -3400,7 +3414,7 @@ async function writeProject(write,onp,only){const order=[],tracks=[];let off=0;
   await flush();return 16+js.length+off}
 async function projectBlob(){const parts=[];await writeProject(x=>{parts.push(x)});return new Blob(parts,{type:'application/octet-stream'})}
 async function saveProject(as){if(!S.tracks.length)return toast(_t("Noch keine Spuren zum Speichern"));if(S.projSaving)return toast(_t("Das Projekt wird gerade noch gespeichert – bitte kurz warten"));if(R.on||S.busy)return;let h=as?null:S.projHandle,name=(S.projName||safeName(S.tracks[0].name))+PEXT;
-  if(!h&&!as&&S.projDir){try{h=await S.projDir.getFileHandle(name,{create:true})}catch{h=null}}/* beim Anlegen gewählter Ordner */
+  if(!h&&!as&&S.projDir){try{h=await S.projDir.getFileHandle(name,{create:true});rpAdd(h)}catch{h=null}}/* Projektordner bekannt: ohne Dialog dort speichern */
   /* Speichern unter (und erstes Speichern): einen ORDNER wählen – dort liegen dann Projektdatei, Sicherungen und Exporte zusammen.
      Erst damit startet die automatische Sicherung. Ohne Ordner-Dialog (Firefox/Safari): normaler Speichern-Dialog bzw. Download. */
   let dir=null;
@@ -3415,8 +3429,8 @@ async function saveProject(as){if(!S.tracks.length)return toast(_t("Noch keine S
   S.projSaving=true;svp(0);document.body.classList.add('saving');try{let size;
     if(h){const w=await h.createWritable();try{size=await writeProject(x=>w.write(x),svp);await w.close()}catch(e){try{await w.abort()}catch{}throw e}if(PROJGEN!==pg0)return;S.projHandle=h;S.projOld=null;S.projName=h.name.replace(PEXT_RE,'');rpAdd(h)}
     else{const parts=[];await writeProject(x=>{parts.push(x)},svp);const blob=new Blob(parts,{type:'application/octet-stream'});size=blob.size;if(PROJGEN!==pg0)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);S.projName=name.replace(PEXT_RE,'')}
-    if(EDGEN===g0)S.dirty=false;updTitle();lsSet('exName',S.projName);toast(_tf("Projekt „{0}“ gespeichert · {1} MB",(S.projName),(nf(size/1048576,1)))+(dir?' · '+_tf("Ordner …/{0}/ – Sicherungen und Exporte landen jetzt auch dort",dir.name):''),dir?6000:2800)
-    if(dir){await setHomeDir(dir);if(!BK.on){BK.on=true;$('#bkOn').checked=true;saveBk()}bkSchedule();updBk();if(EDGEN===g0)S.dirtyBk=false}}
+    if(EDGEN===g0)S.dirty=false;updTitle();try{updBk()}catch{}lsSet('exName',S.projName);toast(_tf("Projekt „{0}“ gespeichert · {1} MB",(S.projName),(nf(size/1048576,1)))+(dir?' · '+_tf("Ordner …/{0}/ – Sicherungen und Exporte landen jetzt auch dort",dir.name):''),dir?6000:2800)
+    if(dir){S.projDir=dir;await setHomeDir(dir);if(!BK.on){BK.on=true;$('#bkOn').checked=true;saveBk()}bkSchedule();updBk();if(EDGEN===g0)S.dirtyBk=false}}
   catch(e){console.error(e);toast((_t("Speichern fehlgeschlagen:")+' ')+e.message+(' '+_t("– die Datei ist evtl. leer, bitte erneut speichern")),7000)}finally{S.projSaving=false;document.body.classList.remove('saving')}}
 /* Nur eine Spur als .podcast speichern (Audio, Hüllkurve, Schnitte, Farben, ausgeblendete Stellen) – z. B. Anfangsmusik für spätere Folgen */
 async function saveTrack(t){if(!t||!tLen(t))return toast(_t("Erst eine Audiospur anklicken"));if(R.on||S.busy)return;const name=safeName(t.name)+PEXT;let h=null;
@@ -3455,6 +3469,8 @@ async function rpOpen(e){try{let p=await e.h.queryPermission({mode:'readwrite'})
   catch(err){if(err.name==='NotFoundError'){await idb.set('recentProj',(await rpList()).filter(x=>x.at!==e.at));return toast(_tf("„{0}“ gibt es dort nicht mehr (verschoben oder gelöscht) – aus der Liste entfernt",(e.name.replace(PEXT_RE,''))),5000)}console.error(err);toast((_t("Öffnen fehlgeschlagen:")+' ')+err.message,5000)}}
 /* Ordnerweg einer Projektdatei: Der Browser verrät bei Dateien nur den Namen – liegt sie aber in einem Ordner, den der Editor kennt
    (Sicherungs- oder Export-Ordner), lässt sich der Weg ab diesem Ordner bestimmen, z. B. „Fun Facts/Folge 3“ */
+/* In welchem bekannten Ordner liegt die geöffnete Projektdatei? (Der Browser verrät den Ordner einer Datei nicht direkt) */
+async function projDirOf(h){for(const d of await rpDirs()){try{if(await d.resolve(h))return d}catch{}}return null}
 async function rpDirs(){const ds=[];try{const x=await idb.get('exdir');if(x)ds.push(x)}catch{}if(bkDir)ds.push(bkDir);const u=[];for(const d of ds){let dup=false;for(const v of u){try{if(await v.isSameEntry(d))dup=true}catch{}}if(!dup)u.push(d)}return u}
 async function rpPath(h,ds){let best=null;for(const d of ds){try{const p=await d.resolve(h);if(p&&(!best||p.length<best.length))best=[d.name,...p.slice(0,-1)]}catch{}}return best?best.join('/')+'/':''}
 async function openMenu(){const b=$('#bOpen'),L=await rpList(),cur=[],dirs=window.showDirectoryPicker?await rpDirs():[],pth=[];for(const e of L){let c=false;try{c=!!S.projHandle&&await e.h.isSameEntry(S.projHandle)}catch{}cur.push(c);pth.push(dirs.length?await rpPath(e.h,dirs):'')}if(!HM||HM.btn!==b)return;
@@ -3496,7 +3512,7 @@ async function openProject(file,handle){if(!editable())return;if(S.tracks.length
     stopAll();S.tracks=tracks;TID=Math.max(head.tid||1,...tracks.map(t=>t.id+1));MID=Math.max(head.mid||1,1);for(const k of TKEYS){S[k]=(head[k]||[]).map(x=>({...x}));sortT(k)}
     MID=Math.max(MID,...TKEYS.flatMap(k=>S[k].map(x=>x.id+1)));S.sel=head.sel||{a:0,b:0};S.view=head.view||S.view;S.noise=head.noise?{dur:head.noise.dur,pow:Float32Array.from(head.noise.pow)}:null;
     S.subLink=head.subLink||'spk';if(head.lanes){S.lanesOn=head.lanes;lsSet('lanes',S.lanesOn)}S.undo=[];S.redo=[];PROJGEN++;S.tsel=null;S.focus=null;{const old=/\.aeproj$/i.test(file.name);S.projHandle=old?null:handle||null;S.projOld=old?handle||null:null}S.projName=file.name.replace(PEXT_RE,'');S.sid=null;/* eigene Sitzung im Verlauf */
-    setBusy(false);renderLanes();changed(true);S.dirty=false;updTitle();if(handle)rpAdd(handle);toast(_tf("Projekt „{0}“ geöffnet · {1} Spuren",(S.projName),(tracks.length)))}
+    setBusy(false);renderLanes();changed(true);S.dirty=false;updTitle();if(handle){rpAdd(handle);if(S.projHandle===handle)projDirOf(handle).then(d=>{if(S.projHandle===handle&&d){S.projDir=d;updTitle();updBk();askAccess(d)}})}toast(_tf("Projekt „{0}“ geöffnet · {1} Spuren",(S.projName),(tracks.length)))}
   catch(e){setBusy(false);console.error(e);toast((_t("Öffnen fehlgeschlagen:")+' ')+e.message,5000)}}
 
 /* ---- Automatische Sicherung in einen lokalen Ordner ---- */
@@ -3511,7 +3527,7 @@ const fmtMB=b=>b>=1e9?nf(b/1e9,1)+' GB':Math.max(1,Math.round(b/1e6))+' MB';
 async function updStore(){const el2=$('#storeInfo');if(!el2)return;let used=null;try{const e=await navigator.storage.estimate();used=e.usage}catch{}
   el2.innerHTML=_tf("Browser-Zwischenspeicher: <b>{0}</b> (die letzten bis zu 10 Sitzungen, im Profilordner von Chrome/Edge)",(used!=null?fmtMB(used):'?'))}
 async function clearStore(){if(!await confirmBox(_t("Browser-Zwischenspeicher leeren?"),_t("Alle automatisch gespeicherten Sitzungen (auch die Liste „Letzte Sitzungen“) werden aus dem Browser gelöscht. Deine geöffneten Spuren, gespeicherten .podcast-Dateien und Backups bleiben erhalten."),_t("Leeren")))return;
-  const ks=await idb.keys();await idb.delMany(ks.filter(k=>k==='session'||k==='meta'||k==='sessions'||String(k).startsWith('ses:')||String(k).startsWith('a:')));S.sid=null;for(const t of S.tracks)for(const s of t.ch)for(const blk of s.b)AID.delete(blk);updStore();toast(_t("Zwischenspeicher geleert – wird beim nächsten Bearbeiten neu angelegt"))}let bkDir=null,bkLast=0,bkT=null,bkNeed=false,bkErr='';
+  const ks=await idb.keys();await idb.delMany(ks.filter(k=>k==='session'||k==='meta'||k==='sessions'||String(k).startsWith('ses:')||String(k).startsWith('a:')));S.sid=null;for(const t of S.tracks)for(const s of t.ch)for(const blk of s.b)AID.delete(blk);updStore();toast(_t("Zwischenspeicher geleert – wird beim nächsten Bearbeiten neu angelegt"))}let bkDir=null,bkLast=0,bkT=null,bkNeed=false,bkErr='',bkSoon=0;
 /* „Letzte Sicherung“ gilt je Projekt (Sitzungs-ID): ein neues oder anderes Projekt zeigt nicht die Zeit eines früheren.
    Gespeichert als {sid: Zeit}; eine Sicherung vor der ersten Zwischenspeicherung (noch ohne ID) wird beim Vergeben der ID übernommen. */
 const bkMap=(()=>{const v=lsGet('bkLast',{});return v&&typeof v==='object'?v:{}})(),bkSave=()=>{const e=Object.entries(bkMap).sort((a,b)=>b[1]-a[1]).slice(0,30);for(const k in bkMap)delete bkMap[k];for(const[k,t]of e)bkMap[k]=t;lsSet('bkLast',bkMap)};
@@ -3534,53 +3550,54 @@ function bkKeepMenu(){let m=$('#bkKeepDD');if(m){m.remove();$('#bkKeepB').classL
 document.addEventListener('mousedown',e=>{const m=$('#bkKeepDD');if(m&&!m.contains(e.target)&&!e.target.closest('#bkKeepB')){m.remove();$('#bkKeepB').classList.remove('ds-open')}},true);
 const fmtStamp=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}-${String(d.getMinutes()).padStart(2,'0')}-${String(d.getSeconds()).padStart(2,'0')}`;
 async function bkInit(){if(!window.showDirectoryPicker){$('#bkInfo').textContent=_t("Automatische Sicherung braucht Chrome oder Edge.");$$('#secBk input,#secBk select,#secBk button').forEach(x=>x.disabled=true);return}
-  bkDir=(await idb.get('bkdir'))||null;if(!bkDir){try{const x=await idb.get('exdir');if(x){bkDir=x;await idb.set('bkdir',x)}}catch{}}if(bkDir&&BK.on)bkNeed=!(await bkPerm(false));$('#bkOn').checked=BK.on;$('#bkMin').value=String(BK.min);updKeepBtn();bkSchedule();updBk();updTitle()}
+  bkDir=(await idb.get('bkdir'))||null;if(!bkDir){try{const x=await idb.get('exdir');if(x){bkDir=x;await idb.set('bkdir',x)}}catch{}}if(bkDir&&BK.on)bkNeed=!(await bkPerm(false));$('#bkOn').checked=BK.on;$('#bkMin').value=String(BK.min);updKeepBtn();bkSchedule();updBk();updTitle();if(bkDir&&BK.on)askAccess(bkDir)}
 async function bkPick(){if(S.tracks.length&&window.showDirectoryPicker)return saveProject(true);try{await setHomeDir(await showDirectoryPicker({id:'ae-backup',mode:'readwrite',...(bkDir?{startIn:bkDir}:{})}));BK.on=true;$('#bkOn').checked=true;saveBk();bkSchedule();updBk();toast((_t("Sicherungsordner:")+' ')+bkDir.name);S.dirtyBk=true;runBackup(false)}catch(e){if(e.name!=='AbortError')toast(e.message);updBk()}}
-async function bkPerm(ask){if(!bkDir)return false;try{let p=await bkDir.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await bkDir.requestPermission({mode:'readwrite'});if(p!=='granted')return false;
+async function bkPerm(ask){const D=S.projDir||bkDir;if(!D)return false;try{let p=await D.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await D.requestPermission({mode:'readwrite'});if(p!=='granted')return false;
   const m=S.projHandle;if(m&&m.kind==='file'){let q=await m.queryPermission({mode:'readwrite'});if(q!=='granted'&&ask)q=await m.requestPermission({mode:'readwrite'});if(q!=='granted')return false}return true}catch{return false}}
 /* Zugriff regelmäßig nachprüfen – der Browser kann ihn jederzeit zurücknehmen (z. B. nach Neustart). Grün nur, wenn wirklich geschrieben werden darf */
-async function bkCheck(){if(!bkDir||!BK.on||bkBusy)return;let ok=await bkPerm(false);if(ok){try{for await(const _ of bkDir.keys())break}catch{ok=false}}/* Ordner noch da/lesbar? */
+async function bkCheck(){const D=S.projDir||bkDir;if(!D||!BK.on||bkBusy)return;let ok=await bkPerm(false);if(ok){try{for await(const _ of D.keys())break}catch{ok=false}}updBk();/* Ordner noch da/lesbar? */
   if(bkNeed!==!ok){bkNeed=!ok;updBk()}}
 setInterval(bkCheck,15000);addEventListener('focus',()=>bkCheck());document.addEventListener('visibilitychange',()=>{if(!document.hidden)bkCheck()});
 function bkSchedule(){clearInterval(bkT);if(BK.on)bkT=setInterval(()=>runBackup(false),BK.min*60000)}
 let bkBusy=false;
-async function runBackup(manual){if(bkBusy){if(manual)toast(_t("Eine Sicherung läuft gerade noch – bitte kurz warten"));return}if(!S.tracks.length){if(manual)toast(_t("Nichts zu sichern"));return}if(!manual&&(!S.dirtyBk||R.on||S.busy||S.projSaving||isDemo()))return;if(!bkDir)return manual?bkPick():undefined;
+async function runBackup(manual){if(bkBusy){if(manual)toast(_t("Eine Sicherung läuft gerade noch – bitte kurz warten"));return}if(!S.tracks.length){if(manual)toast(_t("Nichts zu sichern"));return}if(!manual&&(!S.dirtyBk||R.on||S.busy||S.projSaving||isDemo()))return;const D=S.projDir;if(!D){updBk();return manual?chooseProjFolder():undefined}/* ohne eigenen Projektordner nichts in einen fremden (alten) Ordner schreiben */
   if(!await bkPerm(manual)){bkNeed=true;updBk();return}bkNeed=false;
   /* Ist das Projekt schon gespeichert (Hauptdatei), wird DIESE aktualisiert – die bisherige Fassung wandert vorher als „… Backup <Zeit>“ in den Sicherungsordner.
      Noch nie gespeichert: nur eine Sicherungsdatei mit dem aktuellen Stand */
-  if(!S.projHandle&&S.projDir&&S.projName){try{if(await S.projDir.isSameEntry(bkDir)){S.projHandle=await bkDir.getFileHandle(safeName(S.projName)+PEXT,{create:true});S.projDir=null;rpAdd(S.projHandle)}}catch{}}/* Projekt aus „Neues Projekt“: Hauptdatei jetzt anlegen */
+  if(!S.projHandle){try{S.projHandle=await D.getFileHandle(safeName(S.projName||(S.tracks[0]&&S.tracks[0].name)||_t("Unbenannt"))+PEXT,{create:true});if(!S.projName)S.projName=S.projHandle.name.replace(PEXT_RE,'');rpAdd(S.projHandle);updTitle()}catch{}}/* Projektdatei im Projektordner anlegen (Name wurde beim Anlegen/Ordnerwahl geprüft) */
   const main=S.projHandle&&S.projHandle.kind==='file'?S.projHandle:null;let useMain=false;
   if(main){try{let q=await main.queryPermission({mode:'readwrite'});if(q!=='granted'&&manual)q=await main.requestPermission({mode:'readwrite'});useMain=q==='granted'}catch{}}
   $('#bAuto').classList.add('run');bkBusy=true;const base=safeName(S.projName||_t("Unbenannt"))+(' '+_t("Backup")+' ');let nm=base+fmtStamp(new Date())+PEXT,w=null,made=false,mainOk=false;
   try{const g0=EDGEN,pg0=PROJGEN;
     if(useMain){let old=null;try{old=await main.getFile()}catch{}
-      if(old&&old.size){nm=base+fmtStamp(new Date(old.lastModified))+PEXT;try{await bkDir.getFileHandle(nm);nm=base+fmtStamp(new Date())+PEXT}catch{}/* gleicher Name schon da → nichts überschreiben */const fh=await bkDir.getFileHandle(nm,{create:true});made=true;w=await fh.createWritable();await old.stream().pipeTo(w);w=null}/* alte Fassung kopieren (Zeitstempel = als sie gespeichert wurde) */
+      if(old&&old.size){nm=base+fmtStamp(new Date(old.lastModified))+PEXT;try{await D.getFileHandle(nm);nm=base+fmtStamp(new Date())+PEXT}catch{}/* gleicher Name schon da → nichts überschreiben */const fh=await D.getFileHandle(nm,{create:true});made=true;w=await fh.createWritable();await old.stream().pipeTo(w);w=null}/* alte Fassung kopieren (Zeitstempel = als sie gespeichert wurde) */
       else nm=null;made=false;if(PROJGEN!==pg0)return;
       S.projSaving=true;document.body.classList.add('saving');const svp=f=>{const v=Math.round(clamp(f,0,1)*100);$('#svInd b').style.width=v+'%';$('#svInd .t').textContent=_t("Automatische Sicherung …")+' '+v+' %'};
       try{w=await main.createWritable();await writeProject(x=>w.write(x),svp);await w.close();w=null}finally{S.projSaving=false;document.body.classList.remove('saving')}/* createWritable ersetzt die Datei erst beim Schließen – bricht es ab, bleibt die alte heil */
       mainOk=true;if(EDGEN===g0){S.dirty=false;updTitle()}}
-    else{const fh=await bkDir.getFileHandle(nm,{create:true});made=true;w=await fh.createWritable();await writeProject(x=>w.write(x));await w.close();w=null}
+    else{const fh=await D.getFileHandle(nm,{create:true});made=true;w=await fh.createWritable();await writeProject(x=>w.write(x));await w.close();w=null}
     made=false;if(EDGEN===g0)S.dirtyBk=false;bkLast=Date.now();bkErr='';if(S.sid){bkMap[S.sid]=bkLast;bkSave()}
     /* Aufräumen: leere Dateien (abgebrochene Sicherungen) entfernen; behalten werden die neueste und je Haken die neueste, die mindestens so alt ist.
        Das Alter steht im Dateinamen; Dateien ohne lesbare Zeit bleiben sicherheitshalber liegen */
-    if(!BK.all){const list=[];for await(const[n,h]of bkDir.entries())if(h.kind==='file'&&n.startsWith(base)&&PEXT_RE.test(n)&&n!==nm&&(!S.projHandle||n!==S.projHandle.name)){let sz=1;try{sz=(await h.getFile()).size}catch{}if(sz===0){try{await bkDir.removeEntry(n)}catch{}}else list.push(n)}
+    if(!BK.all){const list=[];for await(const[n,h]of D.entries())if(h.kind==='file'&&n.startsWith(base)&&PEXT_RE.test(n)&&n!==nm&&(!S.projHandle||n!==S.projHandle.name)){let sz=1;try{sz=(await h.getFile()).size}catch{}if(sz===0){try{await D.removeEntry(n)}catch{}}else list.push(n)}
       const stamp=n=>{const m=/(\d{4})-(\d\d)-(\d\d) (\d\d)-(\d\d)-(\d\d)\.\w+$/.exec(n);return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime():null};
       const now=Date.now(),L=list.map(n=>({n,t:stamp(n)})).filter(x=>x.t!=null).sort((x,y)=>y.t-x.t),keep=new Set();
       for(const a of BK.ages){const c=L.find(x=>x.t<=now-a*60000+30000);if(c)keep.add(c.n)}/* 30 s Spielraum: die Sicherung von vor genau 5 Min. zählt mit */
-      for(const x of L)if(!keep.has(x.n))await bkDir.removeEntry(x.n)}
+      for(const x of L)if(!keep.has(x.n))await D.removeEntry(x.n)}
     updBk();if(manual)toast(mainOk?_tf("„{0}“ aktualisiert",(main.name))+(nm?' · '+_t("vorherige Fassung als Backup"):''):(_t("Backup gespeichert:")+' ')+nm,3500)}
-  catch(e){console.warn(e);if(w){try{await w.abort()}catch{}}if(made&&nm){try{await bkDir.removeEntry(nm)}catch{}}/* keine leere Datei zurücklassen */
+  catch(e){console.warn(e);if(w){try{await w.abort()}catch{}}if(made&&nm){try{await D.removeEntry(nm)}catch{}}/* keine leere Datei zurücklassen */
     bkErr=e.message||String(e);updBk();setStatus((_t("Backup fehlgeschlagen:")+' ')+e.message);toast((_t("Sicherung fehlgeschlagen:")+' ')+e.message,6000)}
   finally{bkBusy=false;setTimeout(()=>$('#bAuto').classList.remove('run'),600)}}
-function updBkIcon(){const a=$('#bAuto');if(!a)return;const tm=bkLast?new Date(bkLast).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):null;
-  a.classList.toggle('on',BK.on&&!!bkDir&&!bkNeed&&!bkErr);a.classList.toggle('warn',BK.on&&(bkNeed||!!bkErr)&&!!bkDir&&!!window.showDirectoryPicker);a.classList.toggle('nodir',(!bkDir||!BK.on)&&!!window.showDirectoryPicker);/* rot: keine Sicherung aktiv (aus oder noch kein Ordner) */
+const bkNoLoc=()=>BK.on&&!!window.showDirectoryPicker&&!S.projDir&&S.tracks.some(t=>tLen(t))&&!isDemo();/* Projekt hat noch keinen eigenen Ordner */
+function updBkIcon(){const a=$('#bAuto');if(!a)return;const nl=bkNoLoc();const tm=bkLast?new Date(bkLast).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):null;
+  const saved=!!S.projHandle&&!S.dirty;a.classList.toggle('on',BK.on&&!!S.projDir&&!bkNeed&&!bkErr&&!nl&&(!!bkLast||saved));a.classList.toggle('warn',(nl||BK.on&&(bkNeed||!!bkErr)&&!!bkDir)&&!!window.showDirectoryPicker);a.classList.toggle('nodir',(!BK.on||!bkDir&&!nl)&&!!window.showDirectoryPicker);/* rot: keine Sicherung aktiv (aus oder noch kein Ordner) */
   /* Text neben dem Symbol: aus → Hinweis, aktiv → wie lange die letzte Sicherung her ist */
-  {const has=!!window.showDirectoryPicker,off=(!bkDir||!BK.on)&&has,ago=bkAgo(),txt=!has?'':off?_t("Keine automatische Sicherung"):bkNeed?_t("Zugriff erlauben"):bkErr?_t("Sicherung fehlgeschlagen"):ago?ago.charAt(0).toUpperCase()+ago.slice(1):_t("Sicherung aktiv");
+  {const has=!!window.showDirectoryPicker,off=(!bkDir||!BK.on)&&has,ago=bkAgo(),txt=!has?'':nl?_t("Speicherort wählen"):off?_t("Keine automatische Sicherung"):bkNeed?_t("Zugriff erlauben"):bkErr?_t("Sicherung fehlgeschlagen"):ago?ago.charAt(0).toUpperCase()+ago.slice(1):saved?_t("Gespeichert"):S.tracks.some(t=>tLen(t))?_t("Noch nicht gesichert"):_t("Sicherung aktiv");
    let l=a.querySelector('.bkt');if(txt&&!l){l=el('span','bkt');a.append(l)}if(l){if(txt)l.textContent=txt;else l.remove()}}
-  a.title=!window.showDirectoryPicker?_t("Automatische Sicherung: braucht Chrome oder Edge"):!bkDir?(BK.on?_t("Automatische Sicherung wartet auf einen Ordner – sie startet, sobald du das Projekt mit „Speichern unter“ in einem Ordner speicherst · Klick: Menü"):_t("Automatische Sicherung aus – Klick: Menü (Ordner wählen und einschalten)")):bkNeed?_t("Sicherung pausiert – Klick: Menü (Zugriff erlauben, jetzt sichern …)"):bkErr?_tf("Letzte Sicherung fehlgeschlagen: {0}\nKlick: Menü (jetzt sichern …)",(bkErr)):
+  a.title=!window.showDirectoryPicker?_t("Automatische Sicherung: braucht Chrome oder Edge"):nl?_t("Dieses Projekt hat noch keinen Speicherort – es wird nicht automatisch gesichert. Klick: Ordner wählen"):!bkDir?(BK.on?_t("Automatische Sicherung wartet auf einen Ordner – sie startet, sobald du das Projekt mit „Speichern unter“ in einem Ordner speicherst · Klick: Menü"):_t("Automatische Sicherung aus – Klick: Menü (Ordner wählen und einschalten)")):bkNeed?_t("Sicherung pausiert – Klick: Menü (Zugriff erlauben, jetzt sichern …)"):bkErr?_tf("Letzte Sicherung fehlgeschlagen: {0}\nKlick: Menü (jetzt sichern …)",(bkErr)):
     BK.on?_tf("Automatische Sicherung aktiv: alle {0} Min. nach „{1}“{2}\nKlick: Jetzt sichern · deaktivieren",(BK.min),(bkDir.name),(tm?' · '+_t("letzte")+' '+bkAgo()+' ('+tm+(' '+_t("Uhr)")):'')):_tf("Automatische Sicherung aus (Ordner „{0}“)\nKlick: aktivieren · jetzt sichern",(bkDir.name))}
 /* Klick auf das Sicherungs-Symbol: kleines Menü je nach Zustand */
-function bkMenu(){if(!window.showDirectoryPicker)return toast(_t("Automatische Sicherung braucht Chrome oder Edge"));const r=$('#bAuto').getBoundingClientRect(),on=BK.on&&!!bkDir;
+function bkMenu(){if(!window.showDirectoryPicker)return toast(_t("Automatische Sicherung braucht Chrome oder Edge"));if(bkNoLoc())return chooseProjFolder();const r=$('#bAuto').getBoundingClientRect(),on=BK.on&&!!bkDir;
   const setOn=v=>{BK.on=v;$('#bkOn').checked=v;saveBk();bkSchedule();updBk();toast(v?_tf("Automatische Sicherung an – alle {0} Min. nach „{1}“",(BK.min),(bkDir.name)):_t("Automatische Sicherung aus"));if(v){S.dirtyBk=true;runBackup(false)}};
   ctxMenu(r.left,r.bottom+6,[
     !bkDir?[_t("📁 Projekt in einem Ordner speichern – Sicherung startet dort …"),bkPick]:null,
@@ -3588,12 +3605,12 @@ function bkMenu(){if(!window.showDirectoryPicker)return toast(_t("Automatische S
     bkDir?[_t("Jetzt sichern"),()=>runBackup(true),'',S.tracks.length>0]:null,
     bkDir&&!BK.on?[_t("Automatische Sicherung aktivieren"),()=>setOn(true)]:null,
     on?[_t("Automatische Sicherung deaktivieren"),()=>setOn(false)]:null,
-    bkDir?'-':null,bkDir?[_t("📁 In anderem Ordner speichern …"),bkPick]:null].filter(Boolean))}
+    bkDir?'-':null,bkDir?[_t("📁 In anderem Ordner speichern …"),chooseProjFolder]:null].filter(Boolean))}
 async function toggleAutoBk(){if(!window.showDirectoryPicker)return toast(_t("Automatische Sicherung braucht Chrome oder Edge"));
   if(!bkDir)return bkPick();if(bkNeed){if(await bkPerm(true)){bkNeed=false;BK.on=true;saveBk();bkSchedule();updBk();runBackup(false);toast(_t("Sicherung läuft wieder"))}return}
   BK.on=!BK.on;$('#bkOn').checked=BK.on;saveBk();bkSchedule();updBk();toast(BK.on?_tf("Automatische Sicherung an – alle {0} Min. nach „{1}“",(BK.min),(bkDir.name)):_t("Automatische Sicherung aus"));if(BK.on){S.dirtyBk=true;runBackup(false)}}
 /* Zustand der Sicherung in der Überschrift (sichtbar, wenn der Abschnitt eingeklappt ist) */
-function updBkSt(){const e=$('#secBk .bkst');if(!e)return;const no=!window.showDirectoryPicker,[c,t]=no?['off',_t("in diesem Browser nicht verfügbar")]:!BK.on?['bad',_t("aus")]:!bkDir?['bad',_t("kein Ordner gewählt")]:bkNeed?['warn',_t("Zugriff erlauben")]:bkErr?['warn',_t("Sicherung fehlgeschlagen")]:['ok',bkLast?_tf("letzte Sicherung {0}",(bkAgo())):_t("aktiv · noch keine Sicherung")];
+function updBkSt(){const e=$('#secBk .bkst');if(!e)return;const no=!window.showDirectoryPicker,[c,t]=no?['off',_t("in diesem Browser nicht verfügbar")]:bkNoLoc()?['warn',_t("Speicherort wählen")]:!BK.on?['bad',_t("aus")]:!bkDir?['bad',_t("kein Ordner gewählt")]:bkNeed?['warn',_t("Zugriff erlauben")]:bkErr?['warn',_t("Sicherung fehlgeschlagen")]:bkLast?['ok',_tf("letzte Sicherung {0}",(bkAgo()))]:(S.projHandle&&!S.dirty)?['ok',_t("gespeichert")]:['off',_t("aktiv · noch keine Sicherung")];
   e.className='r bkst '+c;e.innerHTML=`<i></i>${t}`}
 function updBk(){updBkIcon();updBkSt();const b=$('#bkDirB');if(!b)return;b.textContent=bkNeed?_t("Zugriff erlauben"):bkDir?'📁 …/'+bkDir.name+'/':_t("Ordner wählen …");b.title=bkDir&&!bkNeed?_tf("Sicherungsordner „{0}“ – den vollständigen Pfad gibt der Browser aus Datenschutzgründen nicht heraus · Klick: anderen Ordner wählen",(bkDir.name)):'';b.classList.toggle('on',bkNeed);
   const tm=bkLast?new Date(bkLast).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):null;
@@ -3613,7 +3630,7 @@ const AID=new WeakMap();let saveN=0;
 window.addEventListener('beforeunload',e=>{if(window.__langSw||!(S.tracks.length&&(S.dirty||R.on||S.busy||bkBusy||S.saving||S.projSaving)))return;
   if(saveT&&!R.on&&!S.busy){clearTimeout(saveT);saveSession()}/* Sitzung im Browser so schnell wie möglich sichern, falls doch geschlossen wird */
   e.preventDefault();e.returnValue=''});
-let saveT;function scheduleSave(){EDGEN++;clearTimeout(saveT);saveT=setTimeout(saveSession,2000);S.dirtyBk=true;if(!S.dirty){S.dirty=true;updTitle()}}
+let saveT;function scheduleSave(){EDGEN++;clearTimeout(saveT);saveT=setTimeout(saveSession,2000);S.dirtyBk=true;if(!bkLast&&S.projDir&&BK.on&&!bkSoon)bkSoon=setTimeout(()=>{bkSoon=0;runBackup(false)},30000);/* erste Sicherung eines Projekts nicht erst nach 5 Min. */if(!S.dirty){S.dirty=true;updTitle()}try{updBkIcon()}catch{}}
 /* Mehrere Sitzungen: Liste „sessions“ (neueste zuerst, max. SES_MAX), je Sitzung ein Dokument „ses:<id>“ mit Block-IDs.
    Audioblöcke („a:…“) werden erst gelöscht, wenn keine gespeicherte Sitzung sie mehr braucht. */
 const SES_MAX=10;
@@ -3646,7 +3663,7 @@ async function saveSessionLocked(){
   try{for(let i=0;i<fresh.length;i+=8){await idb.putMany(fresh.slice(i,i+8).map(([id,blk])=>[id,blk.slice()]));await yieldUI()}/* slice: nur die Bytes des Blocks, nicht den ganzen Puffer */
     let list=(await sesList()).filter(e=>e.sid!==sid);list.unshift({sid,name:sesName(),pn:S.projName||'',tn:S.tracks.slice(0,3).map(t=>t.name),n:S.tracks.length,dur:projDur(),saved:Date.now(),bytes:projBytes()});
     const drop=list.slice(SES_MAX);list=list.slice(0,SES_MAX);
-    await idb.putMany([['ses:'+sid,{v:3,sr:SR,tid:TID,mid:MID,sel:S.sel,view:S.view,marks:S.marks,notes:S.notes,subs:S.subs,subLink:S.subLink||'spk',projName:S.projName||'',tracks}],['sessions',list]]);
+    await idb.putMany([['ses:'+sid,{v:3,sr:SR,tid:TID,mid:MID,sel:S.sel,view:S.view,marks:S.marks,notes:S.notes,subs:S.subs,subLink:S.subLink||'spk',projName:S.projName||'',projH:S.projHandle||null,projD:S.projDir||null,tracks}],['sessions',list]]);
     if(drop.length)await idb.delMany(drop.map(e=>'ses:'+e.sid));
     /* aufräumen: Blöcke, die weder der aktuelle Stand noch eine andere gespeicherte Sitzung braucht (Undo-Verlauf wird nach einem Neustart nicht wiederhergestellt) */
     await gcBlocks(new Set(tracks.flatMap(t=>[...t.chB.flat(),...t.hid.flatMap(h=>h.segB.flat())])),list.filter(e=>e.sid!==sid),sid);
@@ -3689,27 +3706,62 @@ async function restoreSession(sid){if(S.tracks.length)return;setBusy(true,_t("St
         t.hid=(t.hid||[]).filter(h=>h.seg&&h.seg.length)}
       else if(t.chIds){t.ch=[];for(const id of t.chIds){const a=await idb.get(id);if(!a)throw new Error(_t("Audiodaten fehlen"));t.ch.push(a)}delete t.chIds}}
     for(const t of d.tracks){if(d.sr!==SR){t.ch=await resample(t.ch,d.sr,SR);for(const h of t.hid||[])h.seg=await resample(h.seg,d.sr,SR)}t.ch=t.ch.map(sq);for(const h of t.hid||[])h.seg=h.seg.map(sq)}S.tracks=d.tracks.map(t=>({...t,sel:false}));TID=Math.max(d.tid||1,...S.tracks.map(t=>t.id+1));S.sel=d.sel||{a:0,b:0};S.view=d.view||S.view;S.undo=[];S.redo=[];PROJGEN++;S.projName=d.projName||'';S.subLink=d.subLink||'spk';for(const k of TKEYS){S[k]=(d[k]||[]).map(x=>({...x}));sortT(k)}MID=Math.max(d.mid||1,...TKEYS.flatMap(k=>S[k].map(x=>x.id+1)));
-    S.sid=sid;S.projHandle=S.projOld=S.projDir=null;setBusy(false);changed(true);S.dirty=false;updTitle();
+    S.sid=sid;S.projHandle=d.projH||null;S.projOld=null;S.projDir=d.projD||null;setBusy(false);bkCheck();if(S.projDir)askAccess(S.projDir);changed(true);S.dirty=false;updTitle();
     if(miss)toast(_tf("Sitzung wiederhergestellt – aber ca. {0} Audio fehlten im Browser-Speicher und wurden durch Stille ersetzt{1}. Bitte prüfen und als .podcast sichern.",(fmtShort(miss/SR/Math.max(1,d.tracks.reduce((n,t)=>n+t.ch.length,0)))),(guess?' '+_t("(Länge geschätzt – Zeiten können verschoben sein)"):'')),12000);
     else toast(_t("Sitzung „")+(S.projName||sesName())+'“ wiederhergestellt')}catch(e){setBusy(false);toast((_t("Wiederherstellen fehlgeschlagen:")+' ')+e.message)}}
+/* Beim Ordnerwechsel: Sicherungen dieses Projekts aus dem alten Ordner in den neuen verschieben, alte Projektdatei löschen (sie liegt jetzt aktuell im neuen Ordner) */
+async function moveProjFiles(from,to,oldMain){try{let q=await from.queryPermission({mode:'readwrite'});if(q!=='granted')q=await from.requestPermission({mode:'readwrite'});if(q!=='granted')return 0}catch{return 0}
+  const base=safeName(S.projName||_t("Unbenannt"))+' '+_t("Backup")+' ',list=[];let n=0;
+  try{for await(const[nm,h]of from.entries())if(h.kind==='file'&&nm.startsWith(base)&&nm.endsWith(PEXT))list.push([nm,h])}catch{return 0}
+  for(const[nm,h]of list){try{let ex=false;try{await to.getFileHandle(nm);ex=true}catch{}
+      if(!ex){const f=await h.getFile(),w=await(await to.getFileHandle(nm,{create:true})).createWritable();try{await f.stream().pipeTo(w)}catch(e){try{await w.abort()}catch{}throw e}
+        if((await(await to.getFileHandle(nm)).getFile()).size!==f.size)throw new Error('size')}
+      await from.removeEntry(nm);n++}catch{}}
+  if(oldMain){try{if(await from.resolve(oldMain)&&!await oldMain.isSameEntry(S.projHandle))await from.removeEntry(oldMain.name)}catch{}}
+  return n}
+/* Ordnerzugriff prüfen und – falls nicht erteilt – per Dialog erfragen (Erlauben braucht einen Klick) */
+let ACCASK=false;
+async function askAccess(d){if(!d||ACCASK)return;try{if(await d.queryPermission({mode:'readwrite'})==='granted')return}catch{return}ACCASK=true;
+  while($('#modal').classList.contains('on')||S.busy)await new Promise(r=>setTimeout(r,600));
+  try{if(await d.queryPermission({mode:'readwrite'})==='granted')return}catch{}
+  modal(`<h3>${_t("Ordnerzugriff erlauben")}</h3><p style="margin:0 0 12px;line-height:1.5">${esc(_tf("Der Browser braucht deine Erlaubnis, um im Ordner „{0}“ zu speichern und Sicherungen anzulegen. Ohne Zugriff wird nichts automatisch gesichert.",(d.name)))}</p><div class="btns"><button id="acN">${_t("Später")}</button><button class="primary" id="acY">${_t("Zugriff erlauben")}</button></div>`);
+  await new Promise(res=>{$('#acN').onclick=()=>{closeModal();res()};$('#acY').onclick=async()=>{let ok=false;try{ok=await d.requestPermission({mode:'readwrite'})==='granted'}catch{}closeModal();
+    if(ok){bkNeed=false;bkErr='';toast(_tf("Zugriff auf „{0}“ erlaubt",(d.name)));if(S.projDir){S.dirtyBk=true;runBackup(false)}}res()}});
+  ACCASK=false;updBk()}
+/* Speicherort des Projekts wählen/ändern (Klick auf den Ordner vor dem Namen): danach liegen Projektdatei, Sicherungen und Exporte dort */
+async function chooseProjFolder(){if(!window.showDirectoryPicker)return toast(_t("Ordner wählen geht nur in Chrome oder Edge"));let d;
+  try{d=await showDirectoryPicker({id:'ae-backup',mode:'readwrite',...startAt(S.projDir||undefined)})}catch(e){if(e.name!=='AbortError')toast(e.message);return}
+  try{if(S.projDir&&await d.isSameEntry(S.projDir))return toast(_tf("Das Projekt liegt schon in „{0}“",(d.name)))}catch{}
+  let inside=false;if(S.projHandle){try{inside=!!(await d.resolve(S.projHandle))}catch{}}
+  const name=safeName(S.projName||(S.tracks[0]&&S.tracks[0].name)||_t("Unbenannt"))+PEXT;
+  if(!inside&&S.tracks.length){let ex=false;try{await d.getFileHandle(name);ex=true}catch{}
+    if(ex&&!await confirmBox(_t("Datei ersetzen?"),_tf("„{0}“ gibt es im Ordner „{1}“ schon. Ersetzen? (Zum Umbenennen: oben auf den Projektnamen klicken.)",name,d.name),_t("Ersetzen")))return}
+  const oD=S.projDir,oH=S.projHandle;S.projDir=d;if(!inside)S.projHandle=null;await setHomeDir(d);bkErr='';
+  if(S.tracks.some(t=>tLen(t))&&!inside){await saveProject();let mv=0;
+    if(oD&&S.projHandle&&!S.projSaving){try{if(await d.resolve(S.projHandle))mv=await moveProjFiles(oD,d,oH)}catch{}}/* Umzug: Sicherungen mitnehmen, alte Projektdatei entfernen – kein Datenmüll im alten Ordner */
+    toast(mv?_tf("Projekt nach …/{0}/ umgezogen – {1} Sicherungen mitgenommen, Sicherungen landen jetzt dort",(d.name),mv):_tf("Speicherort: …/{0}/ – das Projekt wurde dort gespeichert, Sicherungen landen jetzt auch dort",(d.name)),5000)}
+  else toast(_tf("Speicherort: …/{0}/",(d.name)),3000);updTitle();updBk()}
 /* Neues Projekt: Name und Speicherordner gleich zu Beginn festlegen – die Projektdatei entsteht dort beim ersten Speichern bzw. der ersten automatischen Sicherung */
-async function newProject(){if(S.tracks.length&&S.dirty&&!await confirmBox(_t("Neues Projekt?"),_t("Alle Spuren werden entfernt. Nicht gespeicherte Änderungen gehen verloren."),_t("Weiter")))return;
-  const has=!!window.showDirectoryPicker;let dir=has?homeDir():null;
-  modal(`<h3>${_t("Neues Projekt")}</h3><div class="fld"><label>${_t("Name")}</label><input id="npN" style="width:100%" placeholder="${esc(_t("z. B. Folge 12 – Gast"))}" spellcheck="false"></div>`+
+/* Dialog: Name und Speicherort eines Projekts festlegen (Ordner muss gewählt werden – kein stilles Weiterverwenden des letzten Ordners) */
+async function askProject(o={}){const has=!!window.showDirectoryPicker;let dir=null;
+  modal(`<h3>${esc(o.title||_t("Neues Projekt"))}</h3>${o.text?`<div class="hint" style="font-size:13px;margin:-2px 0 10px">${esc(o.text)}</div>`:''}<div class="fld"><label>${_t("Name")}</label><input id="npN" style="width:100%" placeholder="${esc(_t("z. B. Folge 12 – Gast"))}" spellcheck="false"></div>`+
     (has?`<div class="fld"><label>${_t("Speicherort")}</label><div style="display:flex;gap:8px;align-items:center"><button id="npD" style="flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></button></div>
       <div class="hint" style="font-size:12.5px;margin-top:6px">${_t("In diesem Ordner liegen Projektdatei, automatische Sicherungen und Exporte. Empfehlung: ein eigener Ordner pro Folge.")}</div><div id="npW" class="hint" style="font-size:12.5px;margin-top:4px;color:#f5b942"></div></div>`:'')+
-    `<div class="btns"><button id="npC">${_t("Abbrechen")}</button><button class="primary" id="npY">${_t("Projekt anlegen")}</button></div>`);
-  const nI=$('#npN'),clean=v=>v.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
-  const upd=async()=>{const b=$('#npD');if(!b)return;b.textContent=dir?'📁 …/'+dir.name+'/':_t("📁 Ordner wählen …");let w='';const n=clean(nI.value);
+    `<div class="btns"><button id="npC">${esc(o.cancel||_t("Abbrechen"))}</button><button class="primary" id="npY">${esc(o.ok||_t("Projekt anlegen"))}</button></div>`);
+  const nI=$('#npN'),clean=v=>v.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();nI.value=o.name||'';
+  const upd=async()=>{const n=clean(nI.value);$('#npY').disabled=!n||has&&!dir;const b=$('#npD');if(!b)return;b.textContent=dir?'📁 …/'+dir.name+'/':_t("📁 Ordner wählen …");b.classList.toggle('primary',!dir&&!!n);let w='';
     if(dir&&n){try{await dir.getFileHandle(n+PEXT);w=_tf("„{0}“ gibt es in diesem Ordner schon – beim Speichern wird die Datei ersetzt.",(n+PEXT))}catch{}}$('#npW').textContent=w};
-  nI.oninput=upd;upd();setTimeout(()=>nI.focus(),30);
+  nI.oninput=upd;upd();setTimeout(()=>{nI.focus();nI.select()},30);
   if(has)$('#npD').onclick=async()=>{try{dir=await showDirectoryPicker({id:'ae-backup',mode:'readwrite',...startAt()});upd()}catch(e){if(e.name!=='AbortError')toast(e.message)}};
-  const ok=await new Promise(res=>{$('#npC').onclick=()=>res(false);$('#npY').onclick=()=>res(true);nI.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')res(true);else if(e.key==='Escape')res(false)}});
-  const name=clean(nI.value);closeModal();if(!ok)return;
-  if(dir&&has){try{let q=await dir.queryPermission({mode:'readwrite'});if(q!=='granted')q=await dir.requestPermission({mode:'readwrite'});if(q!=='granted')dir=null}catch{dir=null}}
+  const ok=await new Promise(res=>{$('#npC').onclick=()=>res(false);$('#npY').onclick=()=>res(true);nI.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!$('#npY').disabled)res(true);else if(e.key==='Escape')res(false)}});
+  const name=clean(nI.value);closeModal();if(!ok)return null;
+  if(dir){try{let q=await dir.queryPermission({mode:'readwrite'});if(q!=='granted')q=await dir.requestPermission({mode:'readwrite'});if(q!=='granted')dir=null}catch{dir=null}}
+  return{name,dir}}
+async function newProject(){if(S.tracks.length&&S.dirty&&!await confirmBox(_t("Neues Projekt?"),_t("Alle Spuren werden entfernt. Nicht gespeicherte Änderungen gehen verloren."),_t("Weiter")))return false;
+  const r=await askProject();if(!r)return false;const{name,dir}=r;PASK=false;
   stopAll();S.tracks=[];S.undo=[];S.redo=[];PROJGEN++;S.clip=null;S.noise=null;S.sel={a:0,b:0};S.marks=[];S.notes=[];S.subs=[];S.subLink='spk';S.tsel=null;S.subPend=null;S.projName=name;S.projHandle=S.projOld=null;S.projDir=dir;S.focus=null;S.view={t0:0,pps:60};S.sid=null;
   if(name)lsSet('exName',name);if(dir)await setHomeDir(dir);changed(true);S.dirty=false;updTitle();
-  toast(dir?_tf("Neues Projekt „{0}“ – wird in …/{1}/ gespeichert",(name||_t("Unbenannt")),(dir.name)):_tf("Neues Projekt „{0}“",(name||_t("Unbenannt"))),3500)}
+  toast(dir?_tf("Neues Projekt „{0}“ – wird in …/{1}/ gespeichert",(name||_t("Unbenannt")),(dir.name)):_tf("Neues Projekt „{0}“",(name||_t("Unbenannt"))),3500);return true}
 
 /* ============================== UI-Allgemein ============================== */
 function setStatus(s){$('#status').textContent=s}
@@ -3909,8 +3961,8 @@ $$('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',I[e.dataset.i]));
 $('#bImport').onclick=$('#wImport').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{importFiles(e.target.files);e.target.value=''};
 $('#bNew').onclick=newProject;$('#bPlay').onclick=togglePlay;$('#bPause').onclick=togglePause;$('#bStop').onclick=()=>{if(R.starting)R.cancel=true;else if(R.on)stopRec();else stopAll()};
-$('#bAuto').onclick=bkMenu;hoverMenu($('#bSync'),syncMenu);$('#bOpen').onclick=()=>{hoverMenuClose(true);openProjectPicker()};hoverMenu($('#bOpen'),openMenu);$('#bSave').onclick=()=>{hoverMenuClose(true);saveProject(false)};hoverMenu($('#bSave'),saveMenu);$('#pname').onclick=e=>{if(e.target.closest('.pdir'))return;renameProject()};$('#bEnv').onclick=toggleEnv;
-$('#bRec').onclick=toggleRec;$('#wEmpty').onclick=()=>{addTrack();toast(_t("Leeres Projekt – jetzt aufnehmen (R), Dateien hineinziehen, einfügen (Strg+V) oder Kapitel/Untertitel anlegen"),5000)};$('#bStart').onclick=()=>moveCur(0);$('#bEnd').onclick=()=>moveCur(projDur());
+$('#bAuto').onclick=bkMenu;hoverMenu($('#bSync'),syncMenu);$('#bOpen').onclick=()=>{hoverMenuClose(true);openProjectPicker()};hoverMenu($('#bOpen'),openMenu);$('#bSave').onclick=()=>{hoverMenuClose(true);saveProject(false)};hoverMenu($('#bSave'),saveMenu);$('#pname').onclick=e=>{if(e.target.closest('.pdir'))return chooseProjFolder();renameProject()};$('#bEnv').onclick=toggleEnv;
+$('#bRec').onclick=toggleRec;$('#wEmpty').onclick=async()=>{if(window.showDirectoryPicker&&!await newProject())return;addTrack();toast(_t("Leeres Projekt – jetzt aufnehmen (R), Dateien hineinziehen, einfügen (Strg+V) oder Kapitel/Untertitel anlegen"),5000)};$('#bStart').onclick=()=>moveCur(0);$('#bEnd').onclick=()=>moveCur(projDur());
 $('#bLoop').onclick=()=>{S.loop=!S.loop;updTransport()};$('#bSync').onclick=toggleSync;$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
 $('#bZIn').onclick=()=>zoomAt(1.6);$('#bZOut').onclick=()=>zoomAt(1/1.6);$('#bFit').onclick=fit;$('#bZSel').onclick=zoomSel;$('#bHelp').onclick=showHelp;$('#bExport').onclick=openExport;$('#bAddTrack').onclick=addTrackMenu;
 (()=>{const box=$('#editChips');box.className='egrp';

@@ -79,10 +79,10 @@ body #toast{bottom:calc(var(--botH,72px) + 18px)}body #trsBar{bottom:calc(var(--
 #ted .tl i{width:6px;height:6px;border-radius:2px}#ted .tl .tx{margin-left:auto;background:none;border:0;min-width:0;width:22px;height:22px;padding:0;border-radius:50%;color:#8b8b93;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center}#ted .tl .tx:hover{background:#26262a;color:#e7e7ea}
 #ted textarea{width:100%;font:13px/1.4 Inter,system-ui,sans-serif;color:#e7e7ea;background:#1f1f22;border:0;border-radius:9px;padding:7px 9px;resize:none;outline:none}
 #ted .hint{margin:5px 4px 0;font-size:10.5px}
-#ted .emo{display:flex;flex-wrap:nowrap;gap:1px;margin:0 0 6px}
-#ted .emo button{flex:1 1 0;font-size:17px;line-height:1;padding:5px 2px;border-radius:8px;background:transparent;border:0;min-width:0;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
+#ted .emo{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:2px;margin:0 0 6px}
+#ted .emo button{flex:0 0 auto;font-size:17px;line-height:1;padding:5px 6px;border-radius:8px;background:transparent;border:0;min-width:32px;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
 #ted .emo button:hover{background:#242428}#ted .emo button.on{background:#1c2a3f;box-shadow:inset 0 0 0 1px #8ab4ff66}
-#ted .emo .ed{flex:0 0 28px;font-size:15px;color:#8b8b93;margin-left:auto;font-family:inherit;min-width:28px}
+#ted .emo .ed{flex:0 0 28px;font-size:15px;color:#8b8b93;margin-left:2px;font-family:inherit;min-width:28px}
 #cap{position:absolute;bottom:18px;left:calc(var(--hw) + (100% - var(--hw))/2);transform:translateX(-50%);max-width:min(640px,60%);background:#000000b8;backdrop-filter:blur(6px);color:#fff;font:600 14px/1.35 Inter,system-ui,sans-serif;padding:6px 14px;border-radius:10px;text-align:center;pointer-events:none;z-index:6;opacity:0;transition:opacity .15s;white-space:pre-line}
 #cap.on{opacity:1}
 .mk{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:2px 0}
@@ -333,9 +333,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261217m"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261217o"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261217m"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261217o"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -2135,9 +2135,10 @@ const textRigid=map=>it=>{const c=(it.a+it.b)/2,d=map(c)-c;return[Math.max(0,it.
 /* Stelle wird leer: überwiegend darin liegende Untertitel verschwinden, überstehende werden gekürzt */
 const textBlank=(a,b)=>it=>{const ov=Math.min(it.b,b)-Math.max(it.a,a);if(ov<=0)return[it.a,it.b];if(ov>=.5*(it.b-it.a))return null;if(it.a<a&&it.b>b)return[it.a,it.b];return it.a<a?[it.a,a]:[b,it.b]};
 /* ---- Emoji-Schnellmarkierungen für Kommentare (Liste anpassbar, gespeichert im Browser) ---- */
-const EMO_DEF=['♥️','❌','❓','💡','✂️','🎉','😂','✏️','📢'];let EMO=lsGet('emojis',EMO_DEF);
+const EMO_DEF=['♥️','❌','💡','❓'];let EMO=lsGet('emojis',EMO_DEF);
 /* Lach-Emoji nachrüsten (Nov 2026): auch in gespeicherten eigenen Listen, sofern Platz ist */
 if(!lsGet('emoMig1',false)){if(!EMO.includes('😂')&&EMO.length<12){const i=EMO.indexOf('🎉');EMO=EMO.slice();EMO.splice(i>=0?i+1:EMO.length,0,'😂');lsSet('emojis',EMO)}lsSet('emoMig1',true)}
+if(!lsGet('emoMig2',false)){/* Schnellauswahl verkleinert: Herz, X, Glühbirne, Fragezeichen */EMO=EMO_DEF.slice();lsSet('emojis',EMO);lsSet('emoMig2',true)}
 function renderEmo(){const b=$('#ted .emo');b.innerHTML='';
   EMO.forEach((x,i)=>{const k=el('button','',esc(x));k.dataset.tip=_tf("Kommentar als <b>{0}</b> markieren und speichern<span class=\"def\">{1}Shift+Klick: nur einfügen und weiterschreiben</span>",(esc(x)),(i<9?'Alt+'+(i+1)+' · ':''));
     k.addEventListener('pointerdown',e=>e.preventDefault());k.onclick=e=>emoPick(x,e.shiftKey);b.append(k)});

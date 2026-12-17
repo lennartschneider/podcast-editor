@@ -93,6 +93,10 @@ body #toast{bottom:calc(var(--botH,72px) + 18px)}body #trsBar{bottom:calc(var(--
 .mk.sel input{box-shadow:inset 0 0 0 1px #f5b94288}
 .mk .x{padding:2px 5px;color:#55555c;display:flex}
 .mk .x:hover{color:#ff7b7b;background:#2a1717}
+.tlTop{margin:0 0 8px}.tlTop .ibtn{display:inline-flex;align-items:center;gap:6px}.tlTop .ibtn .ic{width:14px;height:14px;color:#8b8b93}.tlTop:empty{display:none}#side .sec h4 .hb{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-3px 0 -3px 2px;padding:0;border-radius:999px;background:none;border:0;color:#8b8b93;cursor:pointer;flex:none}#side .sec h4 .hb:hover{background:#ffffff14;color:#e4e4e7}#side .sec h4 .hb .ic{width:15px;height:15px}#side .sec h4 .hb.vis.on{color:#8ab4ff}#side .sec h4 .hb.vis.on:hover{background:#5b8def26}#side .sec h4 .r+.hb{margin-left:8px}#side .sec h4:not(:has(.r)) .hb:first-of-type{margin-left:auto}.tlTop .lvis{display:inline-flex;align-items:center;gap:5px}.tlTop .lvis .ic{width:13px;height:13px}.tlTop .lvis:not(.on){color:#74747c}
+#markList,#noteList{display:flex;flex-direction:column;gap:1px;max-height:300px;overflow:auto}
+.mk.nt .tm{color:#8ab4ff;background:#1c2a3f}.mk.nt .tm:hover{background:#24365a}.mk.nt.cur .tm{background:#8ab4ff;color:#111}.mk.nt.sel input{box-shadow:inset 0 0 0 1px #8ab4ff88}
+.mk .tm .d{opacity:.65;margin-left:4px}.tlHint:empty{display:none}
 #modal textarea{width:100%;min-height:180px;font:12px/1.5 ui-monospace,Consolas,monospace;color:#d6d6db;background:#1a1a1c;border:0;border-radius:10px;padding:10px;resize:vertical;outline:none}
 #rulerRow{display:grid;grid-template-columns:var(--hw) 1fr;border-bottom:1px solid var(--line);min-width:0;height:28px;overflow:hidden}
 #rulerHead{display:flex;align-items:center;gap:4px;padding:0 6px 0 12px;color:#5d5d65;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border-right:1px solid var(--line)}
@@ -182,12 +186,13 @@ body.sideoff #main{grid-template-columns:minmax(0,1fr) 0}
 body.sideoff #side{display:none}
 #sideRz{position:absolute;top:0;bottom:0;right:calc(var(--sw) - 3px);width:7px;cursor:col-resize;z-index:15}#sideRz::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:1px;background:transparent;transition:background .12s}#sideRz:hover::after,#sideRz.on::after{background:#5b8def;width:2px}body.sideoff #sideRz{display:none}
 #bSide.on{background:#26262a;color:#fff}
-.sec h4{cursor:pointer;user-select:none}
-.sec h4:hover{color:#8b8b93}
+#side .sec h4{cursor:pointer;user-select:none;position:relative;margin:-5px -8px 6px;padding:5px 8px;min-height:28px;box-sizing:border-box;border-radius:8px;transition:background .12s,color .12s}
+#side .sec h4:hover{color:#e4e4e7}
 .sec h4 .chev{transition:transform .12s;flex:none;margin-left:-3px}
 .sec.col h4 .chev{transform:rotate(-90deg)}
 .sec.col>:not(h4){display:none!important}
-.sec.col{padding-bottom:4px}
+.sec.col{padding-bottom:6px}.sec.col h4{margin-bottom:0}
+/* Abschnitte als Karten: Anfang und Ende klar erkennbar */#side{padding:6px 0}#side .sec{margin:6px 8px;padding:10px 12px 10px;background:#1b1b1d;border:1px solid #ffffff0a;border-radius:12px;transition:background .12s,border-color .12s}#secMd .mdr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:5px 8px;margin:0 -8px;border-radius:8px}#secMd .mdr:hover{background:#ffffff08}#secMd .nm{font-size:13px;color:#e7e7ea}#secMd .st{font-size:11.5px;color:#8b8b93;margin-top:1px}#secMd .st.ok,#secMd .ok{color:#5fd38d}#secMd .ok{font-size:12px;margin-top:8px}#secMd .bt{display:flex;gap:2px}#secMd .mb{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border-radius:999px;background:none;border:0;color:#8b8b93}#secMd .mb:hover:not(:disabled){background:#ffffff14;color:#e7e7ea}#secMd .mb:disabled{opacity:.35}#secMd .mb[data-a=get]{color:#8ab4ff}#secMd .bar{grid-column:1/3;height:3px;border-radius:2px;background:#ffffff14;overflow:hidden;margin:5px 0 2px}#secMd .bar i{display:block;height:100%;width:0;background:#8ab4ff;transition:width .2s}#secMd .mdS{margin-top:8px;padding-top:10px;border-top:1px solid #ffffff0d}#secMd .sh{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#b9b9c0}#secMd .sh span+span{color:#8b8b93;font-size:12px}#secMd .sbar{display:flex;height:6px;border-radius:3px;background:#ffffff10;overflow:hidden;margin:7px 0 6px}#secMd .sbar i{display:block;height:100%}#secMd .leg{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11.5px;color:#8b8b93}#secMd .leg i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px}#secMd .leg b{color:#b9b9c0;font-weight:500}#secMd .chipsrow .ibtn{display:inline-flex;align-items:center;gap:6px}#secMd .chipsrow .ibtn .ic{width:14px;height:14px;flex:none}#side .sec.flash{box-shadow:0 0 0 1px #8ab4ff80;transition:box-shadow .3s}.lnkb{background:none;border:0;padding:0;margin-top:6px;color:#8ab4ff;font-size:12px;cursor:pointer}.lnkb:hover{background:none;text-decoration:underline}#side .sec .chipsrow button{background:#252528}#side .sec .tlAdd{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;font-size:12px;font-weight:400}#side .sec .tlHint:empty{display:none}#side .sec .chipsrow button:hover:not(:disabled){background:#2e2e32}#side .sec .chipsrow button.on{background:var(--ds-active-strong,#2b3a5c)}#side .sec:has(>h4:hover){background:#222225;border-color:#ffffff14}/* Hover über der Überschrift hellt die ganze Karte auf – auf- wie zugeklappt gleich */#side .sec.col{padding:0}#side .sec.col h4{margin:0;padding:5px 12px;min-height:38px;border-radius:11px}/* eingeklappt: die Überschrift füllt die ganze Karte – Hover und Klick überall */
 .sec h4 .r{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:400;color:#4d4d55}
 #logList{display:flex;flex-direction:column;gap:1px;max-height:220px;overflow:auto;margin:6px 0 2px}
 #logList .lg{display:flex;gap:8px;align-items:baseline;font-size:12px;color:#b9b9c0;padding:3px 6px;border-radius:6px}
@@ -198,7 +203,7 @@ body.sideoff #side{display:none}
 #rzSteps{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow:auto;margin:8px 0}
 #rzSteps label{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 6px;border-radius:8px}#rzSteps label:hover{background:#1f1f22}#rzSteps .z{margin-left:auto;font-size:11px;color:#74747c}
 .rzl{display:flex;flex-direction:column;gap:2px;margin:6px 0 12px}.rzl .it{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;cursor:pointer;font-size:13px}.rzl .it:hover{background:#1f1f22}.rzl .it .m{color:#74747c;font-size:11.5px;margin-left:auto}.rzl .it .x{opacity:.5}.rzl .it .x:hover{opacity:1;color:#ff7b7b}
-.sec h4 .grip{display:flex;opacity:0;margin-left:6px;color:#6b6b73;cursor:grab;transition:opacity .12s}.sec h4 .r+.grip{margin-left:6px}.sec h4:not(:has(.r)) .grip{margin-left:auto}.sec h4:hover .grip{opacity:.8}.sec h4 .grip .ic{width:13px;height:13px}
+/* Ziehgriff unsichtbar – gezogen wird an der ganzen Überschrift */.sec h4 .grip{display:none}
 #side.sorting .sec>:not(h4){display:none!important}#side.sorting .sec{padding-bottom:4px}
 .sec.sdrag{position:relative;z-index:30;background:#1d1d21;border-radius:12px;box-shadow:0 10px 28px #000a,0 0 0 1px #5b8def66;transition:none!important}body.secdragging,body.secdragging *{cursor:grabbing!important;user-select:none}
 #secBk .bkst{display:none;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:500}#secBk.col .bkst{display:inline-flex}
@@ -250,6 +255,7 @@ body.sideoff #side{display:none}
 .fxb.star{color:#e7e7ea}
 .fxb.star .ic{color:#f5b942}
 .fxi.open .fxb{background:#1d1d20;color:#fff;border-radius:12px 12px 0 0}
+.fxb::after{content:'';flex:none;width:6px;height:6px;margin:0 3px 3px 10px;border-right:1.5px solid #6a6a72;border-bottom:1.5px solid #6a6a72;transform:rotate(45deg);transition:transform .12s}.fxb:not(:has(.k))::after{margin-left:auto}.fxi.open .fxb::after{transform:rotate(-135deg);margin-bottom:-3px;border-color:#b9b9c0}.fxb:hover::after{border-color:#b9b9c0}
 .fxp{display:none;background:#18181a;border-radius:0 0 12px 12px;padding:6px 12px 12px;margin-bottom:6px}
 .fxi.open .fxp{display:block}
 .sl{display:grid;grid-template-columns:100px 1fr 58px;align-items:center;gap:6px;margin:7px 0}
@@ -333,9 +339,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261217r"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261218o"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261217r"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218o"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -395,12 +401,12 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
       <div class="sec"><h4>Auswahl</h4><div class="selg" id="selInfo"></div></div>
       <div class="sec"><h4>Bearbeiten</h4><div id="editChips"></div></div>
       <div class="sec" id="secHid" style="display:none"><h4>Ausgeblendete Passagen <span class="r" id="hidCount"></span></h4><div id="hidList"></div></div>
-      <div class="sec"><h4>Kapitel &amp; Text <span class="r" title="B Kapitel · K Kommentar · T Untertitel · C Einblendung"><kbd>B</kbd> <kbd>K</kbd> <kbd>T</kbd></span></h4>
-        <div class="chipsrow" id="laneChips" style="margin-bottom:8px"></div>
-        <div id="markList"></div>
-        <div class="hint" id="textCounts"></div>
-        <div class="chipsrow" style="margin-top:6px"><button id="mCopy" title="Kapitel als Zeitstempel-Liste für Shownotes / YouTube kopieren">Kapitel kopieren</button><button id="tRepl" title="Häufige Fehler oder falsch geschriebene Namen in Untertiteln, Kapiteln und Kommentaren ersetzen (Strg+H)">Ersetzen …</button><button id="tTrs" title="Untertitel direkt im Browser erstellen lassen (Whisper) – das Audio wird nicht hochgeladen">Transkribieren …</button><button id="tImport" title="SRT, VTT, Audacity-Marken oder Zeitstempel-Liste">Importieren …</button><button id="tExport" title="SRT, VTT, Podcasting-2.0-JSON, Audacity-Marken">Exportieren …</button></div></div>
+      <div class="sec" id="secMk"><h4>Kapitel <span class="r"><span id="mkCount"></span> <kbd>B</kbd></span></h4>
+        <div class="chipsrow tlTop" id="mkTop"></div><div id="markList"></div><div class="hint tlHint" id="mkHint"></div></div>
+      <div class="sec" id="secNt"><h4>Kommentare <span class="r"><span id="ntCount"></span> <kbd>K</kbd></span></h4>
+        <div class="chipsrow tlTop" id="ntTop"></div><div id="noteList"></div><div class="hint tlHint" id="ntHint"></div></div>
       <div class="sec" id="secTr"><h4>Transkript <span class="r" id="trCount"></span></h4>
+        <div class="chipsrow tlTop" id="trActs"><button id="tTrs" class="ibtn" data-ic="trs" title="Untertitel direkt im Browser erstellen lassen (Whisper) – das Audio wird nicht hochgeladen">Transkribieren</button><button id="tImport" class="ibtn" data-ic="import" title="SRT, VTT, Audacity-Marken oder Zeitstempel-Liste">Importieren</button><button id="tExport" class="ibtn" data-ic="export" title="SRT, VTT, Podcasting-2.0-JSON, Audacity-Marken">Exportieren</button><button id="tRepl" class="ibtn" data-ic="search" title="Häufige Fehler oder falsch geschriebene Namen in Untertiteln, Kapiteln und Kommentaren ersetzen (Strg+H)">Ersetzen</button></div>
         <div class="trTop"><input type="text" id="trQ" placeholder="Im Transkript suchen …" spellcheck="false" autocomplete="off"><button id="trPm"></button><button id="trF" style="display:none"></button><button id="trSp" style="display:none"></button><button id="trRp" style="display:none"></button><button id="trWt" style="display:none"></button><button id="trDl" style="display:none"></button><button id="trGo"></button></div>
         <div id="trList"></div></div>
       <div class="sec"><h4>Effekte <span class="r">wirken auf die Auswahl · <kbd>Strg+R</kbd>&nbsp;wiederholt</span></h4><div class="fx" id="fxList"></div></div>
@@ -415,9 +421,9 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
         <div class="fsel bkdir"><label>Ordner</label><button id="bkDirB">Ordner wählen …</button></div>
         <button id="bkNow" class="primary bknow">Jetzt sichern</button>
         <div class="hint" id="bkInfo" style="margin-top:6px"></div>
-        <div class="hint" id="storeInfo" style="margin-top:8px"></div>
-        <div class="chipsrow" style="margin-top:4px"><button id="bStoreClr" title="Automatisch gespeicherte Sitzung aus dem Browser löschen">Zwischenspeicher leeren</button></div>
       </div>
+      <div class="sec col" id="secMd"><h4>Modelle &amp; Speicher <span class="r" id="mdTot"></span></h4><div id="mdBody"></div>
+        <div class="hint" style="font-size:11.5px;margin-top:8px">Die Bibliothek Transformers.js (wenige MB) liegt im normalen Browser-Cache und lässt sich hier nicht einzeln entfernen. Backups im gewählten Ordner zählen nicht mit.</div></div>
     </aside>
   </div>
   <div id="tbar">
@@ -509,7 +515,7 @@ function mixHex(a,b,f){const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));con
 
 const SV=p=>`<svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const I={
- trs:SV('<path d="M2.5 6.5v3M4.5 4.5v7M6.5 6v4"/><path d="M9.5 5.5h4M9.5 8h4M9.5 10.5h2.5"/>'),
+ trs:SV('<path d="M3.5 2.8h9a1.7 1.7 0 0 1 1.7 1.7v5.6a1.7 1.7 0 0 1-1.7 1.7H7.2L4.2 14v-2.2h-.7a1.7 1.7 0 0 1-1.7-1.7V4.5a1.7 1.7 0 0 1 1.7-1.7z"/><path d="M5.2 6.2h5.6M5.2 8.6h3.6"/>'),
  applogo:'<svg class="lg" width="22" height="22" viewBox="0 0 64 64"><rect class="lb" width="64" height="64" rx="14"/><g transform="translate(32 32) scale(0.82) translate(-32 -32)"><rect class="lm" x="21.5" y="6" width="21" height="34" rx="10.5"/><path class="ls" d="M28 17h8M28 25h8" fill="none" stroke-width="3.8" stroke-linecap="round"/><path class="lw" d="M13.5 30a18.5 18.5 0 0 0 37 0M32 49v7M22 56.5h20" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
  import:SV('<path d="M8 2v8M5 7l3 3 3-3"/><path d="M2.5 10v2.5c0 .6.4 1 1 1h9c.6 0 1-.4 1-1V10"/>'),/* Pfeil in Ablage – Gegenstück zu Export */
  export:SV('<path d="M8 10V2M8 2 5 5M8 2l3 3"/><path d="M2.5 9.5v3c0 .6.4 1 1 1h9c.6 0 1-.4 1-1v-3"/>'),
@@ -537,6 +543,7 @@ const I={
  help:SV('<circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1v.4"/><circle cx="8" cy="11.6" r=".4" fill="currentColor"/>'),
  x:SV('<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>'),
  mute:SV('<path d="M1.5 6v4h2.2l3 2.5v-9l-3 2.5z"/><path d="M10 6l4 4M14 6l-4 4"/>'),
+ eye:SV('<path d="M1.8 8c1.7-2.9 3.8-4.3 6.2-4.3S12.5 5.1 14.2 8c-1.7 2.9-3.8 4.3-6.2 4.3S3.5 10.9 1.8 8z"/><circle cx="8" cy="8" r="1.8"/>'),
  eyeoff:SV('<path d="M1.8 8c1.7-2.9 3.8-4.3 6.2-4.3S12.5 5.1 14.2 8c-1.7 2.9-3.8 4.3-6.2 4.3S3.5 10.9 1.8 8z"/><circle cx="8" cy="8" r="1.8"/><path d="M2.5 13.5 13.5 2.5"/>'),
  lock:SV('<rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>'),
  wave:SV('<path d="M3 6.5v3M5.5 4.5v7M8 2.5v11M10.5 5v6M13 6.5v3"/>'),
@@ -1472,12 +1479,12 @@ const FX=[
 {id:'enh',name:_t("Sprache optimieren"),icon:'enh',star:true,key:'Auto',
  desc:_t("Führt mehrere Schritte automatisch nacheinander durch: entfernt Rauschen, macht die Stimme klarer, gleicht die Lautstärke aus und bringt alles auf Podcast-Pegel. Welche Schritte dabei sind, wählst du unten. (Klassische Signalverarbeitung, keine KI.)"),
  params:[{k:'str',l:_t("Stärke"),type:'sel',opts:[['leicht',_t("Leicht")],['mittel',_t("Mittel")],['stark',_t("Stark")]],def:'mittel'},{k:'lufs',l:_t("Ziel-Lautheit"),min:-24,max:-12,step:.5,def:-16,u:'LUFS'},
-  {k:'nr',l:_t("Rauschen entfernen"),type:'chk',def:true},{k:'lev',l:_t("Lautstärke-Schwankungen ausgleichen (Leveler)"),type:'chk',def:true},{k:'ijx',l:_t("Kurze Einwürfe nicht anheben"),type:'chk',def:true,show:p=>p.lev},
+  {k:'nr',l:_t("Rauschen entfernen"),type:'chk',def:true},{k:'lev',l:_t("Lautstärke-Schwankungen ausgleichen (Leveler)"),type:'chk',def:true},{k:'ijx',l:_t("Kurze Einwürfe nicht anheben"),type:'chk',def:true,show:p=>p.lev},{k:'gate',l:_t("Pausen absenken"),type:'chk',def:true},
   {k:'quiet',l:_t("Leise Aufnahme verstärken"),type:'chk',def:false},{k:'declip',l:_t("Übersteuerung reparieren"),type:'chk',def:false},{k:'dehum',l:_t("Brummen entfernen"),type:'chk',def:false},
   {k:'mouth',l:_t("Popp- & Schmatzgeräusche entfernen"),type:'chk',def:false},{k:'deess',l:_t("Zischlaute dämpfen"),type:'chk',def:false},
   {k:'derev',l:_t("Hall reduzieren"),type:'chk',def:false},
   {k:'eq',l:_t("Klang: Mulm weg, Präsenz & Luft"),type:'chk',def:false},{k:'comp',l:_t("Dynamik glätten (Kompressor)"),type:'chk',def:false},
-  {k:'gate',l:_t("Pausen absenken"),type:'chk',def:true},{k:'umm',l:_t("Ähms ausblenden"),type:'chk',def:false},{k:'trunc',l:_t("Stille kürzen"),type:'chk',def:false}],
+  {k:'umm',l:_t("Ähms ausblenden"),type:'chk',def:false},{k:'trunc',l:_t("Stille kürzen"),type:'chk',def:false}],
  handle:.5,info(ts){const P=FXP.enh,st=[P.declip&&_t("Übersteuerung"),P.dehum&&_t("Brummen"),P.mouth&&_t("Popp/Schmatz"),P.nr&&_t("Rauschen")+(P.quiet?' (stark)':''),P.derev&&_t("Hall"),P.deess&&_t("Zischlaute"),P.eq&&'EQ',P.lev&&_t("Leveler"),P.comp&&_t("Kompressor"),P.quiet&&!P.gate&&_t("Pausen absenken"),_t("Lautheit"),P.gate&&_t("Pausen absenken"),P.umm&&_t("Ähms ausblenden"),P.trunc&&_t("Stille kürzen")].filter(Boolean);
    return scopeTxt(ts)+(_t("<br>Kette:")+' ')+st.join(' → ')+' (Spitzen max. −1,5 dB)'},
  async run(seg,p,c,onp,t){const E=ENH[p.str]||ENH.mittel,notes=[];removeDC(seg);
@@ -2196,13 +2203,13 @@ const trNoteFor=(x,m)=>S.notes.find(n=>n.text===m&&Math.abs(n.a-x.a)<.01&&Math.a
 let TRF=null;/* Emoji-Filter (Schlüssel ohne Variationszeichen, damit ♥ und ♥️ gleich zählen) */
 const EMO_RE=/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/gu,emoKey=m=>m.replace(/\uFE0F/g,'');
 let TRP=lsGet('trPara',true);/* Transkript als Absätze (Fließtext) statt einzelner Untertitel */
-function trBtns(){const d=$('#trDl'),g=$('#trGo');if(!d||!g)return;{const b=$('#trPm');if(b){b.style.display=S.subs.length?'':'none';b.classList.toggle('on',TRP);if(!b.innerHTML){b.innerHTML='<svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5v11M13 2.5v11M13 2.5H7a3 3 0 0 0 0 6h3.5"/></svg>';b.onclick=()=>{TRP=!TRP;lsSet('trPara',TRP);renderTranscript(true);toast(TRP?_t("Transkript als Absätze"):_t("Transkript als einzelne Untertitel"),1800)}}b.dataset.tip=_t("Ansicht umschalten: <b>Absätze</b> (Fließtext – ein neuer Abschnitt mit Zeitmarke nur bei Sprecherwechsel oder längerer Pause) oder <b>einzelne Untertitel</b>, jeder mit eigener Zeitmarke. Empfehlung: Absätze zum Lesen und Schneiden, einzelne Untertitel zum Prüfen der Untertitel. Bei Suche oder Emoji-Filter werden immer einzelne Untertitel gezeigt.")}}{const w=$('#trWt');if(w){w.style.display=S.subs.some(x=>!trWHas(x)&&(x.text||'').trim())?'':'none';if(!w.innerHTML){w.innerHTML='<svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h3M7 6h3.5M12.5 6h1.5M2 10.5h5M9 10.5h5"/><path d="M6 3.5v1M11.5 3.5v1M8 13v1" stroke-width="1.2"/></svg>';w.onclick=()=>trWordTimes()}w.dataset.tip=_t("Wortzeiten genau ermitteln – Whisper hört das Audio ab und bestimmt, wann jedes Wort beginnt und endet. Dein Text bleibt unverändert. Danach blendest du im Transkript wortgenau statt geschätzt aus. Empfehlung: einmal ausführen, wenn du ein importiertes Transkript (z. B. aus Riverside) Wort für Wort bearbeiten willst.")}}d.style.display=S.subs.length?'':'none';if(!d.innerHTML){d.innerHTML=I.import;d.onclick=()=>openTrExport()}d.dataset.tip=_t("Transkript herunterladen – als Text mit Sprechern, Markdown, SRT oder WebVTT");
-  if(!g.innerHTML){g.innerHTML=I.trs;g.onclick=()=>openTranscribe()}g.dataset.tip=_t("Automatisch transkribieren – Untertitel direkt im Browser erstellen lassen (Whisper), das Audio wird nicht hochgeladen")}
+function trBtns(){const d=$('#trDl'),g=$('#trGo');if(!d||!g)return;{const b=$('#trPm');if(b){b.style.display=S.subs.length?'':'none';b.classList.toggle('on',TRP);if(!b.innerHTML){b.innerHTML='<svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5v11M13 2.5v11M13 2.5H7a3 3 0 0 0 0 6h3.5"/></svg>';b.onclick=()=>{TRP=!TRP;lsSet('trPara',TRP);renderTranscript(true);toast(TRP?_t("Transkript als Absätze"):_t("Transkript als einzelne Untertitel"),1800)}}b.dataset.tip=_t("Ansicht umschalten: <b>Absätze</b> (Fließtext – ein neuer Abschnitt mit Zeitmarke nur bei Sprecherwechsel oder längerer Pause) oder <b>einzelne Untertitel</b>, jeder mit eigener Zeitmarke. Empfehlung: Absätze zum Lesen und Schneiden, einzelne Untertitel zum Prüfen der Untertitel. Bei Suche oder Emoji-Filter werden immer einzelne Untertitel gezeigt.")}}{const w=$('#trWt');if(w){w.style.display=S.subs.some(x=>!trWHas(x)&&(x.text||'').trim())?'':'none';if(!w.innerHTML){w.innerHTML='<svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h3M7 6h3.5M12.5 6h1.5M2 10.5h5M9 10.5h5"/><path d="M6 3.5v1M11.5 3.5v1M8 13v1" stroke-width="1.2"/></svg>';w.onclick=()=>trWordTimes()}w.dataset.tip=_t("Wortzeiten genau ermitteln – Whisper hört das Audio ab und bestimmt, wann jedes Wort beginnt und endet. Dein Text bleibt unverändert. Danach blendest du im Transkript wortgenau statt geschätzt aus. Empfehlung: einmal ausführen, wenn du ein importiertes Transkript (z. B. aus Riverside) Wort für Wort bearbeiten willst.")}}d.style.display='none';/* doppelt zu „Exportieren“ oben */if(!d.innerHTML){d.innerHTML=I.import;d.onclick=()=>openTrExport()}d.dataset.tip=_t("Transkript herunterladen – als Text mit Sprechern, Markdown, SRT oder WebVTT");
+  g.style.display='none';{const tp=$('#secTr .trTop');if(tp)tp.style.display=S.subs.length?'':'none'}if(!g.innerHTML){g.innerHTML=I.trs;g.onclick=()=>openTranscribe()}g.dataset.tip=_t("Automatisch transkribieren – Untertitel direkt im Browser erstellen lassen (Whisper), das Audio wird nicht hochgeladen")}
 function renderTranscript(force){const box=$('#trList');if(!box)return;trBtns();const q=($('#trQ').value||'').trim().toLowerCase(),subs=S.subs,multi=trMulti();
   const sig=(TRF||'')+q+'#'+subs.map(x=>x.id+':'+x.a+':'+x.b+':'+x.text).join('|')+'#'+S.notes.map(x=>x.id+':'+x.a+':'+x.b+':'+x.text).join('|')+'#'+(multi?subs.map(x=>{const t=subSpeaker(x);return t?t.id+t.color+t.name:'-'}).join(','):'');
   const sig2=sig+(TRP?'#P':'#U')+'#'+S.tracks.map(t=>(t.hid||[]).map(h=>h.gid+'@'+(t.off+h.at).toFixed(2)).join(',')).join(';');if(!force&&sig2===trSig)return;const sl=getSelection();if(!force&&sl&&!sl.isCollapsed&&box.contains(sl.anchorNode))return;/* nicht während markiert wird */
   trSig=sig2;const st=box.scrollTop;box.innerHTML='';trCurId=null;let hits=0;
-  if(!subs.length){$('#trCount').textContent='';$('#trQ').style.display='none';$('#trF').style.display='none';TRF=null;box.innerHTML=('<div class="hint none">'+_t("Noch keine Untertitel. Über „Importieren …“ (Kapitel &amp; Text) eine SRT- oder VTT-Datei laden – z. B. das Transkript aus Riverside. Dann steht hier der ganze Text: mitlesen, springen, Stellen markieren und kommentieren.")+'</div>');{const b=el('button','',_t("Transkribieren …"));b.style.marginTop='8px';b.dataset.tip=esc(_t("Untertitel direkt im Browser erstellen lassen (Whisper) – das Audio wird nicht hochgeladen"));b.onclick=openTranscribe;box.append(b)}return}
+  if(!subs.length){$('#trCount').textContent='';$('#trQ').style.display='none';$('#trF').style.display='none';TRF=null;box.innerHTML=('<div class="hint none">'+_t("Noch keine Untertitel. Mit „Transkribieren“ erstellen lassen oder über „Importieren“ eine SRT- oder VTT-Datei laden – z. B. das Transkript aus Riverside. Dann steht hier der ganze Text: mitlesen, springen, Stellen markieren und kommentieren.")+'</div>');return}
   $('#trQ').style.display='';let prev=null;
   /* Emojis, die im Transkript vorkommen (je Zeile gezählt) → Filterknöpfe neben der Suche */
   /* Emojis je Zeile: aus Kommentaren (alle Emojis im Text, ohne Emoji = 💬) und aus dem Untertiteltext selbst */
@@ -2210,7 +2217,7 @@ function renderTranscript(force){const box=$('#trList');if(!box)return;trBtns();
     for(const n of S.notes)if(n.b>x.a&&n.a<x.b&&!add(n.text)){out.add('💬');EMO_SHOW.set('💬','💬')}add(x.text);return out},cnt=new Map(),per=new Map();
   for(const x of subs){const e=emoOf(x);per.set(x.id,e);for(const m of e)cnt.set(m,(cnt.get(m)||0)+1)}
   {const sb=$('#trSp');sb.style.display=multi?'':'none';sb.innerHTML=I.refresh;sb.dataset.tip=_t("Sprecher neu erkennen – ordnet alle Untertitel (Farbe und Verbindung zur Spur) neu zu, z. B. nach dem Ausrichten von Spuren. Von Hand gesetzte bleiben.");sb.onclick=spkRecalc}
-  {const rb=$('#trRp');rb.style.display=S.subs.length?'':'none';if(!rb.innerHTML)rb.innerHTML='<svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5h10l-2.5-2.5"/><path d="M13.5 11h-10l2.5 2.5"/></svg>';rb.dataset.tip=_t("Suchen und ersetzen (Strg+H) – häufige Fehler oder falsch geschriebene Namen korrigieren");rb.onclick=()=>openReplace($('#trQ').value.trim()||null,'subs')}
+  {const rb=$('#trRp');rb.style.display='none';if(!rb.innerHTML)rb.innerHTML='<svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5h10l-2.5-2.5"/><path d="M13.5 11h-10l2.5 2.5"/></svg>';rb.dataset.tip=_t("Suchen und ersetzen (Strg+H) – häufige Fehler oder falsch geschriebene Namen korrigieren");rb.onclick=()=>openReplace($('#trQ').value.trim()||null,'subs')}
   if(TRF&&!cnt.has(TRF))TRF=null;const fb=$('#trF');fb.classList.toggle('on',!!TRF);fb.style.display=cnt.size?'':'none';fb.innerHTML=I.filter+(TRF?`<span class="fe">${esc(EMO_SHOW.get(TRF)||TRF)}</span>`:'');
   fb.dataset.tip=TRF?_tf("Gefiltert: nur Zeilen mit <b>{0}</b> – klicken zum Ändern",(esc(EMO_SHOW.get(TRF)||TRF))):_t("Nach Emoji filtern");
   const order=[...EMO,'💬'].map(emoKey),rank=k=>{const i=order.indexOf(k);return i<0?99:i};
@@ -2222,12 +2229,12 @@ function renderTranscript(force){const box=$('#trList');if(!box)return;trBtns();
     for(const x of subs){hits++;const sp=multi?subSpeaker(x):null,sid=sp?sp.id:null;
       const hp=[];while(HD.length&&HD[0].at<=x.a+.01)hp.push(HD.shift());if(cur)for(const h of hp)$('.tp',cur).append(trHSpan(h));/* ausgeblendete Stellen bleiben im Fließtext (durchgestrichen) */
       if(!cur||(multi&&sid!==pSp)||trParaBreak(px,x,len)){cur=el('div','trl trp');cur.dataset.id=x.id;if(sp)cur.style.setProperty('--sc',sp.color);
-        cur.innerHTML=`<div class="trm"><span class="tm">${fmtChap(x.a)}</span>${sp?`<span class="sp" style="color:${sp.color}">${esc(sp.name)}</span>`:''}</div><div class="tp"></div>`;$('.tm',cur).dataset.tip=_t("Hierhin springen");box.append(cur);len=0;if(hp.length&&$('.tp',cur).childNodes.length===0&&!cur.previousElementSibling?.classList.contains('trp'))for(const h of hp)$('.tp',cur).append(trHSpan(h))}
+        cur.innerHTML=`<div class="trm">${sp?`<span class="sp" style="color:${sp.color}">${esc(sp.name)}</span>`:''}<span class="tm">${fmtChap(x.a)}</span></div><div class="tp"></div>`;$('.tm',cur).dataset.tip=_t("Hierhin springen");box.append(cur);len=0;if(hp.length&&$('.tp',cur).childNodes.length===0&&!cur.previousElementSibling?.classList.contains('trp'))for(const h of hp)$('.tp',cur).append(trHSpan(h))}
       const t=el('span','tt');t.dataset.sid=x.id;t.append(...trText(x,q));const g=el('span','',' ');g.dataset.o=(x.text||'').length;t.append(g);$('.tp',cur).append(t);cur.dataset.last=x.id;len+=(x.text||'').length;px=x;pSp=sid}}
   else for(const x of subs){if(q&&!(x.text||'').toLowerCase().includes(q))continue;if(TRF&&!per.get(x.id).has(TRF))continue;hits++;while(HD.length&&HD[0].at<=x.a+.01)box.append(trHRow(HD.shift()));const sp=multi?subSpeaker(x):null,r=el('div','trl');r.dataset.id=x.id;if(sp)r.style.setProperty('--sc',sp.color);
     const showSp=sp&&(q||!prev||prev!==sp.id);prev=sp?sp.id:null;
     const qe=trQuick().map(m=>`<span class="qb${trNoteFor(x,m)?' on':''}" data-emo="${esc(m)}">${esc(m)}</span>`).join('');
-    r.innerHTML=`<div class="trm"><span class="tm">${fmtChap(x.a)}</span>${showSp?`<span class="sp" style="color:${sp.color}">${esc(sp.name)}</span>`:''}<span class="qe">${qe}</span><span class="ed">${I.pen}</span></div><div class="tt"></div>`;
+    r.innerHTML=`<div class="trm">${showSp?`<span class="sp" style="color:${sp.color}">${esc(sp.name)}</span>`:''}<span class="tm">${fmtChap(x.a)}</span><span class="qe">${qe}</span><span class="ed">${I.pen}</span></div><div class="tt"></div>`;
     for(const b of r.querySelectorAll('.qb'))b.dataset.tip=b.classList.contains('on')?`<b>${b.dataset.emo}</b> entfernen`:_tf("Ganze Zeile als <b>{0}</b> markieren",(b.dataset.emo));
     $('.tm',r).dataset.tip=_t("Hierhin springen");$('.ed',r).dataset.tip=_t("Text bearbeiten");$('.tt',r).append(...trText(x,q));box.append(r)}
   {const lp=para?[...box.querySelectorAll('.trp')].pop():null;for(const h of HD)lp?$('.tp',lp).append(trHSpan(h)):box.append(trHRow(h))}
@@ -2376,18 +2383,41 @@ function initTranscript(){const box=$('#trList'),q=$('#trQ');if(!box)return;if(!
   document.addEventListener('scroll',e=>{if(e.target!==box&&$('#trBar').classList.contains('on'))trBar()},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#trBar').classList.contains('on')){e.stopPropagation();trBarOff()}},true);
   document.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&trHasSel()){const tg=e.target instanceof Element?e.target:document.body;if(tg.matches('input,textarea,select')||tg.isContentEditable)return;e.preventDefault();e.stopImmediatePropagation();trHide(e.shiftKey)}},true)}
-function renderTextUI(){updLinkBtn();const ch=$('#laneChips');if(!ch)return;ch.innerHTML='';
-  for(const l of TL){const b=el('button',S.lanesOn[l.key]?'on':'',l.name+(S[l.key].length?` <span style="opacity:.6">${S[l.key].length}</span>`:''));b.title=(S.lanesOn[l.key]?_t("Spur ausblenden"):_t("Spur einblenden"));b.onclick=()=>toggleLane(l.key,!S.lanesOn[l.key]);ch.append(b)}
-  
-
-  const ml=$('#markList');if(!(document.activeElement&&ml.contains(document.activeElement))){ml.innerHTML='';
-    for(const m of S.marks){const r=el('div','mk');r.dataset.id=m.id;if(S.tsel&&S.tsel.key==='marks'&&S.tsel.id===m.id)r.classList.add('sel');
-      r.innerHTML=`<span class="tm" title="Hierhin springen">${fmtChap(m.a)}</span><input type="text" spellcheck="false"><button class="x" title="${_t("Kapitel löschen")}">${I.x}</button>`;const inp=$('input',r);inp.value=m.text;
-      $('.tm',r).onclick=()=>{S.tsel={key:'marks',id:m.id};moveCur(m.a);touchT();renderTextUI()};inp.onfocus=()=>{S.tsel={key:'marks',id:m.id};invalidate()};
-      inp.oninput=()=>{m.text=inp.value;drawLanes();scheduleSave()};inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape')inp.blur()};inp.onblur=()=>setTimeout(renderTextUI,0);
-      $('.x',r).onclick=()=>delText('marks',m.id);ml.append(r)}curMark=null}
-  const mc=S.marks.length,nc=S.notes.length,sc=S.subs.length;
-  $('#textCounts').innerHTML=mc+nc+sc?_tf("{0} Kapitel · {1} {2} · {3} Untertitel",(mc),(nc),(nc===1?_t("Kommentar"):_t("Kommentare")),(sc)):_t("Noch nichts angelegt. <kbd>B</kbd> setzt ein Kapitel an der Abspielposition – auch während der Wiedergabe. In den schmalen Spuren unter der Zeitleiste ziehen, um Kommentare oder Untertitel für einen Bereich anzulegen.");
+function renderTextUI(){updLinkBtn();if(!$('#markList'))return;
+  /* Kopfzeile: Auge = Spur in der Zeitleiste ein/aus (blau = sichtbar, durchgestrichen = ausgeblendet), Plus = neuer Eintrag */
+  const hb=(sec,k,add)=>{const h=$('h4',$(sec));if(!h)return;let v=$('.hb.vis',h);
+    if(!v){if(add){const a=el('button','hb add',I.plus);a.title=add[1];a.onclick=e=>{e.stopPropagation();quickAdd(k)};h.append(a)}
+      v=el('button','hb vis');v.onclick=e=>{e.stopPropagation();toggleLane(k,!S.lanesOn[k]);renderTextUI()};h.append(v)}
+    const on=!!S.lanesOn[k];v.classList.toggle('on',on);v.innerHTML=on?I.eye:I.eyeoff;
+    v.title=on?_tf("Die Spur „{0}“ in der Zeitleiste ausblenden. Die Einträge bleiben erhalten und lassen sich hier weiter bearbeiten.",(TLM[k].name)):_tf("Die Spur „{0}“ in der Zeitleiste wieder anzeigen.",(TLM[k].name))};
+  hb('#secMk','marks',[0,_t("Kapitel an der Abspielposition setzen (B) – geht auch während der Wiedergabe. Tipp: einfach beim Anhören an jedem Themenwechsel B drücken.")]);
+  hb('#secNt','notes',[0,_t("Kommentar an der Abspielposition anlegen (K) – oder für die Auswahl, wenn ein Bereich markiert ist. Gut für Notizen wie „hier schneiden“ oder „Ton prüfen“.")]);
+  hb('#secTr','subs',null);
+  {const t=$('#mkTop');if(!t.children.length){t.innerHTML=`<button id="mCopy" class="ibtn"></button><button id="mExp" class="ibtn"></button>`;
+      $('#mCopy').innerHTML=I.copy+_t("Kapitel kopieren");$('#mCopy').title=_t("Kapitel als Zeitstempel-Liste für Shownotes / YouTube kopieren");$('#mCopy').onclick=copyChapters;
+      $('#mExp').innerHTML=I.export+_t("Exportieren");$('#mExp').title=_t("Kapitel als Datei speichern – als Zeitstempel-Liste für Shownotes/YouTube oder als Podcasting-2.0-JSON. Empfehlung: Für Apple Podcasts & Co. reicht der MP3-Export, dort werden Kapitel direkt eingebettet.");$('#mExp').onclick=()=>openTextExport('chtxt')}
+    t.style.display=S.marks.length?'':'none';
+    const n=$('#ntTop');if(!n.children.length){n.innerHTML=`<button id="nExp" class="ibtn"></button>`;$('#nExp').innerHTML=I.export+_t("Exportieren");$('#nExp').title=_t("Kommentare als Datei speichern – als Liste zum Lesen oder als Audacity-Marken. Gut, um Schnittnotizen mit anderen zu teilen.");$('#nExp').onclick=()=>openTextExport('notesmd')}
+    n.style.display=S.notes.length?'':'none'}
+  /* Listen: alle Kapitel bzw. Kommentare untereinander, direkt bearbeitbar */
+  const list=(key,box)=>{if(document.activeElement&&box.contains(document.activeElement))return;box.innerHTML='';const P_=key==='marks';
+    for(const m of S[key]){const r=el('div','mk'+(P_?'':' nt'));r.dataset.id=m.id;if(S.tsel&&S.tsel.key===key&&S.tsel.id===m.id)r.classList.add('sel');
+      r.innerHTML=`<span class="tm"></span><input type="text" spellcheck="false"><button class="x">${I.x}</button>`;
+      $('.tm',r).innerHTML=P_?fmtChap(m.a):fmtChap(m.a)+(m.b-m.a>=.05?`<span class="d">${nf(m.b-m.a,1)} s</span>`:'');
+      $('.tm',r).title=P_?_t("Hierhin springen"):_t("Hierhin springen und den Bereich des Kommentars auswählen");$('.x',r).title=P_?_t("Kapitel löschen"):_t("Kommentar löschen");
+      const inp=$('input',r);inp.value=m.text;inp.placeholder=P_?_t("Kapitelname"):_t("Kommentar …");let undone=false;
+      $('.tm',r).onclick=()=>{S.tsel={key,id:m.id};moveCur(m.a);if(!P_&&m.b>m.a){S.tracks.forEach(t=>t.sel=true);setSel(m.a,m.b)}ensureVisible(m.a);touchT();renderTextUI()};
+      inp.onfocus=()=>{S.tsel={key,id:m.id};undone=false;invalidate()};
+      inp.oninput=()=>{if(!undone){pushUndo(_tf("{0} bearbeiten",(TLM[key].one)));undone=true}m.text=inp.value;drawLanes();scheduleSave()};
+      inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape')inp.blur()};inp.onblur=()=>setTimeout(()=>{renderTextUI();invalidate()},0);
+      $('.x',r).onclick=()=>delText(key,m.id);box.append(r)}};
+  list('marks',$('#markList'));list('notes',$('#noteList'));curMark=null;
+  const mc=S.marks.length,nc=S.notes.length;$('#mkCount').textContent=mc||'';$('#ntCount').textContent=nc||'';
+  $('#mkHint').innerHTML=mc?'':_t("Noch keine Kapitel. <kbd>B</kbd> setzt eins an der Abspielposition – auch während der Wiedergabe.");
+  $('#ntHint').innerHTML=nc?'':_t("Noch keine Kommentare. <kbd>K</kbd> legt einen an – oder in der Kommentarspur unter der Zeitleiste einen Bereich ziehen.");
+  /* Weißer Hinzufügen-Knopf unter der Liste */
+  for(const [sec,k,lbl,tip] of [['#secMk','marks',_t("Kapitel hinzufügen"),_t("Neues Kapitel an der Abspielposition setzen (B) – geht auch während der Wiedergabe.")],['#secNt','notes',_t("Kommentar hinzufügen"),_t("Neuen Kommentar an der Abspielposition anlegen (K) – oder für die Auswahl, wenn ein Bereich markiert ist.")]]){
+    const sc=$(sec);if(!sc||$('.tlAdd',sc))continue;const b=el('button','primary ibtn tlAdd',I.plus+esc(lbl));b.title=tip;b.onclick=()=>quickAdd(k);sc.append(b)}
   updCaption(pos());renderTranscript()}
 /* ---- Import / Export von Text ---- */
 function srtT(t,sep){const ms=Math.round(Math.max(0,t)*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}${sep}${String(ms%1000).padStart(3,'0')}`}
@@ -2452,12 +2482,67 @@ async function trsGpu(){if(TRS.gpu)return TRS.gpu;let r={ok:false,f16:false};try
 /* Welches Modell? Schnell = Whisper Base, Genau = Whisper Large v3 Turbo (Grafikkarte mit fp16) bzw. Whisper Small */
 function trsModel(q,g){if(q==='good'&&g.ok&&g.f16)return{model:'onnx-community/whisper-large-v3-turbo_timestamped',device:'webgpu',dtype:{encoder_model:'fp16',decoder_model_merged:'q4'},mb:1600,name:'Whisper Large v3 Turbo'};
   const id=q==='good'?'onnx-community/whisper-small_timestamped':'onnx-community/whisper-base_timestamped',name=q==='good'?'Whisper Small':'Whisper Base';
-  return g.ok?{model:id,device:'webgpu',dtype:{encoder_model:'fp32',decoder_model_merged:'q4'},mb:q==='good'?500:150,name}:{model:id,device:'wasm',dtype:'q8',mb:q==='good'?250:80,name}}
-async function trsLoad(M,onP){const key=M.model+'|'+M.device+'|'+JSON.stringify(M.dtype);if(TRS.w&&TRS.key===key)return M;
+  return g.ok?{model:id,device:'webgpu',dtype:{encoder_model:'fp32',decoder_model_merged:'q4'},mb:q==='good'?500:210,name}:{model:id,device:'wasm',dtype:'q8',mb:q==='good'?250:80,name}}
+async function trsLoad(M,onP){while(TRS.ld)try{await TRS.ld}catch{}const p=trsLoad0(M,onP);TRS.ld=p;try{return await p}finally{if(TRS.ld===p)TRS.ld=null}}
+async function trsLoad0(M,onP){const key=M.model+'|'+M.device+'|'+JSON.stringify(M.dtype);if(TRS.w&&TRS.key===key)return M;
   const files=new Map(),prog=p=>{if(p.status==='progress'&&p.total){files.set(p.file,[p.loaded,p.total]);let l=0,t=0;for(const[a,b]of files.values()){l+=a;t+=b}onP(l/t,t)}};
   try{await trsCall({type:'load',lib:TRS_LIB,model:M.model,device:M.device,dtype:M.dtype,key},prog);TRS.key=key;return M}
   catch(e){if(M.device!=='webgpu')throw e;/* Grafikkarte klappt nicht → Prozessor */console.warn('WebGPU',e);trsKill();const C={...M,device:'wasm',dtype:'q8',model:M.model.includes('turbo')?'onnx-community/whisper-small_timestamped':M.model,name:M.model.includes('turbo')?'Whisper Small':M.name};
     const k2=C.model+'|wasm|"q8"';await trsCall({type:'load',lib:TRS_LIB,model:C.model,device:'wasm',dtype:'q8',key:k2},prog);TRS.key=k2;return C}}
+/* ===== Modelle & Speicher: welche Sprachmodelle im Browser liegen, wie groß sie sind – herunterladen und entfernen.
+   Transformers.js legt die Modelldateien im Cache „transformers-cache“ ab (je Datei eine URL von huggingface.co). */
+const MDL=[{id:'onnx-community/whisper-base_timestamped',name:'Whisper Base',q:'fast',use:_t("Transkribieren · Qualität „Schnell“"),
+    tx:_t("Kleines, schnelles Sprachmodell. Erkennt deutliche Sprache gut, macht bei Namen, Fachbegriffen und Dialekt aber mehr Fehler."),rec:_t("Gut für einen schnellen ersten Überblick oder für langsamere Rechner.")},
+  {id:'onnx-community/whisper-small_timestamped',name:'Whisper Small',q:'good',use:_t("Transkribieren · Qualität „Genau“ ohne passende Grafikkarte"),
+    tx:_t("Mittleres Sprachmodell – genauer als Base, aber langsamer. Wird für „Genau“ genutzt, wenn die Grafikkarte das große Modell nicht schafft."),rec:_t("Lohnt sich, wenn du das Transkript veröffentlichen willst und dein Rechner das große Modell nicht nutzen kann.")},
+  {id:'onnx-community/whisper-large-v3-turbo_timestamped',name:'Whisper Large v3 Turbo',q:'good',turbo:true,use:_t("Transkribieren · Qualität „Genau“ und Wortzeiten ermitteln"),
+    tx:_t("Großes, sehr genaues Sprachmodell. Liefert auch die genauesten Wortzeiten fürs Schneiden im Transkript. Läuft nur auf einer Grafikkarte mit WebGPU."),rec:_t("Die beste Wahl, wenn dein Rechner es kann – vor allem zum Schneiden im Transkript. Brauchst du es nicht, entfernen und 1,6 GB sparen.")}];
+let MDLbusy=null;
+const mdlCfg=(d,g)=>d.turbo?(g.ok&&g.f16?trsModel('good',g):null):trsModel(d.q,{ok:g.ok,f16:false});
+/* Dateinamen, die Transformers.js für eine Variante lädt (fp32 ohne Zusatz, q8 = _quantized, sonst _fp16, _q4 …) */
+const mdlFiles=M=>{const sf=t=>t==='q8'?'_quantized':t==='fp32'?'':'_'+t,dt=M.dtype,e=typeof dt==='string'?dt:dt.encoder_model,dd=typeof dt==='string'?dt:dt.decoder_model_merged;return['encoder_model'+sf(e)+'.onnx','decoder_model_merged'+sf(dd)+'.onnx']};
+async function mdlScan(){const r={};try{if(!('caches' in window)||!(await caches.has('transformers-cache')))return r;const c=await caches.open('transformers-cache');
+  for(const q of await c.keys()){const d=MDL.find(x=>q.url.includes('/'+x.id+'/')),k=d?d.id:'',o=r[k]||(r[k]={bytes:0,files:[]});let n=0;
+    try{const res=await c.match(q);n=+(res.headers.get('content-length')||0)||(await res.blob()).size}catch{}o.bytes+=n;o.files.push(q.url)}}catch{}return r}
+async function mdlDel(d){const c=await caches.open('transformers-cache');for(const q of await c.keys())if(q.url.includes('/'+d.id+'/'))await c.delete(q);if(TRS.key.includes(d.id))trsKill()}
+const mdlTip=(tx,rec)=>esc(esc(tx)+_tf("<span class=\"rec\"><b>Empfehlung:</b> {0}</span>",(esc(rec))));
+/* Karte rechts: Modelle mit Status, Größe, Herunterladen/Entfernen; darunter der Speicher im Browser */
+let MDLlast=0,MDLt=null;
+function mdlRefresh(force){if(!$('#secMd'))return;clearTimeout(MDLt);const now=Date.now();if(!force&&now-MDLlast<4000){MDLt=setTimeout(()=>mdlRefresh(true),4000);return}MDLlast=now;mdlRender()}
+async function mdlRender(){const box=$('#mdBody');if(!box)return;const g=await trsGpu(),scan=await mdlScan();let est=null,pers=null;try{est=await navigator.storage.estimate()}catch{}try{pers=await navigator.storage.persisted()}catch{}
+  const busy=!!(TRS.on||MDLbusy),fm=b=>b>0?fmtMB(b):'0 MB';
+  const rows=MDL.map(d=>{const M=mdlCfg(d,g),sc=scan[d.id],have=!!(sc&&sc.files.some(u=>/\.onnx$/.test(u))),full=have&&!!M&&mdlFiles(M).every(f=>sc.files.some(u=>u.endsWith('/onnx/'+f))),dl=MDLbusy&&MDLbusy.id===d.id;
+    const st=dl?_t("Wird heruntergeladen …"):full?_tf("✓ Installiert · {0}",(fm(sc.bytes))):have?_tf("Andere Variante gespeichert · {0}",(fm(sc.bytes))):M?_tf("Nicht installiert · Download ca. {0}",(fmtMB(M.mb*1e6))):_t("Auf diesem Gerät nicht nutzbar");
+    const why=!M?_t("Braucht eine Grafikkarte mit WebGPU und fp16 – hier wird stattdessen Whisper Small genutzt."):have&&!full?_t("Gespeichert ist die Variante für Prozessor bzw. Grafikkarte, die dieser Browser gerade nicht nutzt. „Herunterladen“ holt die passende."):'';
+    const tip=esc(`<b>${esc(d.use)}</b><br>`+esc(d.tx)+_tf("<span class=\"rec\"><b>Empfehlung:</b> {0}</span>",(esc(d.rec)))+(why?`<span class="def">${esc(why)}</span>`:''));
+    return `<div class="mdr${full?' on':''}" data-id="${d.id}" data-tip="${tip}"><div><div class="nm">${esc(d.name)}</div><div class="st${full?' ok':''}">${esc(st)}</div></div>
+      <div class="bt">${M&&!full?`<button class="mb" data-a="get" title="${esc(_tf("{0} herunterladen",(d.name)))}" ${busy?'disabled':''}>${I.import}</button>`:''}${have?`<button class="mb" data-a="del" title="${esc(_tf("{0} entfernen",(d.name)))}" ${busy?'disabled':''}>${I.trash}</button>`:''}</div>
+      ${dl?`<div class="bar"><i style="width:${Math.round(MDLbusy.p*100)}%"></i></div>`:''}</div>`}).join('');
+  const mb=Object.values(scan).reduce((x,o)=>x+o.bytes,0),u=est&&est.usage,q=est&&est.quota,ud=est&&est.usageDetails||{},mU=mb,sU=ud.indexedDB!=null?ud.indexedDB:null,oU=u!=null?Math.max(0,u-mU-(sU||0)):0;
+  const seg=(v,c)=>u?`<i style="width:${Math.min(100,Math.max(0,v/u*100))}%;background:${c}"></i>`:'',leg=(c,l,v)=>`<span><i style="background:${c}"></i>${esc(l)} <b>${fm(v)}</b></span>`;
+  box.innerHTML=rows+`<div class="mdS"><div class="sh"><span>${_t("Speicher im Browser")}</span><span>${u!=null?esc(_tf("{0} belegt · {1} frei",(fm(u)),(fmtMB(Math.max(0,q-u))))):'?'}</span></div>
+    <div class="sbar">${seg(mU,'#8ab4ff')}${sU!=null?seg(sU,'#f0b93b'):''}${seg(oU,'#6b6b73')}</div>
+    <div class="leg">${leg('#8ab4ff',_t("Sprachmodelle"),mU)}${sU!=null?leg('#f0b93b',_t("Zwischengespeicherte Sitzungen"),sU)+leg('#6b6b73',_t("Sonstiges"),oU):leg('#6b6b73',_t("Sitzungen & Sonstiges"),oU)}</div>
+    ${pers?`<div class="ok">${_t("✓ Dauerhaft gespeichert – der Browser löscht Modelle und Sitzungen nicht von selbst.")}</div>`:''}
+    <div class="chipsrow" style="margin-top:8px">${pers?'':`<button class="ibtn" id="mdlPers" data-tip="${mdlTip(_t("Normalerweise darf der Browser gespeicherte Modelle und Sitzungen löschen, wenn auf dem Rechner der Platz knapp wird. Mit dieser Bitte behält er sie."),_t("Einschalten, wenn du große Modelle geladen hast – sonst musst du sie womöglich erneut herunterladen."))}">${I.lock}${_t("Dauerhaft speichern")}</button>`}<button class="ibtn" id="mdlClr" data-tip="${mdlTip(_t("Löscht die automatisch gespeicherten Sitzungen (auch „Letzte Sitzungen“). Sprachmodelle, geöffnete Spuren, .podcast-Dateien und Backups bleiben."),_t("Nur nötig, wenn der Speicher knapp wird."))}">${I.trash}${_t("Zwischenspeicher leeren")}</button></div></div>`;
+  $('#mdTot').textContent=u!=null?fm(u):'';
+  for(const bt of $$('#mdBody .mdr button')){const d=MDL.find(x=>x.id===bt.closest('.mdr').dataset.id);bt.onclick=()=>bt.dataset.a==='get'?mdlGet(d):mdlRm(d)}
+  if($('#mdlPers'))$('#mdlPers').onclick=async()=>{let ok=false;try{ok=await navigator.storage.persist()}catch{}toast(ok?_t("Der Browser behält Modelle und Sitzungen jetzt dauerhaft."):_t("Der Browser hat abgelehnt. Chrome erlaubt das meist erst, wenn du die Seite öfter nutzt, als Lesezeichen speicherst oder als App installierst."),6000);mdlRender()};
+  $('#mdlClr').onclick=async()=>{await clearStore();mdlRender()}}
+/* „Modelle verwalten“ (z. B. aus dem Transkribieren-Dialog): Karte aufklappen und hinscrollen */
+function openModels(){const sec=$('#secMd');if(!sec)return;closeModal();if(document.body.classList.contains('sideoff'))toggleSide(true);
+  if(sec.classList.contains('col')){sec.classList.remove('col');const c=lsGet('seccol',{});c[sec.dataset.k]=false;lsSet('seccol',c)}
+  mdlRender();setTimeout(()=>{sec.scrollIntoView({block:'nearest',behavior:'smooth'});sec.classList.add('flash');setTimeout(()=>sec.classList.remove('flash'),1400)},50)}
+async function mdlRm(d){if(TRS.on||MDLbusy)return;const sc=(await mdlScan())[d.id];
+  if(!await confirmBox(_tf("{0} entfernen?",(d.name)),_tf("Das Modell wird aus dem Browser gelöscht und gibt {0} frei. Brauchst du es wieder, wird es beim nächsten Transkribieren erneut heruntergeladen.",(fmtMB(sc?sc.bytes:0))),_t("Entfernen")))return;
+  await mdlDel(d);toast(_tf("{0} entfernt",(d.name)));mdlRender()}
+async function mdlGet(d){const g=await trsGpu(),M=mdlCfg(d,g);if(!M||TRS.on||MDLbusy)return;
+  if(!await extOk('trs',_t("Sprachmodell laden"),_t("Für die Transkription werden einmalig die Bibliothek Transformers.js von cdn.jsdelivr.net und das Sprachmodell Whisper von huggingface.co geladen (je nach Qualität ca. 80–1600 MB) und im Browser gespeichert. Dabei wird deine IP-Adresse an diese Server übertragen. <b>Dein Audio verlässt das Gerät nicht</b> – die Erkennung läuft komplett auf deinem Rechner."),_t("Laden und fortfahren")))return;
+  MDLbusy={id:d.id,p:0};await mdlRender();
+  try{const R=await trsLoad(M,f=>{MDLbusy.p=f;const r=$(`#mdBody .mdr[data-id="${d.id}"]`);if(r){const b=$('.bar i',r);if(b)b.style.width=Math.round(f*100)+'%';$('.st',r).textContent=f>=.999?_t("Wird eingerichtet …"):_tf("Wird heruntergeladen … {0} %",(Math.round(f*100)))}});
+    toast(R.model===M.model?_tf("{0} ist installiert",(d.name)):_tf("{0} läuft auf diesem Gerät nicht – stattdessen ist {1} installiert",(d.name),(R.name)),5000)}
+  catch(e){toast(_tf("Herunterladen fehlgeschlagen: {0}",(e&&e.message||e)),6000)}
+  MDLbusy=null;mdlRender()}
 /* Audio einer Spur (Projektzeit a–b) als Mono mit 16 kHz */
 async function trsAudio(t,a,b){const i0=Math.max(0,Math.round((a-t.off)*SR)),i1=Math.min(t.ch[0].length,Math.round((b-t.off)*SR)),n=i1-i0;if(n<=SR*.2)return null;
   const mono=new Float32Array(n),nc=t.ch.length;for(const s of t.ch){const d=s.slice(i0,i1);for(let k=0;k<n;k++)mono[k]+=d[k]/nc}
@@ -2670,10 +2755,10 @@ async function openTranscribe(only){if(!editable())return;only=only&&only.ch?[on
   <div class="fld" style="flex:1" data-tk="trs.q"><label>${_t("Qualität")}</label><select id="trsQ" style="width:100%"><option value="fast">${_t("Schnell")}</option><option value="good">${_t("Genau")}</option></select></div></div>
   <div class="row"><div class="fld" style="flex:1" data-tk="trs.lang"><label>${_t("Sprache")}</label><select id="trsL" style="width:100%"><option value="">${_t("Automatisch erkennen (dann bestätigen)")}</option>${TRS_LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></div>
   <div class="fld" style="flex:1;display:none" id="trsOvF" data-tk="trs.ov"><label>${_t("Vorhandene Untertitel")}</label><select id="trsOv" style="width:100%"><option value="replace">${_t("Ersetzen")}</option><option value="gaps">${_t("Nur Lücken füllen")}</option></select></div></div>
-  <div class="hint" id="trsInfo" style="font-size:12px"></div><div class="hint" id="trsEta" style="font-size:12px;margin-top:4px;color:#c9c9cf"></div>
+  <div class="hint" id="trsInfo" style="font-size:12px"></div><div class="hint" id="trsEta" style="font-size:12px;margin-top:4px;color:#c9c9cf"></div><button class="lnkb" id="trsMg">${_t("Modelle verwalten")}</button>
   <div class="btns"><button id="trsC">${_t("Schließen")}</button><button class="primary" id="trsGo">${_t("Transkribieren")}</button></div>`,true);
   for(const n of $$('#modal [data-tk]'))n.dataset.tip=tipHtml(n.dataset.tk);
-  $('#trsQ').value=lsGet('trsQ','fast');$('#trsL').value=lsGet('trsL','');$('#trsR').value=sel?'sel':'all';
+  $('#trsMg').onclick=()=>openModels();$('#trsQ').value=lsGet('trsQ','fast');$('#trsL').value=lsGet('trsL','');$('#trsR').value=sel?'sel':'all';
   const chosen=()=>ts.filter(t=>$(`#trsT input[data-t="${t.id}"]`).checked),rng=()=>$('#trsR').value==='sel'&&hasSel()?[S.sel.a,S.sel.b]:[0,1e9];
   const cch={},cached=M=>{if(!(M.model in cch)){cch[M.model]=null;trsCached(M).then(v=>{cch[M.model]=v;if($('#trsInfo'))upd()})}return cch[M.model]};
   const upd=()=>{const M=trsModel($('#trsQ').value,g),[a,b]=rng(),ids=new Set(chosen().map(t=>t.id)),ov=S.subs.filter(it=>it.a<b&&it.b>a&&(()=>{const w=subOwner(it);return!w||ids.has(w.id)})()).length;
@@ -2795,9 +2880,9 @@ function restoreHidCore(parts){let P=null,L=0,txt=null;
   shiftTextIns(P,L,parts.map(x=>x[0]));if(txt){for(const k of TKEYS)for(const it of txt[k]||[])S[k].push({...it,a:it.a+P,b:it.b+P});for(const k of TKEYS)sortT(k)}
   return{P,L}}
 async function restoreTag(tag){if(!editable())return;const pos=g=>{const p=hidParts(g)[0];return p[0].off+p[1].at};
-  const gids=[...new Set(S.tracks.flatMap(t=>(t.hid||[]).filter(h=>h.tag===tag).map(h=>h.gid)))].sort((x,y)=>pos(y)-pos(x));if(!gids.length)return;
-  if(!await confirmBox(_t("Alle Ähms wieder einblenden?"),_tf("Alle {0} ausgeblendeten Ähms kommen an ihre Stelle zurück. Mit Strg+Z lässt sich das rückgängig machen.",(gids.length)),_t("Alle einblenden")))return;
-  editStop();pushUndo(_t("Ähms wieder einblenden"));let L=0;for(const g of gids)L+=restoreHidCore(hidParts(g)).L;setSel(S.sel.a,S.sel.a);changed(true);toast(_tf("{0} Ähms wieder eingeblendet · {1} s",(gids.length),(nf(L,1))))}
+  const gids=[...new Set(S.tracks.flatMap(t=>(t.hid||[]).filter(h=>tag==null||h.tag===tag).map(h=>h.gid)))].sort((x,y)=>pos(y)-pos(x));if(!gids.length)return;
+  const U=tag==='umm';if(!await confirmBox(U?_t("Alle Ähms wieder einblenden?"):_t("Alle Passagen wieder einblenden?"),U?_tf("Alle {0} ausgeblendeten Ähms kommen an ihre Stelle zurück. Mit Strg+Z lässt sich das rückgängig machen.",(gids.length)):_tf("Alle {0} ausgeblendeten Passagen kommen an ihre Stelle zurück. Mit Strg+Z lässt sich das rückgängig machen.",(gids.length)),_t("Alle einblenden")))return;
+  editStop();pushUndo(U?_t("Ähms wieder einblenden"):_t("Passagen wieder einblenden"));let L=0;for(const g of gids)L+=restoreHidCore(hidParts(g)).L;setSel(S.sel.a,S.sel.a);changed(true);toast(U?_tf("{0} Ähms wieder eingeblendet · {1} s",(gids.length),(nf(L,1))):_tf("{0} Passagen wieder eingeblendet · {1} s",(gids.length),(nf(L,1))))}
 async function deleteHid(gid){const parts=hidParts(gid);if(!parts.length)return;
   if(!await confirmBox(_t("Endgültig löschen?"),_tf("Die ausgeblendete Passage ({0} s) wird endgültig entfernt und lässt sich danach nur noch mit Strg+Z zurückholen.",(nf(parts[0][1].len,1))),_t("Löschen")))return;
   pushUndo(_t("Ausgeblendete Passage löschen"));for(const[t,h]of parts)t.hid=t.hid.filter(x=>x!==h);changed(true);toast(_t("Ausgeblendete Passage gelöscht"))}
@@ -2816,11 +2901,11 @@ let HIDNOW=null,HIDLBL='';
 function markHidNow(g,lbl){HIDNOW=g;HIDLBL=lbl||'';for(const r of $$('#hidList .hr')){const on=!!g&&r.dataset.gid===g;r.classList.toggle('now',on);const n=$('.nw',r);if(n)n.textContent=on?lbl||'':'';if(on)r.scrollIntoView({block:'nearest'})}}
 /* Alle ausgeblendeten Passagen einer Art (z. B. Ähms) hintereinander anhören – mit kurzer Pause dazwischen; nochmal klicken = Stopp */
 function previewTag(tag){if(PV.src){stopPreview();return}const pos=g=>{const p=hidParts(g)[0];return p[0].off+p[1].at};
-  const gids=[...new Set(S.tracks.flatMap(t=>(t.hid||[]).filter(h=>h.tag===tag).map(h=>h.gid)))].sort((x,y)=>pos(x)-pos(y)),mix=gids.map(hidMix).filter(Boolean);
+  const gids=[...new Set(S.tracks.flatMap(t=>(t.hid||[]).filter(h=>tag==null||h.tag===tag).map(h=>h.gid)))].sort((x,y)=>pos(x)-pos(y)),mix=gids.map(hidMix).filter(Boolean);
   if(!mix.length)return toast(_t("Nichts zum Anhören (Spuren stummgeschaltet?)"));const gap=Math.round(.4*SR),nc=Math.max(...mix.map(m=>m.length)),len=mix.reduce((a,m)=>a+m[0].length+gap,0),out=Array.from({length:nc},()=>new Float32Array(len));
   const gs=gids.filter(g=>hidMix(g)),items=[];let o=0;mix.forEach((m,k)=>{for(let c=0;c<nc;c++)out[c].set(m[Math.min(c,m.length-1)],o);items.push({gid:gs[k],a:o/SR,b:(o+m[0].length+gap)/SR,pos:pos(gs[k]),k});o+=m[0].length+gap});
   /* beim gerade markierten Eintrag weitermachen (zuletzt gespielt oder angeklickt) */const k0=Math.max(0,gs.indexOf(HIDNOW)),off=items[k0].a;
-  const pl=k0?out.map(c=>c.subarray(Math.round(off*SR))):out;playPreview(pl,{vol:0,pan:0,ch:pl});PVT={src:PV.src,t0:AC.currentTime-off,items,last:null,n:items.length};pvtBtn(true);tickPVT();toast(_tf("Spielt {0} Ähms hintereinander ab ({1} s) – nochmal ▶ klicken stoppt",(mix.length),(nf(len/SR,0))),3500)}
+  const pl=k0?out.map(c=>c.subarray(Math.round(off*SR))):out;playPreview(pl,{vol:0,pan:0,ch:pl});PVT={src:PV.src,t0:AC.currentTime-off,items,last:null,n:items.length};pvtBtn(true);tickPVT();toast(tag==='umm'?_tf("Spielt {0} Ähms hintereinander ab ({1} s) – nochmal ▶ klicken stoppt",(mix.length),(nf(len/SR,0))):_tf("Spielt {0} Passagen hintereinander ab ({1} s) – nochmal ▶ klicken stoppt",(mix.length),(nf(len/SR,0))),3500)}
 /* Übergang anhören: die Schnittstelle mit je 2 s davor und danach – so, wie es jetzt klingt (alle Spuren, mit Lautstärke/Hüllkurve) */
 const CTXS=2;let PCX=null;
 const hidPos=g=>{const p=hidParts(g)[0];return p[0].off+p[1].at};
@@ -2828,7 +2913,7 @@ const pcxBtn=on=>{const b=$('#hidList .hh .pc');if(b)b.classList.toggle('on',on)
 function ctxPlay(g){const x=hidPos(g),a=Math.max(0,x-CTXS),b=Math.min(projDur(),x+CTXS);ensureVisible(x);play(a,b);return{src:P.t0,end:P.t0+(b-a)}}
 function previewHidCtx(g){PCX=null;pcxBtn(false);markHidNow(g);ctxPlay(g)}
 function previewTagCtx(tag){if(PCX){PCX=null;pcxBtn(false);stopAll();return}
-  const gids=[...new Set(S.tracks.flatMap(t=>(t.hid||[]).filter(h=>h.tag===tag).map(h=>h.gid)))].sort((x,y)=>hidPos(x)-hidPos(y));if(!gids.length)return;
+  const gids=[...new Set(S.tracks.flatMap(t=>(t.hid||[]).filter(h=>tag==null||h.tag===tag).map(h=>h.gid)))].sort((x,y)=>hidPos(x)-hidPos(y));if(!gids.length)return;
   PCX={gids,k:Math.max(0,gids.indexOf(HIDNOW))};pcxBtn(true);pcxStep();toast(_tf("Spielt {0} Übergänge ab – je 2 s davor und danach. Nochmal klicken stoppt",(gids.length-PCX.k)),3500)}
 function pcxStep(){const c=PCX;if(!c)return;if(c.k>=c.gids.length||(c.k>0&&(P.on||PV.src))){PCX=null;pcxBtn(false);return}/* fertig – oder inzwischen läuft etwas anderes */
   const g=c.gids[c.k];if(!hidParts(g).length){c.k++;return pcxStep()}markHidNow(g,`${c.k+1}/${c.gids.length}`);Object.assign(c,ctxPlay(g));setTimeout(pcxWatch,100)}
@@ -2841,8 +2926,11 @@ function renderHid(){const box=$('#hidList');if(!box)return;const groups=new Map
   const sig=[...groups.values()].map(g=>g.h.gid+'@'+(g.t.off+g.h.at).toFixed(3)+':'+g.names.join('|')).join(',');if(sig===hidSig)return;hidSig=sig;box.innerHTML='';
   const sec=$('#secHid');if(!groups.size){sec.style.display='none';return}sec.style.display='';
   const list=[...groups.values()].sort((x,y)=>(x.t.off+x.h.at)-(y.t.off+y.h.at)),nu=list.filter(g=>g.h.tag==='umm').length;$('#hidCount').textContent=list.length;
-  if(nu>1){const hh=el('div','hh',_tf("{0} Ähms",(nu)));box.append(hh);const ab=el('span','all',`↺ alle ${nu}`);ab.title=_tf("Alle {0} ausgeblendeten Ähms auf einmal zurückholen (Strg+Z macht es rückgängig)",(nu));ab.onclick=()=>restoreTag('umm');const pb=el('span','all pl',I.play);pb.title=_t("Ähms hintereinander anhören – ab dem markierten (nochmal klicken = Stopp)");pb.onclick=()=>{PCX=null;pcxBtn(false);previewTag('umm')};
-    const pc=el('span','all pl pc',I.play+'<b>±2 s</b>');pc.title=_t("Übergänge hintereinander anhören: je 2 s vor und nach jeder Schnittstelle – so klingt es jetzt. Gut, um zu prüfen, ob die Schnitte flüssig sind (ab dem markierten; nochmal klicken = Stopp)");pc.onclick=()=>previewTagCtx('umm');if(PCX)pc.classList.add('on');hh.append(pb,pc,ab)}
+  if(list.length>1){const n=list.length,U=nu===n,tg=U?'umm':null;/* Kopfzeile gilt für alle ausgeblendeten Passagen; sind es nur Ähms, heißt sie so */
+    const hh=el('div','hh',U?_tf("{0} Passagen · alles Ähms",(n)):nu?_tf("{0} Passagen · davon {1} Ähms",(n),(nu)):_tf("{0} Passagen",(n)));box.append(hh);
+    const ab=el('span','all',`↺ ${_t("alle")} ${n}`);ab.title=U?_tf("Alle {0} ausgeblendeten Ähms auf einmal zurückholen (Strg+Z macht es rückgängig)",(n)):_tf("Alle {0} ausgeblendeten Passagen auf einmal zurückholen (Strg+Z macht es rückgängig)",(n));ab.onclick=()=>restoreTag(tg);
+    const pb=el('span','all pl',I.play);pb.title=U?_t("Ähms hintereinander anhören – ab dem markierten (nochmal klicken = Stopp)"):_t("Passagen hintereinander anhören – ab der markierten (nochmal klicken = Stopp)");pb.onclick=()=>{PCX=null;pcxBtn(false);previewTag(tg)};
+    const pc=el('span','all pl pc',I.play+'<b>±2 s</b>');pc.title=_t("Übergänge hintereinander anhören: je 2 s vor und nach jeder Schnittstelle – so klingt es jetzt. Gut, um zu prüfen, ob die Schnitte flüssig sind (ab dem markierten; nochmal klicken = Stopp)");pc.onclick=()=>previewTagCtx(tg);if(PCX)pc.classList.add('on');hh.append(pb,pc,ab)}
   for(const g of list){const d=el('div','hr');d.dataset.gid=g.h.gid;d.innerHTML=`<span class="eo">${I.eyeoff}</span><span class="tx"></span><span class="nw"></span><span class="b">↺</span><span class="b">▶</span><span class="b cx">±2</span><span class="b del">${I.trash}</span>`;
     $('.tx',d).textContent=`${g.h.tag==='umm'?(_t("Ähm ·")+' '):''}${fmtT(g.t.off+g.h.at)} · ${nf(g.h.len,1)} s · ${g.names.join(', ')}`;
     const[bR,bP,bC,bD]=d.querySelectorAll('.b');bR.title=_t("Wieder einblenden (an der gelben Markierung)");bP.title=_t("Anhören");bC.title=_t("Übergang anhören: 2 s vor und nach der Schnittstelle – so klingt es jetzt ohne die Passage");bC.onclick=()=>previewHidCtx(g.h.gid);bD.title=_t("Endgültig löschen");
@@ -3713,7 +3801,7 @@ const BK=(()=>{const s=lsGet('backup',{}),b=Object.assign({on:true,min:5,keep:5}
 const BK_AGES=[[5,_t("vor 5 Min.")],[15,_t("vor 15 Min.")],[30,_t("vor 30 Min.")],[60,_t("vor 1 Std.")],[1440,_t("vor 24 Std.")]];
 const projBytes=()=>S.tracks.reduce((s,t)=>s+tLen(t)*t.ch.length*4,0);
 const fmtMB=b=>b>=1e9?nf(b/1e9,1)+' GB':Math.max(1,Math.round(b/1e6))+' MB';
-async function updStore(){const el2=$('#storeInfo');if(!el2)return;let used=null;try{const e=await navigator.storage.estimate();used=e.usage}catch{}
+async function updStore(){mdlRefresh();const el2=$('#storeInfo');if(!el2)return;let used=null;try{const e=await navigator.storage.estimate();used=e.usage}catch{}
   el2.innerHTML=_tf("Browser-Zwischenspeicher: <b>{0}</b> (die letzten bis zu 10 Sitzungen, im Profilordner von Chrome/Edge)",(used!=null?fmtMB(used):'?'))}
 async function clearStore(){if(!await confirmBox(_t("Browser-Zwischenspeicher leeren?"),_t("Alle automatisch gespeicherten Sitzungen (auch die Liste „Letzte Sitzungen“) werden aus dem Browser gelöscht. Deine geöffneten Spuren, gespeicherten .podcast-Dateien und Backups bleiben erhalten."),_t("Leeren")))return;
   const ks=await idb.keys();await idb.delMany(ks.filter(k=>k==='session'||k==='meta'||k==='sessions'||String(k).startsWith('ses:')||String(k).startsWith('a:')));S.sid=null;for(const t of S.tracks)for(const s of t.ch)for(const blk of s.b)AID.delete(blk);updStore();toast(_t("Zwischenspeicher geleert – wird beim nächsten Bearbeiten neu angelegt"))}let bkDir=null,bkLast=0,bkT=null,bkNeed=false,bkErr='',bkSoon=0;
@@ -4202,7 +4290,7 @@ function toggleSide(force){const off=force!=null?!force:!document.body.classList
 $('#bSide').onclick=()=>toggleSide();
 /* Start: auf Handys/sehr schmalen Fenstern Seitenleiste zu (ohne die gespeicherte Einstellung zu ändern), sonst wie zuletzt */
 if(Math.min(screen.width||innerWidth,screen.height||innerHeight)<700||innerWidth<760){document.body.classList.add('sideoff');$('#bSide').classList.remove('on')}else if(lsGet('sideoff',false))toggleSide(false);
-(()=>{const col=lsGet('seccol',{});$$('#side .sec').forEach(sec=>{const h=$('h4',sec),k=h.firstChild.textContent.trim();sec.dataset.k=k;h.insertAdjacentHTML('afterbegin',I.chev);h.insertAdjacentHTML('beforeend','<span class="grip">'+I.grip+'</span>');if(col[k])sec.classList.add('col');
+(()=>{const col=lsGet('seccol',{});$$('#side .sec').forEach(sec=>{const h=$('h4',sec),k=h.firstChild.textContent.trim();sec.dataset.k=k;h.insertAdjacentHTML('afterbegin',I.chev);h.insertAdjacentHTML('afterbegin','<span class="grip">'+I.grip+'</span>');if(k in col)sec.classList.toggle('col',!!col[k]);
   h.title=_t("Klick: ein-/ausklappen · Ziehen: Reihenfolge ändern");h.addEventListener('click',e=>{if(h.dataset.dragged){delete h.dataset.dragged;return}if(e.target.closest('kbd,button'))return;sec.classList.toggle('col');col[k]=sec.classList.contains('col');lsSet('seccol',col)})})})();
 /* Reihenfolge der Abschnitte: gespeichert in „secorder“; per Ziehen an der Überschrift änderbar. Neue Abschnitte (spätere Versionen) landen an ihrer Standardstelle. */
 (()=>{const side=$('#side'),secs=()=>[...side.children].filter(x=>x.classList.contains('sec'));if(!secs().length)return;
@@ -4236,12 +4324,12 @@ if(Math.min(screen.width||innerWidth,screen.height||innerHeight)<700||innerWidth
       addEventListener('pointermove',mv,true);addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);addEventListener('blur',end)})}})();
 $('#bkOn').onchange=e=>{BK.on=e.target.checked;saveBk();if(BK.on&&!bkDir)bkPick();bkSchedule();updBk()};
 $('#bkMin').onchange=e=>{BK.min=+e.target.value;saveBk();bkSchedule();updBk()};$('#bkKeepB').onclick=bkKeepMenu;updKeepBtn();$('#bkKeepRow').dataset.tip=_t("Welche Sicherungen bleiben im Ordner? Die neueste immer – dazu je Haken die neueste, die mindestens so alt ist. So kommst du auch an einen Stand von vor einer Stunde oder gestern. Jeder Haken ist eine Datei mehr im Ordner. <span class=\"rec\"><b>Empfehlung:</b> 5 und 30 Min. – mehr nur bei sehr langen Sitzungen.</span>");
-$('#bStoreClr').onclick=clearStore;updStore();
+updStore();setTimeout(()=>mdlRefresh(true),1500);
 $('#bkDirB').onclick=async()=>{if(bkNeed){if(await bkPerm(true)){bkNeed=false;updBk();runBackup(false)}}else bkPick()};$('#bkNow').onclick=()=>runBackup(true);
 (()=>{const box=$('#tsearch'),inp=$('input',box);$('.cl',box).innerHTML=I.x;inp.addEventListener('input',()=>runSearch(inp.value));
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();stepSearch(e.shiftKey?-1:1)}else if(e.key==='Escape'){e.preventDefault();closeSearch()}});
   $('.nx',box).onclick=()=>stepSearch(1);$('.rp',box).onclick=()=>{const s=S.search,q=inp.value;closeSearch();openReplace(q,s?s.key:'subs')};$('.pv',box).onclick=()=>stepSearch(-1);$('.cl',box).onclick=closeSearch})();
-$('#mCopy').onclick=copyChapters;$('#tImport').onclick=openTextImport;$('#tTrs').onclick=openTranscribe;$('#tRepl').onclick=()=>openReplace();$('#tExport').onclick=()=>openTextExport();
+$$('#trActs .ibtn').forEach(b=>b.insertAdjacentHTML('afterbegin',I[b.dataset.ic]||''));$('#tImport').onclick=openTextImport;$('#tTrs').onclick=openTranscribe;$('#tRepl').onclick=()=>openReplace();$('#tExport').onclick=()=>openTextExport();
 tedTA().addEventListener('input',tedFit);$('#ted .tx').onclick=()=>closeEditor(true);
 /* Klick irgendwo außerhalb: sofort schließen (Änderungen bleiben) – auch dort, wo Klicks den Fokus nicht wegnehmen (Spuren, Zeitleiste) */
 document.addEventListener('pointerdown',e=>{if(ED&&!e.target.closest('#ted')&&!e.target.closest('#ctx'))closeEditor(true)},true);tedTA().addEventListener('keydown',e=>{e.stopPropagation();const dn=/^Digit([1-9])$/.exec(e.code);if(e.altKey&&dn&&ED&&(ED.key==='notes'||ED.key==='subs')&&EMO[dn[1]-1]){e.preventDefault();emoPick(EMO[dn[1]-1],e.shiftKey)}else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();closeEditor(true)}else if(e.key==='Escape'){e.preventDefault();closeEditor(false)}});

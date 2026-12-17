@@ -79,10 +79,10 @@ body #toast{bottom:calc(var(--botH,72px) + 18px)}body #trsBar{bottom:calc(var(--
 #ted .tl i{width:6px;height:6px;border-radius:2px}#ted .tl .tx{margin-left:auto;background:none;border:0;min-width:0;width:22px;height:22px;padding:0;border-radius:50%;color:#8b8b93;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center}#ted .tl .tx:hover{background:#26262a;color:#e7e7ea}
 #ted textarea{width:100%;font:13px/1.4 Inter,system-ui,sans-serif;color:#e7e7ea;background:#1f1f22;border:0;border-radius:9px;padding:7px 9px;resize:none;outline:none}
 #ted .hint{margin:5px 4px 0;font-size:10.5px}
-#ted .emo{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 6px}
-#ted .emo button{font-size:17px;line-height:1;padding:5px 6px;border-radius:8px;background:transparent;border:0;min-width:32px;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
+#ted .emo{display:flex;flex-wrap:nowrap;gap:1px;margin:0 0 6px}
+#ted .emo button{flex:1 1 0;font-size:17px;line-height:1;padding:5px 2px;border-radius:8px;background:transparent;border:0;min-width:0;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
 #ted .emo button:hover{background:#242428}#ted .emo button.on{background:#1c2a3f;box-shadow:inset 0 0 0 1px #8ab4ff66}
-#ted .emo .ed{font-size:15px;color:#8b8b93;margin-left:auto;font-family:inherit;min-width:28px}
+#ted .emo .ed{flex:0 0 28px;font-size:15px;color:#8b8b93;margin-left:auto;font-family:inherit;min-width:28px}
 #cap{position:absolute;bottom:18px;left:calc(var(--hw) + (100% - var(--hw))/2);transform:translateX(-50%);max-width:min(640px,60%);background:#000000b8;backdrop-filter:blur(6px);color:#fff;font:600 14px/1.35 Inter,system-ui,sans-serif;padding:6px 14px;border-radius:10px;text-align:center;pointer-events:none;z-index:6;opacity:0;transition:opacity .15s;white-space:pre-line}
 #cap.on{opacity:1}
 .mk{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:2px 0}
@@ -333,9 +333,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261217e"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261217j"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261217e"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261217j"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -808,6 +808,7 @@ function drawTrack(t){const r=ROWS.get(t.id);if(!r)return;const cv=r.cv,W=cv.cli
   if(S.mv&&S.mv.aff.has(t.id)){const m=S.mv,xa=X(m.a),xb=X(m.b);g.fillStyle='#0c0c0dbb';g.fillRect(xa,0,xb-xa,h);g.save();g.setLineDash([4*d,4*d]);g.strokeStyle='#8b8b9399';g.lineWidth=d;g.strokeRect(xa+.5,.5,xb-xa-1,h-1);g.restore()}
   drawEnv(t,g,w,h,d,X,n);
   if(S.marks.length&&S.lanesOn.marks){g.save();g.strokeStyle='#f5b94255';g.lineWidth=Math.max(1,Math.round(d));g.setLineDash([3*d,4*d]);g.beginPath();for(const m of S.marks){const x=Math.round(X(m.a))+.5;if(x>=0&&x<w){g.moveTo(x,0);g.lineTo(x,h)}}g.stroke();g.restore()}
+  if(TRPV){const x0=Math.max(0,Math.floor(X(TRPV.a))),x1=Math.min(w,Math.ceil(X(TRPV.b)));if(x1>x0){g.fillStyle='#5b8def38';g.fillRect(x0,0,x1-x0,h);g.fillStyle='#8ab4ffcc';const lw=Math.max(1,Math.round(d));if(X(TRPV.a)>=0)g.fillRect(x0,0,lw,h);if(X(TRPV.b)<=w)g.fillRect(x1-lw,0,lw,h)}}
   if(!hasSel()){const x=Math.round(X(S.sel.a));if(x>=0&&x<w){g.fillStyle='#e7e7eabb';g.fillRect(x,0,Math.max(1,Math.round(d)),h)}}
   else if(showSel||ghost){if(ghost){g.save();g.strokeStyle='#8ab4ff66';g.lineWidth=1;g.setLineDash([3*d,3*d]);g.beginPath();if(sa>0){g.moveTo(sa+.5,0);g.lineTo(sa+.5,h)}if(sb<w){g.moveTo(sb-.5,0);g.lineTo(sb-.5,h)}g.stroke();g.restore()}
     else{g.fillStyle='#e7e7ea66';if(sa>0)g.fillRect(sa,0,1,h);if(sb<w)g.fillRect(sb-1,0,1,h)}}}
@@ -1225,7 +1226,7 @@ function trackStats(chs,onp){let pr=GST.get(chs[0]);if(!pr){pr=trackLevels(chs,o
 /* want je Rahmen: 2 = öffnen, 1 = offen halten, 0 = zu. Öffnet nur, wenn auch der nächste Rahmen nicht leise ist (ignoriert einzelne Klicks). */
 function holdOpen(want,holdMs){const nF=want.length,H=Math.max(1,Math.round(holdMs/10)),o=new Uint8Array(nF);let st=0,h=0;
   for(let f=0;f<nF;f++){const w=want[f];if(w===2&&(st||f+1>=nF||want[f+1]>=1)){st=1;h=H}else if(st&&w===1)h=H;else if(st&&--h<=0)st=0;o[f]=st}return o}
-function applyGate(seg,open,p){const n=seg[0].length,F=GF(),nF=open.length,la=Math.round(.015*SR),red=p.red>=60?100:p.red,up=red/Math.max(1,.005*SR),dn=red/Math.max(1,p.rel/1000*SR);
+function applyGate(seg,open,p){const n=seg[0].length,F=GF(),nF=open.length,la=Math.round(.015*SR),red=p.red>=60?100:p.red,up=red/Math.max(1,(p.att!=null?Math.max(.005,p.att/1000):.005)*SR),dn=red/Math.max(1,p.rel/1000*SR);
   let g=open[0]?0:-red,lg=1,m=1;
   for(let i=0;i<n;i++){const t=open[Math.min(nF-1,((i+la)/F)|0)]||open[Math.min(nF-1,(i/F)|0)]?0:-red;
     if(g<t)g=Math.min(t,g+up);else if(g>t)g=Math.max(t,g-dn);
@@ -1581,6 +1582,27 @@ const FX=[
    for(let f=0;f<nF;f++){const d=(L[f]-spO)-rx[f]+p.margin,lv=L[f]-thrO;want[f]=(!p.quiet||lv>0)&&d>2?2:(!p.quiet||lv>-4)&&d>-2?1:0}
    return holdOpen(want,p.hold)},
  async run(seg,p,c,onp,t,s0){const open=await this.analyze(seg,p,c,onp,t,s0);applyGate(seg,open,p);c.note=gateNote(open);return seg}},
+{id:'duck',name:_t("Musik bei Sprache absenken"),icon:'xgate',
+ desc:_t("Für Musik unter Sprache: Diese Spur wird automatisch leiser, solange auf einer anderen Spur gesprochen wird, und danach sanft wieder lauter. Auf die Musikspur anwenden (oder auf den Teil, in dem gesprochen wird)."),
+ params:[{k:'red',l:_t("Absenkung"),min:3,max:30,step:1,def:12,fmt:v=>'−'+Math.round(v)+' dB'},{k:'rel',l:_t("Leiser werden in"),min:50,max:1500,step:10,def:300,u:'ms'},{k:'att',l:_t("Wieder lauter in"),min:100,max:3000,step:50,def:800,u:'ms'},
+  {k:'hold',l:_t("Sprechpausen überbrücken"),min:100,max:3000,step:50,def:800,u:'ms'},{k:'env',l:_t("Als Hüllkurve setzen (nachträglich anpassbar)"),type:'chk',def:true}],
+ handle:0,
+ info(ts){const sp=S.tracks.filter(u=>tLen(u)&&!ts.includes(u));if(!sp.length)return _t("<span class=\"warn\">Braucht mindestens eine weitere Spur mit Sprache – wähle nur die Musikspur aus.</span>");
+   return _tf("Hört auf <b>{0}</b> {1}: {2}<br>{3}",(sp.length),(sp.length===1?_t("Sprachspur"):_t("Sprachspuren")),(sp.map(u=>esc(u.name)).join(', ')),(scopeTxt(ts)))},
+ prepare(ts){if(!S.tracks.some(u=>tLen(u)&&!ts.includes(u)))throw new Error(_t("Braucht mindestens eine weitere Spur mit Sprache – wähle nur die Musikspur aus."));return{orig:new Map(S.tracks.map(u=>[u.id,u.ch])),voice:S.tracks.filter(u=>tLen(u)&&!ts.includes(u)).map(u=>u.id)}},
+ envOut:true,/* offen (2) = normale Lautstärke, zu (0) = abgesenkt, solange auf einer der anderen Spuren gesprochen wird */
+ async analyze(seg,p,c,onp,t,s0){const orig=c.orig||new Map(S.tracks.map(u=>[u.id,u.ch])),vs=(c.voice||S.tracks.filter(u=>u!==t&&tLen(u)).map(u=>u.id)).map(byId).filter(u=>u&&u!==t&&orig.get(u.id)&&orig.get(u.id)[0].length);
+   if(!vs.length)throw new Error(_t("Braucht mindestens eine weitere Spur mit Sprache – wähle nur die Musikspur aus."));
+   const n=seg[0].length,nF=Math.ceil(n/GF()),sp=new Uint8Array(nF);onp(.1);
+   for(let k=0;k<vs.length;k++){const u=vs[k],ch=orig.get(u.id),su=await trackStats(ch);const Lu=await frameLevels(ch,Math.round((t.off-u.off)*SR)+s0,n),thr=su.ok?su.thr:-45;
+     for(let f=0;f<nF&&f<Lu.length;f++)if(Lu[f]>thr)sp[f]=1;onp(.1+.8*(k+1)/vs.length)}
+   /* vor dem ersten Wort schon unten sein (Leiser-werden-Zeit) und kurze Sprechpausen überbrücken */
+   const fr=GF()/SR,pre=Math.round(p.rel/1000/fr),post=Math.round(p.hold/1000/fr),open=new Uint8Array(nF).fill(2);let last=-1e9;
+   for(let f=0;f<nF;f++)if(sp[f])last=f;else if(f-last<=post)sp[f]=2;
+   for(let f=0;f<nF;f++)if(sp[f]){open[f]=0}
+   let next=1e9;for(let f=nF-1;f>=0;f--){if(sp[f]===1)next=f;else if(!sp[f]&&next-f<=pre)open[f]=0}
+   return open},
+ async run(seg,p,c,onp,t,s0){const open=await this.analyze(seg,p,c,onp,t,s0);applyGate(seg,open,p);c.note=gateNote(open);return seg}},
 {id:'norm',name:_t("Normalisieren"),icon:'norm',desc:_t("Podcast: −16 LUFS (Stereo) bzw. −19 LUFS (Mono) · Streaming-Musik: −14 LUFS."),
  params:[{k:'mode',l:_t("Methode"),type:'sel',opts:[['peak',_t("Spitzenpegel (dBFS)")],['lufs',_t("Lautheit – gesamt (LUFS)")],['level',_t("Lautheit – abschnittsweise angleichen")]],def:'peak'},
   {k:'peak',l:_t("Zielspitze"),min:-12,max:0,step:.1,def:-1,u:'dB',show:p=>p.mode==='peak'},{k:'lufs',l:_t("Ziel-Lautheit"),min:-30,max:-10,step:.5,def:-16,u:'LUFS',show:p=>p.mode!=='peak'},
@@ -1716,7 +1738,12 @@ nr:[_t("Entfernt gleichmäßige Geräusche im Hintergrund – Rauschen, Lüfter,
  'xgate.red':[_t("Wie stark diese Spur abgesenkt wird, während die andere spricht."),_t("Stumm für saubere Spuren, 15–25 dB, wenn es zu abgehackt wirkt.")],
  'xgate.hold':[_t("Wie lange die Spur nach deinem letzten Wort noch offen bleibt."),'250–400 ms.'],
  'xgate.env':[_t("Das Audio selbst bleibt unverändert: Abgesenkte Stellen werden als Punkte auf der Hüllkurve gesetzt. Hat es ein „mhm“ oder ein Wortende erwischt, ziehst du die Punkte im Hüllkurven-Modus (H) hoch oder löschst sie – oder markierst die Stelle und klickst „Hüllkurve zurücksetzen“."),_t("An.")],
- 'xgate.rel':[_t("Wie sanft danach ausgeblendet wird."),'150–300 ms.'],
+ 'duck.red':[_t("Wie viel leiser die Musik wird, während gesprochen wird."),_t("10–15 dB: Musik bleibt hörbar, stört aber nicht. 20 dB und mehr, wenn sie fast verschwinden soll.")],
+'duck.rel':[_t("Wie schnell die Musik leiser wird. Sie beginnt schon so viel früher, damit sie beim ersten Wort unten ist."),'200–400 ms.'],
+'duck.att':[_t("Wie sanft die Musik nach dem Sprechen wieder lauter wird."),_t("600–1200 ms – kürzer wirkt hektisch.")],
+'duck.hold':[_t("Kurze Pausen zwischen Sätzen, in denen die Musik unten bleibt. Sonst pumpt sie bei jeder Atempause hoch."),_t("600–1000 ms; länger für Moderationen mit vielen kleinen Pausen.")],
+'duck.env':[_t("Das Audio selbst bleibt unverändert: Die Absenkung wird als Punkte auf der Hüllkurve gesetzt, die du im Hüllkurven-Modus (H) jederzeit verschieben oder löschen kannst."),_t("An lassen – so kannst du einzelne Stellen nachträglich anpassen.")],
+'xgate.rel':[_t("Wie sanft danach ausgeblendet wird."),'150–300 ms.'],
  norm:[_t("Bringt eine Spur auf eine bestimmte Lautstärke, ohne den Klang zu verändern."),_t("Für Podcasts: „Lautheit – gesamt“ mit −16 LUFS.")],
  'norm.mode':[_t("Spitzenpegel: Die lauteste Stelle wird auf einen Wert gesetzt. Lautheit: so laut, wie es sich für Menschen anfühlt. Abschnittsweise: gleicht zusätzlich laute und leise Abschnitte an."),_t("„Lautheit – gesamt“. Schwankt die Lautstärke stark: „abschnittsweise“.")],
  'norm.peak':[_t("Wie laut die lauteste Stelle werden darf. 0 dB ist das absolute Maximum."),'−1 dB.'],
@@ -2036,7 +2063,7 @@ function drawLanes(){for(const l of TL){const r=LANES.get(l.key);if(!r)continue;
   /* nur sichtbare Einträge zeichnen (Liste ist nach Startzeit sortiert) */
   const t0=S.view.t0,t1=t0+W/S.view.pps;let maxDur=0;if(!l.point)for(const it of arr)if(it.b-it.a>maxDur)maxDur=it.b-it.a;
   let i0=firstVisible(arr,t0-maxDur-1e-6);if(l.point)i0=Math.max(0,firstVisible(arr,t0)-1);
-  for(let i=i0;i<arr.length;i++){const it=arr[i];if(it.a>t1)break;const xa=timeToX(it.a),sel=S.tsel&&S.tsel.key===l.key&&S.tsel.id===it.id,txt=it.text||(l.point?'':'…');
+  for(let i=i0;i<arr.length;i++){const it=arr[i];if(it.a>t1)break;const xa=timeToX(it.a),sel=S.tsel&&S.tsel.key===l.key&&S.tsel.id===it.id||tmHas(l.key,it.id),txt=it.text||(l.point?'':'…');
     const dim=hitSet&&!hitSet.has(it.id);g.globalAlpha=dim?.3:1;let bx,bw,fg=l.fg;
     if(l.point){const nx=i+1<arr.length?timeToX(arr[i+1].a):1e9;it._w=0;if(nx<0)continue;const room=nx-xa-4,tw=Math.max(8,Math.min(room,multi?Math.min(260,room):g.measureText(txt.split('\n')[0]).width+14));it._w=tw;bx=xa;bw=tw;
       g.fillStyle=sel?l.col:l.bg;g.beginPath();g.roundRect(xa,3,tw,H-6,[0,7,7,0]);g.fill();g.fillStyle=l.col;g.fillRect(Math.round(xa),0,1.5,H)}
@@ -2066,18 +2093,28 @@ function selectRange(a,b){if(!S.tracks.some(t=>t.sel))S.tracks.forEach(t=>t.sel=
 function laneDown(l,e){if(e.button!==0)return;hideCtx();const cv=e.currentTarget,left=cv.getBoundingClientRect().left,X=ev=>ev.clientX-left,T=ev=>Math.max(0,xToTime(X(ev))),x=X(e),it=tHit(l,x),sx=e.clientX;
   if(dblCheck(e,'ln'+l.key)){e.preventDefault();if(it)startEdit(l.key,it);else if(l.key==='subs'||l.key==='notes')addText(l.key,T(e),T(e)+(l.key==='subs'?2.5:3),'',true);else quickAdd(l.key,T(e));return}
   e.preventDefault();cv.setPointerCapture(e.pointerId);let moved=false,pushed=false,mv,up;
-  if(it){S.tsel={key:l.key,id:it.id};let mode='move';if(!l.point){const xa=timeToX(it.a),xb=timeToX(it.b);if(Math.abs(x-xb)<=4&&xb-xa>10)mode='b';else if(Math.abs(x-xa)<=4)mode='a'}
-    const oa=it.a,ob=it.b,t0=T(e);
-    mv=ev=>{if(!moved&&Math.abs(ev.clientX-sx)<3)return;moved=true;if(!pushed){pushUndo(l.one+(' '+_t("verschieben")));pushed=true}const t=T(ev);
-      if(mode==='move'){const dd=Math.max(-oa,t-t0);it.a=oa+dd;it.b=ob+dd}else if(mode==='a')it.a=Math.min(t,it.b-.05);else it.b=Math.max(t,it.a+.05);invalidate()};
-    up=()=>{if(moved){if(l.key==='subs'&&!it.trM)delete it.tr;sortT(l.key);changedText()}else if(l.point)moveCur(it.a);else selectRange(it.a,it.b);touchT();renderTextUI()}}
-  else{const t0=T(e);S.tsel=null;
-    mv=ev=>{if(l.point||(!moved&&Math.abs(ev.clientX-sx)<3))return;moved=true;const t=T(ev);S.tdraft={key:l.key,a:Math.min(t0,t),b:Math.max(t0,t)};invalidate()};
-    up=()=>{const dr=S.tdraft;S.tdraft=null;if(moved&&dr&&dr.b-dr.a>.05)addText(l.key,dr.a,dr.b,'',true);else moveCur(t0);invalidate()}}
+  if(it&&!e.shiftKey&&!tmHas(l.key,it.id))S.tmulti=null;
+  if(it&&!e.shiftKey){S.tsel={key:l.key,id:it.id};let mode='move';if(!l.point){const xa=timeToX(it.a),xb=timeToX(it.b);if(Math.abs(x-xb)<=4&&xb-xa>10)mode='b';else if(Math.abs(x-xa)<=4)mode='a'}
+    const oa=it.a,ob=it.b,t0=T(e),grp=mode==='move'&&tmHas(l.key,it.id)?S[l.key].filter(z=>S.tmulti.ids.has(z.id)).map(z=>[z,z.a,z.b]):null,gmin=grp?Math.min(...grp.map(g=>g[1])):0;
+    mv=ev=>{if(!moved&&Math.abs(ev.clientX-sx)<3)return;moved=true;if(!pushed){pushUndo(grp?_tf("{0} {1} verschieben",(grp.length),(TLM[l.key].name)):l.one+(' '+_t("verschieben")));pushed=true}const t=T(ev);
+      if(grp){const dd=Math.max(-gmin,t-t0);for(const[z,a0,b0]of grp){z.a=a0+dd;z.b=b0+dd}}
+      else if(mode==='move'){const dd=Math.max(-oa,t-t0);it.a=oa+dd;it.b=ob+dd}else if(mode==='a')it.a=Math.min(t,it.b-.05);else it.b=Math.max(t,it.a+.05);invalidate()};
+    up=()=>{if(moved){for(const z of grp?grp.map(g=>g[0]):[it])if(l.key==='subs'&&!z.trM)delete z.tr;sortT(l.key);changedText()}else if(grp){S.tmulti=null}else if(l.point)moveCur(it.a);else selectRange(it.a,it.b);touchT();renderTextUI()}}
+  else{/* Bereich ziehen: überdeckte Einträge markieren (zum gemeinsamen Verschieben oder Löschen); auf leerer Stelle ohne Treffer entsteht ein neuer.
+         Shift: zur Markierung hinzufügen – Shift+Klick auf einen Eintrag schaltet ihn um */
+    const sh=e.shiftKey,t0=T(e),key=l.key,base=sh?new Set(S.tmulti&&S.tmulti.key===key?S.tmulti.ids:S.tsel&&S.tsel.key===key?[S.tsel.id]:[]):new Set();if(!sh){S.tsel=null;S.tmulti=null}let hit=[];
+    const setM=ids=>{S.tmulti=ids.size>1?{key,ids}:null;S.tsel=ids.size?{key,id:[...ids][ids.size-1]}:null};
+    mv=ev=>{if(!moved&&Math.abs(ev.clientX-sx)<3)return;moved=true;const t=T(ev),a=Math.min(t0,t),b=Math.max(t0,t);
+      hit=S[key].filter(z=>l.point?z.a>=a&&z.a<=b:z.b>a&&z.a<b);
+      if(hit.length||sh){S.tdraft=null;setM(new Set([...base,...hit.map(z=>z.id)]))}else{S.tmulti=null;S.tsel=null;S.tdraft=l.point?null:{key,a,b}}invalidate()};
+    up=()=>{const dr=S.tdraft;S.tdraft=null;
+      if(!moved&&sh&&it){const ids=new Set(base);ids.has(it.id)?ids.delete(it.id):ids.add(it.id);setM(ids);touchT();renderTextUI();invalidate();return}
+      if(moved&&(hit.length||sh)){const n=S.tmulti?S.tmulti.ids.size:S.tsel?1:0;touchT();renderTextUI();if(n)toast(n>1?_tf("{0} {1} markiert – ziehen verschiebt alle, Entf löscht alle, Shift+Klick ergänzt",(n),(TLM[key].name)):_t("1 Eintrag markiert"),2500)}
+      else if(moved&&dr&&dr.b-dr.a>.05)addText(key,dr.a,dr.b,'',true);else if(!sh)moveCur(t0);invalidate()}}
   const fin=ev=>{cv.removeEventListener('pointermove',mv);cv.removeEventListener('pointerup',fin);up(ev)};cv.addEventListener('pointermove',mv);cv.addEventListener('pointerup',fin);invalidate()}
 function laneHover(l,e){if(e.buttons)return;const cv=e.currentTarget,x=e.clientX-cv.getBoundingClientRect().left,it=tHit(l,x);let c=l.point?'default':'crosshair';
   if(it){c='grab';if(!l.point){const xa=timeToX(it.a),xb=timeToX(it.b);if(Math.abs(x-xa)<=4||(Math.abs(x-xb)<=4&&xb-xa>10))c='ew-resize'}cv.title=_tf("{0} · {1}{2}\n{3}\nDoppelklick: bearbeiten · Entf: löschen",(l.one),(fmtT(it.a)),(l.point?'':' – '+fmtT(it.b)),(it.text||'(ohne Text)'))}
-  else cv.title=l.point?_t("Doppelklick: Kapitel hier setzen"):_tf("Ziehen: {0} für einen Bereich anlegen · Doppelklick: neu",(l.one));cv.style.cursor=c}
+  else cv.title=l.point?_t("Doppelklick: Kapitel hier setzen"):_tf("Ziehen: {0} für einen Bereich anlegen · Doppelklick: neu",(l.one));cv.title+='\n'+_t("Shift+Ziehen oder Shift+Klick: mehrere markieren");cv.style.cursor=c}
 function laneCtx(l,e){e.preventDefault();const cv=e.currentTarget,x=e.clientX-cv.getBoundingClientRect().left,t=Math.max(0,xToTime(x)),it=tHit(l,x);
   if(it){S.tsel={key:l.key,id:it.id};touchT();invalidate();ctxMenu(e.clientX,e.clientY,[[_t("Text bearbeiten"),()=>startEdit(l.key,it),_t("Doppelklick")],l.point?[_t("Hierhin springen"),()=>moveCur(it.a)]:[_t("Bereich auswählen"),()=>selectRange(it.a,it.b)],l.point?null:[_t("Abspielen"),()=>play(it.a,it.b)],
     ...(l.key==='subs'&&audioTracks().length>1?['-',...audioTracks().map(t=>[_tf("<span style=\"display:inline-block;width:18px\">{0}</span><i style=\"display:inline-block;width:8px;height:8px;border-radius:3px;background:{1};margin-right:8px\"></i>Gehört zu „{2}“",((subSpeaker(it)||{}).id===t.id?'✓':''),(t.color),(esc(t.name))),()=>subAssign(it,t.id),'',true,_t("Dieser Untertitel folgt dann dieser Spur und bekommt ihre Farbe.")]),it.trM?[_t("<span style=\"display:inline-block;width:18px\"></span>Sprecher automatisch erkennen"),()=>subAssign(it,0)]:null]:[]),[_t("Suchen und ersetzen …"),()=>openReplace(null,l.key),_t("Strg+H")],...(l.key==='subs'?['-',[_t("Diese Stelle neu transkribieren …"),()=>{selectRange(it.a,it.b);const w=subOwner(it);w?quickTranscribe(w,'sel'):openTranscribe()}],[_t("Alle Untertitel mit Schnittprotokoll synchronisieren"),subSyncLog,'',true,_t("Für Untertitel, die zur ungeschnittenen Aufnahme passen (z. B. nachträglich importiert): rechnet alle Schnitte aus dem Protokoll der Audiospuren nach und verschiebt die Untertitel genauso. Empfehlung: direkt nach dem Import der Untertitel anwenden – und nur einmal.")]]:[]),'-',[l.one+(' '+_t("löschen")),()=>delText(l.key,it.id),_t("Entf")]].filter(Boolean))}
@@ -2180,7 +2217,7 @@ function renderTranscript(force){const box=$('#trList');if(!box)return;trBtns();
   if(para){let cur=null,px=null,pSp=null,len=0;/* Absätze: neuer Abschnitt nur bei Sprecherwechsel, Pause über 2 s oder nach langem Absatz am Satzende */
     for(const x of subs){hits++;const sp=multi?subSpeaker(x):null,sid=sp?sp.id:null;
       while(HD.length&&HD[0].at<=x.a+.01){box.append(trHRow(HD.shift()));cur=null}
-      if(!cur||(multi&&sid!==pSp)||x.a-px.b>2||(len>700&&/[.!?…]["“”»«)]*$/.test((px.text||'').trim()))){cur=el('div','trl trp');cur.dataset.id=x.id;if(sp)cur.style.setProperty('--sc',sp.color);
+      if(!cur||(multi&&sid!==pSp)||trParaBreak(px,x,len)){cur=el('div','trl trp');cur.dataset.id=x.id;if(sp)cur.style.setProperty('--sc',sp.color);
         cur.innerHTML=`<div class="trm"><span class="tm">${fmtChap(x.a)}</span>${sp?`<span class="sp" style="color:${sp.color}">${esc(sp.name)}</span>`:''}</div><div class="tp"></div>`;$('.tm',cur).dataset.tip=_t("Hierhin springen");box.append(cur);len=0}
       const t=el('span','tt');t.dataset.sid=x.id;t.append(...trText(x,q));const g=el('span','',' ');g.dataset.o=(x.text||'').length;t.append(g);$('.tp',cur).append(t);cur.dataset.last=x.id;len+=(x.text||'').length;px=x;pSp=sid}}
   else for(const x of subs){if(q&&!(x.text||'').toLowerCase().includes(q))continue;if(TRF&&!per.get(x.id).has(TRF))continue;hits++;while(HD.length&&HD[0].at<=x.a+.01)box.append(trHRow(HD.shift()));const sp=multi?subSpeaker(x):null,r=el('div','trl');r.dataset.id=x.id;if(sp)r.style.setProperty('--sc',sp.color);
@@ -2245,6 +2282,15 @@ function trHide(del){if(!editable())return;const r=trSelWords();if(!r)return toa
   sortT('subs');if(del){logOp(set,{k:'del',a,b});for(const t of set){const keep=envKeep(t,a,b);removeTime(t,a,b);if(keep)keep()}shiftTextDel(a,b,set)}else hideRange(set,a,b);sortT('subs');setSel(a,a);changed(true);
   toast(del?_tf("„{0}“ gelöscht – rückgängig mit Strg+Z",(esc(short))):_tf("„{0}“ ausgeblendet – steht im Transkript durchgestrichen, ein Klick darauf holt es zurück",(esc(short))),4500)}
 /* ausgeblendete Passagen mit Untertiteltext → durchgestrichene Zeilen im Transkript */
+/* neuer Absatz? Pause zwischen zwei Untertiteln – im Audio gemessen, weil importierte Untertitel oft lückenlos aneinanderstoßen */
+const TRPC=new Map();
+function trPause(px,x){const k=px.b.toFixed(3)+'|'+x.a.toFixed(3)+'|'+audioTracks().length;if(TRPC.has(k))return TRPC.get(k);if(TRPC.size>5000)TRPC.clear();
+  const a=Math.max(0,Math.min(px.b,x.a)-1.5),b=Math.max(px.b,x.a)+1.5,m=trMixRaw(a,b),F=Math.max(1,Math.round(SR*.02)),dB=[];
+  for(let i=0;i+F<=m.length;i+=F){let q=0;for(let j=i;j<i+F;j++)q+=m[j]*m[j];dB.push(10*Math.log10(q/F+1e-12))}
+  let mx=-200;for(const v of dB)if(v>mx)mx=v;const thr=Math.max(mx-28,-75);let best=0,run=0;for(const v of dB){if(v<thr){run++;if(run>best)best=run}else run=0}
+  const r=Math.max(x.a-px.b,best*.02);TRPC.set(k,r);return r}
+function trParaBreak(px,x,len){const gap=x.a-px.b;if(gap>2)return true;const end=/[.!?…]["“”»«)]*$/.test((px.text||'').trim());
+  if(end&&len>450)return true;if(len<60)return false;const p=trPause(px,x);return p>=1.2||(end&&p>=.55&&len>=120)}
 function trHidList(){const seen=new Set(),out=[];for(const t of S.tracks)for(const h of t.hid||[]){if(seen.has(h.gid))continue;seen.add(h.gid);const ss=(h.txt&&h.txt.subs)||[];if(!ss.length)continue;
     out.push({gid:h.gid,at:t.off+h.at,text:ss.slice().sort((p,q)=>p.a-q.a).map(z=>z.text).join(' ')})}return out.sort((p,q)=>p.at-q.at)}
 function trHRow(h){const r=el('div','trh');r.innerHTML=`<span class="hx"></span><span class="hr">${_t("zurückholen")}</span>`;$('.hx',r).textContent=h.text;
@@ -2294,7 +2340,9 @@ function trSelRange(){const sl=getSelection();if(!sl||sl.isCollapsed||!sl.rangeC
   if(a==null){const r=(rg.startContainer.nodeType===3?rg.startContainer.parentElement:rg.startContainer).closest('.trl')||box.querySelector('.trl');a=r?S.subs.find(q=>q.id===+r.dataset.id)?.a:null}
   if(b==null){const r=(rg.endContainer.nodeType===3?rg.endContainer.parentElement:rg.endContainer).closest('.trl');b=r?S.subs.find(q=>q.id===+r.dataset.id)?.b:null}
   if(a==null||b==null)return null;if(b<a)[a,b]=[b,a];if(b-a<.05)b=a+.05;return{a,b,rect:rg.getBoundingClientRect(),text:sl.toString().trim()}}
-function trBar(){const bar=$('#trBar'),r=trSelRange();TRSEL=r;if(!r||!r.text){bar.classList.remove('on');return}
+var TRPV=null;/* im Transkript markierte Stelle → in den Spuren mit anzeigen (genau der Bereich, der beim Ausblenden herausginge) */
+function trPrev(v){const o=TRPV;TRPV=v;if(v&&!(o&&Math.abs(o.a-v.a)<1e-4&&Math.abs(o.b-v.b)<1e-4))ensureVisible(v.a);if(v||o)invalidate()}
+function trBar(){const bar=$('#trBar'),r=trSelRange();TRSEL=r;if(!r||!r.text){bar.classList.remove('on');trPrev(null);return}{let v=null;try{const w=trSelWords();if(w)v=trCutRange(w)}catch{}trPrev(v)}
   bar.innerHTML='';const add=(html,tip,fn,cls)=>{const b=el('button',cls||'',html);b.dataset.tip=tip;b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>{const s=TRSEL;if(!s)return;fn(s)};bar.append(b);return b};
   for(const x of EMO)add(esc(x),_tf("Als <b>{0}</b> kommentieren",(esc(x))),s=>trComment(s,x));
   add('💬',_t("Kommentar schreiben …"),s=>trComment(s,null));bar.append(el('div','sep'));
@@ -2304,7 +2352,7 @@ function trBar(){const bar=$('#trBar'),r=trSelRange();TRSEL=r;if(!r||!r.text){ba
   add(I.trash,_t("Löschen (Shift+Entf) – markierten Text samt Audio endgültig herausschneiden, auf ganze Wörter erweitert. Zurück nur mit Strg+Z. Empfehlung: lieber ausblenden – löschen nur, wenn die Stelle sicher weg soll."),()=>trHide(true));
   bar.classList.add('on');const bw=bar.offsetWidth,bh=bar.offsetHeight;let x=r.rect.left+r.rect.width/2-bw/2,y=r.rect.top-bh-8;if(y<8)y=r.rect.bottom+8;
   bar.style.left=clamp(x,8,innerWidth-bw-8)+'px';bar.style.top=y+'px'}
-function trBarOff(){$('#trBar').classList.remove('on');TRSEL=null;const sl=getSelection();if(sl&&trHasSel())sl.removeAllRanges()}
+function trBarOff(){$('#trBar').classList.remove('on');TRSEL=null;trPrev(null);const sl=getSelection();if(sl&&trHasSel())sl.removeAllRanges()}
 function trComment(s,emo){trBarOff();if(!S.lanesOn.notes){S.lanesOn.notes=true;lsSet('lanes',S.lanesOn);renderLanes()}ensureVisible(s.a);
   if(emo){addText('notes',s.a,s.b,emo,false);toast(_tf("Kommentar {0} gesetzt · {1}",(emo),(fmtT(s.a))),2500)}else addText('notes',s.a,s.b,'',true)}
 function initTranscript(){const box=$('#trList'),q=$('#trQ');if(!box)return;if(!$('#trBar')){const b=el('div');b.id='trBar';document.body.append(b)}
@@ -2929,7 +2977,7 @@ async function fxApply(fx,p,c,t,i0,i1,onp){
     c.note=gateNote(open)+` ${_tf("· als Hüllkurve ({0} Stellen) – H: Punkte anpassen",(n))}`;return'env'}
   const out=await procRange(fx,p,c,t,i0,i1,onp);t.ch=spliceCh(t.ch,i0,i1,out);return out[0].length}
 /* Gate-Ergebnis (offen/zu je Rahmen) → je abgesenkter Stelle 4 Punkte (Ausblenden, unten, Einblenden), zur vorhandenen Hüllkurve addiert (in dB) */
-function gateToEnv(t,open,i0,i1,p){const fr=GF()/SR,la=.015,att=.005,rel=Math.max(.005,p.rel/1000),depth=-Math.min(p.red>=60?100:p.red,-ENV_MIN),b0=i0/SR,bEnd=i1/SR,len=tLen(t)/SR,nF=open.length,G=[];let k=0,regions=0;
+function gateToEnv(t,open,i0,i1,p){const fr=GF()/SR,la=.015,att=p.att!=null?Math.max(.005,p.att/1000):.005,rel=Math.max(.005,p.rel/1000),depth=-Math.min(p.red>=60?100:p.red,-ENV_MIN),b0=i0/SR,bEnd=i1/SR,len=tLen(t)/SR,nF=open.length,G=[];let k=0,regions=0;
   while(k<nF){if(open[k]){k++;continue}let e=k;while(e<nF&&!open[e])e++;
     const t1=b0+k*fr,t3=e>=nF?bEnd:Math.max(t1,b0+e*fr-la);
     if(t3-t1>=.02){const d=t3-t1>=rel?depth:depth*(t3-t1)/rel,t2=Math.min(t1+rel,t3);G.push({t:t1,db:0},{t:t2,db:d});if(t3>t2+1e-6)G.push({t:t3,db:d});if(t3+att<=len+1e-6)G.push({t:Math.min(len,t3+att),db:0});regions++}
@@ -3552,6 +3600,13 @@ let HM=null;function hoverMenuClose(now){if(!HM)return;clearTimeout(HM.t);if(now
 function hoverMenu(btn,open){btn.addEventListener('mouseenter',()=>{if(HM&&HM.btn===btn){clearTimeout(HM.t);return}hoverMenuClose(true);HM={btn,open:false,t:setTimeout(()=>{if(!HM||S.busy)return;open();HM.open=true},350)}});
   btn.addEventListener('mouseleave',e=>{if(HM&&HM.btn===btn&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#ctx')))hoverMenuClose()})}
 $('#ctx').addEventListener('mouseenter',()=>{if(HM)clearTimeout(HM.t)});$('#ctx').addEventListener('mouseleave',e=>{if(HM&&!(e.relatedTarget&&HM.btn.contains(e.relatedTarget)))hoverMenuClose()});
+/* Verlauf als Liste am Rückgängig-/Wiederholen-Knopf: mehrere Schritte auf einmal */
+function histMenu(re){const L=(re?S.redo:S.undo).slice().reverse(),N=20,r=$(re?'#bRedo':'#bUndo').getBoundingClientRect();if(!L.length)return;
+  const it=L.slice(0,N).map((u,i)=>[(i?'':'<b>')+esc(u.label)+(i?'':'</b>'),()=>histSteps(re,i+1),i?_tf("{0} Schritte",(i+1)):(re?_t("Strg+Y"):_t("Strg+Z")),true,
+    re?(i?_tf("Die nächsten {0} Schritte wiederholen – bis einschließlich „{1}“",(i+1),(esc(u.label))):_t("Diesen Schritt wiederholen")):(i?_tf("Die letzten {0} Schritte rückgängig machen – bis einschließlich „{1}“. Mit Wiederholen (Strg+Y) kommst du wieder vor.",(i+1),(esc(u.label))):_t("Diesen Schritt rückgängig machen"))]);
+  if(L.length>N)it.push('-',[_tf("… und {0} ältere Schritte",(L.length-N)),()=>{},'',false]);ctxMenu(r.left,r.bottom+6,it)}
+function histSteps(re,k){hoverMenuClose(true);for(let i=0;i<k&&(re?S.redo:S.undo).length;i++)re?redo():undo();
+  if(k>1){const n=(re?S.redo:S.undo).length;toast((re?_tf("{0} Schritte wiederholt",(k)):_tf("{0} Schritte rückgängig gemacht",(k)))+(n?' '+_tf("· noch {0} Schritte",(n)):''))}}
 function saveMenu(){const r=$('#bSave').getBoundingClientRect(),t=byId(S.focus)&&tLen(byId(S.focus))?byId(S.focus):S.tracks.find(x=>x.sel&&tLen(x));
   ctxMenu(r.left,r.bottom+6,[[S.projHandle?_tf("Speichern <span style=\"opacity:.55\">· überschreibt „{0}“</span>",(esc(S.projHandle.name))):_t("Ganzes Projekt speichern …"),()=>saveProject(false),_t("Strg+S"),S.tracks.length>0,_t("Alle Spuren mit Kapiteln, Kommentaren und Untertiteln als .podcast-Datei – ein Klick auf das Symbol macht dasselbe")],
     [_t("Projekt speichern unter …"),()=>saveProject(true),_t("Strg+Shift+S"),S.tracks.length>0,_t("In einen Ordner speichern – dort laufen danach auch die automatische Sicherung und der Export. Der Dateiname ist der Projektname (oben anklicken zum Umbenennen). Empfehlung: der Projektordner der Folge.")],'-',
@@ -3917,7 +3972,7 @@ function setPassageColor(t,A,B,c){const a=Math.max(A,t.off),b=Math.min(B,tEnd(t)
   const L=aCut(clrAbs(t),a,b);if(c&&c!==t.color)L.push({A:a,B:b,c});clrFromAbs(t,L);changed();toast(c?_t("Passage eingefärbt"):_t("Passage wieder in Spurfarbe"))}
 const hideCtx=()=>{$('#ctx').style.display='none'};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ctx'))hideCtx()},true);
-function updUI(){renderLog();renderHid();$('#bUndo').disabled=!S.undo.length;$('#bRedo').disabled=!S.redo.length;$('#bUndo').title=_t("Rückgängig (Strg+Z)")+(S.undo.length?': '+S.undo[S.undo.length-1].label:'');$('#bRedo').title=_t("Wiederholen (Strg+Y)")+(S.redo.length?': '+S.redo[S.redo.length-1].label:'');
+function updUI(){renderLog();renderHid();$('#bUndo').disabled=!S.undo.length;$('#bRedo').disabled=!S.redo.length;$('#bUndo').removeAttribute('title');$('#bUndo').setAttribute('aria-label',_t("Rückgängig (Strg+Z)")+(S.undo.length?': '+S.undo[S.undo.length-1].label+' – '+_t("Maus darauf halten: Verlauf"):''));$('#bRedo').removeAttribute('title');$('#bRedo').setAttribute('aria-label',_t("Wiederholen (Strg+Y)")+(S.redo.length?': '+S.redo[S.redo.length-1].label+' – '+_t("Maus darauf halten: Verlauf"):''));
   $('#bExport').disabled=!S.tracks.some(t=>tLen(t));
   const ns=S.tracks.filter(t=>t.sel).length,hs=hasSel();
   $('#selInfo').innerHTML=hs?_tf("<span>Start</span><b>{0}</b><span>Ende</span><b>{1}</b><span>Länge</span><b>{2}</b><span>Spuren</span><b>{3}</b>",(fmtT(S.sel.a)),(fmtT(S.sel.b)),(fmtT(S.sel.b-S.sel.a)),(ns)):_tf("<span>Cursor</span><b>{0}</b><span>Spuren</span><b>{1}</b><span>Projekt</span><b>{2}</b><span>Rate</span><b>{3} kHz</b>",(fmtT(S.sel.a)),(ns),(fmtT(projDur())),(SR/1000));
@@ -4057,7 +4112,7 @@ document.addEventListener('keydown',e=>{const tg=e.target instanceof Element?e.t
     case 'l':return run(opSilence);case 'k':return run(opTrim);case 'i':return run(opSplit);case 'd':return run(opDup);case 'e':return run(openExport);case 'h':return run(()=>openReplace());case 'o':return run(()=>$('#file').click());case 'r':return run(repeatFx);case 's':return run(()=>saveProject(sh))}
   switch(k){case ' ':return run(()=>sh?playLoop():togglePlay());
     case ',':return run(()=>jumpMark(-1));case '.':return run(()=>jumpMark(1));
-    case 'Escape':return run(()=>{if(R.starting)R.cancel=true;else if(R.on)stopRec();else if(S.subPend!=null){S.subPend=null;invalidate();toast(_t("Untertitel abgebrochen"))}else if(S.tsel){S.tsel=null;renderTextUI();invalidate()}else if((S.psel||[]).length){pselClear();setStatus(_t("Bereit"))}else if(S.envMode)toggleEnv();else if(P.on||PV.src||P.paused)stopAll();else{setSel(S.sel.a,S.sel.a);invalidate();updUI()}});
+    case 'Escape':return run(()=>{if(R.starting)R.cancel=true;else if(R.on)stopRec();else if(S.subPend!=null){S.subPend=null;invalidate();toast(_t("Untertitel abgebrochen"))}else if(S.tsel||S.tmulti){S.tsel=null;S.tmulti=null;renderTextUI();invalidate()}else if((S.psel||[]).length){pselClear();setStatus(_t("Bereit"))}else if(S.envMode)toggleEnv();else if(P.on||PV.src||P.paused)stopAll();else{setSel(S.sel.a,S.sel.a);invalidate();updUI()}});
     case 'Delete':case 'Backspace':return run(delKey);
     case 'Home':return run(()=>moveCur(0,sh));case 'End':return run(()=>moveCur(projDur(),sh));
     case 'ArrowLeft':case 'ArrowRight':return run(()=>{const d=(k==='ArrowLeft'?-1:1)*(c?10:1),base=sh?(S.edge??(hasSel()?S.sel.b:S.sel.a)):((P.on&&!R.on)?pos():S.sel.a);moveCur(base+d,sh)});
@@ -4069,7 +4124,9 @@ document.addEventListener('keydown',e=>{const tg=e.target instanceof Element?e.t
     case 'b':return run(()=>quickAdd('marks'));case 'k':return run(()=>quickAdd('notes'));case 't':return run(subKey)}});
 document.addEventListener('mouseup',e=>{const b=e.target.closest?.('button');if(b)setTimeout(()=>b.blur(),0)});
 /* Maustasten: Daumen vorne = Löschen · Daumen hinten = Auswahl stumm (Stille) · Mausrad-Klick = Play/Pause */
-function delKey(){if(S.envMode&&envSelN()&&envDelSel())return;if(S.tsel&&(S.tselT||0)>(S.selT||0)&&S[S.tsel.key].some(x=>x.id===S.tsel.id))delText(S.tsel.key,S.tsel.id);else opDelete()}
+function tmHas(k,id){return !!(S.tmulti&&S.tmulti.key===k&&S.tmulti.ids.has(id))}
+function tmDel(){const{key,ids}=S.tmulti,n=S[key].filter(x=>ids.has(x.id)).length;if(!n){S.tmulti=null;return}pushUndo(_tf("{0} {1} löschen",(n),(TLM[key].name)));S[key]=S[key].filter(x=>!ids.has(x.id));S.tmulti=null;S.tsel=null;changedText();toast(_tf("{0} {1} gelöscht – rückgängig mit Strg+Z",(n),(TLM[key].name)))}
+function delKey(){if(S.envMode&&envSelN()&&envDelSel())return;if(S.tmulti&&(S.tselT||0)>(S.selT||0))return tmDel();if(S.tsel&&(S.tselT||0)>(S.selT||0)&&S[S.tsel.key].some(x=>x.id===S.tsel.id))delText(S.tsel.key,S.tsel.id);else opDelete()}
 function muteSel(){if(hasSel()){opSilence()}else{let ts=S.tracks.filter(t=>t.sel);if(!ts.length&&byId(S.focus))ts=[byId(S.focus)];if(!ts.length)return toast(_t("Nichts ausgewählt"));toggleMS('mute');toast(ts[0].mute?_t("Spur stumm"):_t("Spur wieder hörbar"))}}
 function mouseBlocked(e){return $('#modal').classList.contains('on')||!!ED||!!(e&&e.target.closest?.('input,textarea,select'))}
 window.addEventListener('mousedown',e=>{if(e.button!==1&&e.button!==3&&e.button!==4)return;e.preventDefault();hideCtx();if(mouseBlocked(e))return;
@@ -4085,7 +4142,7 @@ $('#file').onchange=e=>{importFiles(e.target.files);e.target.value=''};
 $('#bNew').onclick=newProject;$('#bPlay').onclick=togglePlay;$('#bPause').onclick=togglePause;$('#bStop').onclick=()=>{if(R.starting)R.cancel=true;else if(R.on)stopRec();else stopAll()};
 $('#bAuto').onclick=bkMenu;hoverMenu($('#bSync'),syncMenu);$('#bOpen').onclick=()=>{hoverMenuClose(true);openProjectPicker()};hoverMenu($('#bOpen'),openMenu);$('#bSave').onclick=()=>{hoverMenuClose(true);saveProject(false)};hoverMenu($('#bSave'),saveMenu);$('#pname').onclick=e=>{if(e.target.closest('.pdir'))return chooseProjFolder();renameProject()};$('#bEnv').onclick=toggleEnv;
 $('#bRec').onclick=toggleRec;$('#wEmpty').onclick=async()=>{if(window.showDirectoryPicker&&!await newProject())return;addTrack();toast(_t("Leeres Projekt – jetzt aufnehmen (R), Dateien hineinziehen, einfügen (Strg+V) oder Kapitel/Untertitel anlegen"),5000)};$('#bStart').onclick=()=>moveCur(0);$('#bEnd').onclick=()=>moveCur(projDur());
-$('#bLoop').onclick=()=>{S.loop=!S.loop;updTransport()};$('#bSync').onclick=toggleSync;$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
+$('#bLoop').onclick=()=>{S.loop=!S.loop;updTransport()};$('#bSync').onclick=toggleSync;$('#bUndo').onclick=()=>{hoverMenuClose(true);undo()};hoverMenu($('#bUndo'),()=>histMenu(false));$('#bRedo').onclick=()=>{hoverMenuClose(true);redo()};hoverMenu($('#bRedo'),()=>histMenu(true));
 $('#bZIn').onclick=()=>zoomAt(1.6);$('#bZOut').onclick=()=>zoomAt(1/1.6);$('#bFit').onclick=fit;$('#bZSel').onclick=zoomSel;$('#bHelp').onclick=showHelp;$('#bExport').onclick=openExport;$('#bAddTrack').onclick=addTrackMenu;
 (()=>{const box=$('#editChips');box.className='egrp';
   /* [Gruppe, [Icon, Name, Funktion, Kürzel, braucht, Erklärung]] */

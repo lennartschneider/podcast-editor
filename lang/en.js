@@ -1795,5 +1795,9 @@ window.I18N={
 "Modelle &amp; Speicher <span class=\"r\" id=\"mdTot\"></span>": "Models &amp; storage <span class=\"r\" id=\"mdTot\"></span>",
 "Modelle & Speicher <span class=\"r\" id=\"mdTot\"></span>": "Models & storage <span class=\"r\" id=\"mdTot\"></span>",
 "{0} herunterladen": "Download {0}",
-"{0} entfernen": "Remove {0}"
+"{0} entfernen": "Remove {0}",
+"Weitere Modelldateien": "Other model files",
+"Diese Dateien stammen aus einer früheren Version des Editors oder von einem anderen Modell und werden nicht mehr genutzt.": "These files come from an earlier version of the editor or from another model and are no longer used.",
+"Entfernen, um Platz zu sparen.": "Remove to save space.",
+"Nicht mehr genutzt · {0}": "No longer used · {0}"
 };

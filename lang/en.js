@@ -1799,5 +1799,7 @@ window.I18N={
 "Weitere Modelldateien": "Other model files",
 "Diese Dateien stammen aus einer früheren Version des Editors oder von einem anderen Modell und werden nicht mehr genutzt.": "These files come from an earlier version of the editor or from another model and are no longer used.",
 "Entfernen, um Platz zu sparen.": "Remove to save space.",
-"Nicht mehr genutzt · {0}": "No longer used · {0}"
+"Nicht mehr genutzt · {0}": "No longer used · {0}",
+"Automatisch sichern": "Automatic backup",
+"Sichern": "Back up"
 };

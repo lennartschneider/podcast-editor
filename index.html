@@ -339,9 +339,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261218r"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261218s"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218r"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218s"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -708,7 +708,7 @@ let EDGEN=0,PROJGEN=0;/* EDGEN: Änderungszähler (Speichern im Hintergrund) · 
 let PASK=true;/* „Projektstart“ noch nicht abgefragt */
 function projGate(){if(!S.tracks.length){PASK=true;return}if(!PASK||!window.showDirectoryPicker||S.projDir||S.projHandle||isDemo())return;PASK=false;
   const go=async()=>{if(S.busy||R.on||$('#modal').classList.contains('on')){setTimeout(go,800);return}if(S.projDir||S.projHandle||!S.tracks.length)return;
-    const r=await askProject({title:_t("Projekt speichern"),text:_t("Wie soll das Projekt heißen und wo soll es liegen? Dort landen auch die automatischen Sicherungen."),name:S.projName||(S.tracks[0]&&S.tracks[0].name)||'',ok:_t("Speichern"),cancel:_t("Später")});
+    const r=await askProject({title:_t("Automatisch sichern"),text:_t("Wie soll das Projekt heißen und wo soll es liegen? Dort landen auch die automatischen Sicherungen."),name:S.projName||(S.tracks[0]&&S.tracks[0].name)||'',ok:_t("Sichern"),cancel:_t("Später")});
     if(!r||!r.dir){updBk();updTitle();return}S.projName=r.name;S.projDir=r.dir;await setHomeDir(r.dir);updTitle();if(S.tracks.some(t=>tLen(t)))await saveProject();updBk()};setTimeout(go,300)}
 function changed(struct){if(S.resume)setTimeout(editResume,0);if(struct)renderTracks();else updRows();renderTextUI();clampView();invalidate();updUI();scheduleSave();bkHint();projGate()}
 /* einmal pro Sitzung erinnern, wenn die Sicherung an ist, aber noch kein Ordner gewählt wurde */

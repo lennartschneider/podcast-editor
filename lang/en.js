@@ -1801,5 +1801,17 @@ window.I18N={
 "Entfernen, um Platz zu sparen.": "Remove to save space.",
 "Nicht mehr genutzt · {0}": "No longer used · {0}",
 "Automatisch sichern": "Automatic backup",
-"Sichern": "Back up"
+"Sichern": "Back up",
+"1 Passage": "1 passage",
+"Alle {0} ausgeblendeten Ähms endgültig löschen": "Permanently delete all {0} hidden ums",
+"Alle {0} ausgeblendeten Passagen endgültig löschen": "Permanently delete all {0} hidden passages",
+"Alle Ähms endgültig löschen?": "Permanently delete all ums?",
+"Alle Passagen endgültig löschen?": "Permanently delete all passages?",
+"Alle {0} ausgeblendeten Ähms ({1} s) werden endgültig entfernt und lassen sich danach nur noch mit Strg+Z zurückholen.": "All {0} hidden ums ({1} s) will be removed permanently and can then only be brought back with Ctrl+Z.",
+"Alle {0} ausgeblendeten Passagen ({1} s) werden endgültig entfernt und lassen sich danach nur noch mit Strg+Z zurückholen.": "All {0} hidden passages ({1} s) will be removed permanently and can then only be brought back with Ctrl+Z.",
+"Alle löschen": "Delete all",
+"Ausgeblendete Ähms löschen": "Delete hidden ums",
+"Ausgeblendete Passagen löschen": "Delete hidden passages",
+"{0} ausgeblendete Ähms gelöscht": "{0} hidden ums deleted",
+"{0} ausgeblendete Passagen gelöscht": "{0} hidden passages deleted"
 };

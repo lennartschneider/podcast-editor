@@ -1813,5 +1813,17 @@ window.I18N={
 "Entfernen, um Platz zu sparen.": "Elimínalos para ahorrar espacio.",
 "Nicht mehr genutzt · {0}": "Ya no se usa · {0}",
 "Automatisch sichern": "Copia de seguridad automática",
-"Sichern": "Guardar copia"
+"Sichern": "Guardar copia",
+"1 Passage": "1 pasaje",
+"Alle {0} ausgeblendeten Ähms endgültig löschen": "Eliminar definitivamente los {0} «ehm» ocultos",
+"Alle {0} ausgeblendeten Passagen endgültig löschen": "Eliminar definitivamente los {0} pasajes ocultos",
+"Alle Ähms endgültig löschen?": "¿Eliminar definitivamente todos los «ehm»?",
+"Alle Passagen endgültig löschen?": "¿Eliminar definitivamente todos los pasajes?",
+"Alle {0} ausgeblendeten Ähms ({1} s) werden endgültig entfernt und lassen sich danach nur noch mit Strg+Z zurückholen.": "Los {0} «ehm» ocultos ({1} s) se eliminarán definitivamente y después solo se podrán recuperar con Ctrl+Z.",
+"Alle {0} ausgeblendeten Passagen ({1} s) werden endgültig entfernt und lassen sich danach nur noch mit Strg+Z zurückholen.": "Los {0} pasajes ocultos ({1} s) se eliminarán definitivamente y después solo se podrán recuperar con Ctrl+Z.",
+"Alle löschen": "Eliminar todo",
+"Ausgeblendete Ähms löschen": "Eliminar «ehm» ocultos",
+"Ausgeblendete Passagen löschen": "Eliminar pasajes ocultos",
+"{0} ausgeblendete Ähms gelöscht": "{0} «ehm» ocultos eliminados",
+"{0} ausgeblendete Passagen gelöscht": "{0} pasajes ocultos eliminados"
 };

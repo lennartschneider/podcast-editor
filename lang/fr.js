@@ -1810,5 +1810,17 @@ window.I18N={
 "Entfernen, um Platz zu sparen.": "Supprimez-les pour gagner de la place.",
 "Nicht mehr genutzt · {0}": "Plus utilisé · {0}",
 "Automatisch sichern": "Sauvegarde automatique",
-"Sichern": "Sauvegarder"
+"Sichern": "Sauvegarder",
+"1 Passage": "1 passage",
+"Alle {0} ausgeblendeten Ähms endgültig löschen": "Supprimer définitivement les {0} « euh » masqués",
+"Alle {0} ausgeblendeten Passagen endgültig löschen": "Supprimer définitivement les {0} passages masqués",
+"Alle Ähms endgültig löschen?": "Supprimer définitivement tous les « euh » ?",
+"Alle Passagen endgültig löschen?": "Supprimer définitivement tous les passages ?",
+"Alle {0} ausgeblendeten Ähms ({1} s) werden endgültig entfernt und lassen sich danach nur noch mit Strg+Z zurückholen.": "Les {0} « euh » masqués ({1} s) seront supprimés définitivement et ne pourront ensuite être récupérés qu’avec Ctrl+Z.",
+"Alle {0} ausgeblendeten Passagen ({1} s) werden endgültig entfernt und lassen sich danach nur noch mit Strg+Z zurückholen.": "Les {0} passages masqués ({1} s) seront supprimés définitivement et ne pourront ensuite être récupérés qu’avec Ctrl+Z.",
+"Alle löschen": "Tout supprimer",
+"Ausgeblendete Ähms löschen": "Supprimer les « euh » masqués",
+"Ausgeblendete Passagen löschen": "Supprimer les passages masqués",
+"{0} ausgeblendete Ähms gelöscht": "{0} « euh » masqués supprimés",
+"{0} ausgeblendete Passagen gelöscht": "{0} passages masqués supprimés"
 };

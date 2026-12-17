@@ -226,7 +226,7 @@ body.sideoff #side{display:none}
 #trList .hit{background:#5c4a12;color:#fff;border-radius:2px}
 #trList .ne{font-size:11px;margin:0 1px 0 3px;cursor:pointer;user-select:none;white-space:nowrap}
 #trList .none{padding:6px 2px}
-#trPm.on{color:#c4b5fd}#trList .tp{font-size:13px;line-height:1.6;color:#d4d4d8;user-select:text;cursor:text;white-space:pre-wrap;word-break:break-word}#trList .tp .tt.cur{background:#c4b5fd1f;border-radius:3px;box-shadow:0 0 0 1px #c4b5fd26}#trList .trp{padding-bottom:8px}
+#trPm.on{color:#c4b5fd}#trList .trhi{color:#77777f;text-decoration:line-through;text-decoration-color:#77777faa;cursor:pointer;user-select:none;border-radius:3px}#trList .trhi:hover{color:#b4b4bb;background:#26262a}#trList .tp{font-size:13px;line-height:1.6;color:#d4d4d8;user-select:text;cursor:text;white-space:pre-wrap;word-break:break-word}#trList .tp .tt.cur{background:#c4b5fd1f;border-radius:3px;box-shadow:0 0 0 1px #c4b5fd26}#trList .trp{padding-bottom:8px}
 #trList .trh{display:flex;align-items:center;gap:6px;margin:2px 0;padding:3px 8px 3px 10px;border-radius:8px;border-left:2px dashed #4a4a52;font-size:12px;color:#77777f;cursor:pointer;user-select:none}#trList .trh .hx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:line-through;text-decoration-color:#77777faa}#trList .trh .hr{flex:none;font-size:11px;color:#8ab4ff;opacity:0}#trList .trh:hover{background:#1a1a1c;color:#b4b4bb}#trList .trh:hover .hr{opacity:1}
 #trBar{position:fixed;z-index:70;display:none;align-items:center;gap:1px;padding:4px;background:#232326;border:1px solid #34343a;border-radius:12px;box-shadow:0 10px 28px #000a}
 #trBar.on{display:flex}
@@ -333,9 +333,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261217j"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261217m"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261217j"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261217m"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -2216,9 +2216,9 @@ function renderTranscript(force){const box=$('#trList');if(!box)return;trBtns();
   const HD=q||TRF?[]:trHidList(),para=TRP&&!q&&!TRF;
   if(para){let cur=null,px=null,pSp=null,len=0;/* Absätze: neuer Abschnitt nur bei Sprecherwechsel, Pause über 2 s oder nach langem Absatz am Satzende */
     for(const x of subs){hits++;const sp=multi?subSpeaker(x):null,sid=sp?sp.id:null;
-      while(HD.length&&HD[0].at<=x.a+.01){box.append(trHRow(HD.shift()));cur=null}
+      const hp=[];while(HD.length&&HD[0].at<=x.a+.01)hp.push(HD.shift());if(cur)for(const h of hp)$('.tp',cur).append(trHSpan(h));/* ausgeblendete Stellen bleiben im Fließtext (durchgestrichen) */
       if(!cur||(multi&&sid!==pSp)||trParaBreak(px,x,len)){cur=el('div','trl trp');cur.dataset.id=x.id;if(sp)cur.style.setProperty('--sc',sp.color);
-        cur.innerHTML=`<div class="trm"><span class="tm">${fmtChap(x.a)}</span>${sp?`<span class="sp" style="color:${sp.color}">${esc(sp.name)}</span>`:''}</div><div class="tp"></div>`;$('.tm',cur).dataset.tip=_t("Hierhin springen");box.append(cur);len=0}
+        cur.innerHTML=`<div class="trm"><span class="tm">${fmtChap(x.a)}</span>${sp?`<span class="sp" style="color:${sp.color}">${esc(sp.name)}</span>`:''}</div><div class="tp"></div>`;$('.tm',cur).dataset.tip=_t("Hierhin springen");box.append(cur);len=0;if(hp.length&&$('.tp',cur).childNodes.length===0&&!cur.previousElementSibling?.classList.contains('trp'))for(const h of hp)$('.tp',cur).append(trHSpan(h))}
       const t=el('span','tt');t.dataset.sid=x.id;t.append(...trText(x,q));const g=el('span','',' ');g.dataset.o=(x.text||'').length;t.append(g);$('.tp',cur).append(t);cur.dataset.last=x.id;len+=(x.text||'').length;px=x;pSp=sid}}
   else for(const x of subs){if(q&&!(x.text||'').toLowerCase().includes(q))continue;if(TRF&&!per.get(x.id).has(TRF))continue;hits++;while(HD.length&&HD[0].at<=x.a+.01)box.append(trHRow(HD.shift()));const sp=multi?subSpeaker(x):null,r=el('div','trl');r.dataset.id=x.id;if(sp)r.style.setProperty('--sc',sp.color);
     const showSp=sp&&(q||!prev||prev!==sp.id);prev=sp?sp.id:null;
@@ -2226,7 +2226,7 @@ function renderTranscript(force){const box=$('#trList');if(!box)return;trBtns();
     r.innerHTML=`<div class="trm"><span class="tm">${fmtChap(x.a)}</span>${showSp?`<span class="sp" style="color:${sp.color}">${esc(sp.name)}</span>`:''}<span class="qe">${qe}</span><span class="ed">${I.pen}</span></div><div class="tt"></div>`;
     for(const b of r.querySelectorAll('.qb'))b.dataset.tip=b.classList.contains('on')?`<b>${b.dataset.emo}</b> entfernen`:_tf("Ganze Zeile als <b>{0}</b> markieren",(b.dataset.emo));
     $('.tm',r).dataset.tip=_t("Hierhin springen");$('.ed',r).dataset.tip=_t("Text bearbeiten");$('.tt',r).append(...trText(x,q));box.append(r)}
-  for(const h of HD)box.append(trHRow(h));
+  {const lp=para?[...box.querySelectorAll('.trp')].pop():null;for(const h of HD)lp?$('.tp',lp).append(trHSpan(h)):box.append(trHRow(h))}
   $('#trCount').textContent=q||TRF?`${hits} ${TRF&&!q?(hits===1?_t("Zeile"):_t("Zeilen"))+(' '+_t("mit")+' ')+(EMO_SHOW.get(TRF)||TRF):_t("Treffer")}`:_tf("{0} Zeilen",(subs.length));
   if(!hits&&(q||TRF))box.innerHTML=('<div class="hint none">'+_t("Keine passenden Zeilen.")+'</div>');box.scrollTop=st;trCur(pos(),true)}
 function trCur(p,quiet){const box=$('#trList');if(!box||!S.subs.length)return;let lo=0,hi=S.subs.length-1,f=null;while(lo<=hi){const m=(lo+hi)>>1,x=S.subs[m];if(x.a<=p+1e-6){f=x;lo=m+1}else hi=m-1}
@@ -2293,6 +2293,7 @@ function trParaBreak(px,x,len){const gap=x.a-px.b;if(gap>2)return true;const end
   if(end&&len>450)return true;if(len<60)return false;const p=trPause(px,x);return p>=1.2||(end&&p>=.55&&len>=120)}
 function trHidList(){const seen=new Set(),out=[];for(const t of S.tracks)for(const h of t.hid||[]){if(seen.has(h.gid))continue;seen.add(h.gid);const ss=(h.txt&&h.txt.subs)||[];if(!ss.length)continue;
     out.push({gid:h.gid,at:t.off+h.at,text:ss.slice().sort((p,q)=>p.a-q.a).map(z=>z.text).join(' ')})}return out.sort((p,q)=>p.at-q.at)}
+function trHSpan(h){const r=el('span','trhi');r.textContent=h.text;r.dataset.tip=_t("Ausgeblendet – klicken, um Text und Audio wieder einzublenden");r.onclick=e=>{e.stopPropagation();restoreHid(h.gid)};const f=document.createDocumentFragment();f.append(r,' ');return f}
 function trHRow(h){const r=el('div','trh');r.innerHTML=`<span class="hx"></span><span class="hr">${_t("zurückholen")}</span>`;$('.hx',r).textContent=h.text;
   r.dataset.tip=_t("Ausgeblendet – klicken, um Text und Audio wieder einzublenden");r.onclick=()=>restoreHid(h.gid);return r}
 /* ---- Wortzeiten genau ermitteln: Whisper hört mit, der eigene Text wird an die erkannten Wörter angelegt ---- */
@@ -2341,13 +2342,14 @@ function trSelRange(){const sl=getSelection();if(!sl||sl.isCollapsed||!sl.rangeC
   if(b==null){const r=(rg.endContainer.nodeType===3?rg.endContainer.parentElement:rg.endContainer).closest('.trl');b=r?S.subs.find(q=>q.id===+r.dataset.id)?.b:null}
   if(a==null||b==null)return null;if(b<a)[a,b]=[b,a];if(b-a<.05)b=a+.05;return{a,b,rect:rg.getBoundingClientRect(),text:sl.toString().trim()}}
 var TRPV=null;/* im Transkript markierte Stelle → in den Spuren mit anzeigen (genau der Bereich, der beim Ausblenden herausginge) */
-function trPrev(v){const o=TRPV;TRPV=v;if(v&&!(o&&Math.abs(o.a-v.a)<1e-4&&Math.abs(o.b-v.b)<1e-4))ensureVisible(v.a);if(v||o)invalidate()}
+function trPrev(v){const o=TRPV;TRPV=v;if(v&&!(o&&Math.abs(o.a-v.a)<1e-4&&Math.abs(o.b-v.b)<1e-4)){/* gleich als Auswahl in den Spuren setzen – dann wirken Effekte, Abspielen usw. auf diese Stelle */
+  if(!S.tracks.some(t=>t.sel))S.tracks.forEach(t=>t.sel=true);setSel(v.a,v.b);ensureVisible(v.a);updRows();updUI()}if(v||o)invalidate()}
 function trBar(){const bar=$('#trBar'),r=trSelRange();TRSEL=r;if(!r||!r.text){bar.classList.remove('on');trPrev(null);return}{let v=null;try{const w=trSelWords();if(w)v=trCutRange(w)}catch{}trPrev(v)}
+  {const br=$('#trList').getBoundingClientRect();if(r.rect.bottom<br.top||r.rect.top>br.bottom){bar.classList.remove('on');return}}/* markierter Text aus dem Blick gescrollt → Leiste weg */
   bar.innerHTML='';const add=(html,tip,fn,cls)=>{const b=el('button',cls||'',html);b.dataset.tip=tip;b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>{const s=TRSEL;if(!s)return;fn(s)};bar.append(b);return b};
   for(const x of EMO)add(esc(x),_tf("Als <b>{0}</b> kommentieren",(esc(x))),s=>trComment(s,x));
   add('💬',_t("Kommentar schreiben …"),s=>trComment(s,null));bar.append(el('div','sep'));
   add(I.play,_t("Diese Stelle anhören"),s=>{trBarOff();play(s.a,s.b)});
-  add(_t("Auswählen"),_t("Stelle in den Spuren auswählen – dann z. B. ausblenden (Strg+Shift+X), löschen oder einen Effekt anwenden"),s=>{trBarOff();if(!S.tracks.some(t=>t.sel))S.tracks.forEach(t=>t.sel=true);setSel(s.a,s.b);ensureVisible(s.a);updRows();invalidate();updUI();toast(_tf("Ausgewählt: {0} – {1} ({2} s)",(fmtT(s.a)),(fmtT(s.b)),(nf(s.b-s.a,1))))},'t');
   add(I.eyeoff,_t("Ausblenden (Entf) – markierten Text samt Audio herausnehmen, auf ganze Wörter erweitert. Die Stelle bleibt aufbewahrt und steht im Transkript durchgestrichen; ein Klick darauf holt sie zurück. Empfehlung: der Normalfall für Versprecher, Füllwörter und Abschweifungen."),()=>trHide());
   add(I.trash,_t("Löschen (Shift+Entf) – markierten Text samt Audio endgültig herausschneiden, auf ganze Wörter erweitert. Zurück nur mit Strg+Z. Empfehlung: lieber ausblenden – löschen nur, wenn die Stelle sicher weg soll."),()=>trHide(true));
   bar.classList.add('on');const bw=bar.offsetWidth,bh=bar.offsetHeight;let x=r.rect.left+r.rect.width/2-bw/2,y=r.rect.top-bh-8;if(y<8)y=r.rect.bottom+8;
@@ -2365,6 +2367,9 @@ function initTranscript(){const box=$('#trList'),q=$('#trQ');if(!box)return;if(!
     if(trHasSel())return;moveCur(x.a);trCur(x.a,true)});
   document.addEventListener('selectionchange',()=>{clearTimeout(trBar.t);trBar.t=setTimeout(trBar,120)});
   box.addEventListener('scroll',()=>{if($('#trBar').classList.contains('on'))trBar()});
+  /* Klick außerhalb des Transkripts (z. B. auf einen Effekt) hebt die Markierung auf – Knöpfe ändern die Textauswahl sonst nicht */
+  document.addEventListener('pointerdown',e=>{if(!$('#trBar').classList.contains('on'))return;const t=e.target instanceof Element?e.target:null;if(t&&(t.closest('#trBar')||t.closest('#trList')))return;trBarOff()},true);
+  document.addEventListener('scroll',e=>{if(e.target!==box&&$('#trBar').classList.contains('on'))trBar()},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#trBar').classList.contains('on')){e.stopPropagation();trBarOff()}},true);
   document.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&trHasSel()){const tg=e.target instanceof Element?e.target:document.body;if(tg.matches('input,textarea,select')||tg.isContentEditable)return;e.preventDefault();e.stopImmediatePropagation();trHide(e.shiftKey)}},true)}
 function renderTextUI(){updLinkBtn();const ch=$('#laneChips');if(!ch)return;ch.innerHTML='';

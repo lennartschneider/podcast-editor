@@ -333,9 +333,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261217q"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261217r"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261217q"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261217r"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -1924,8 +1924,11 @@ function textGoes(set,legacy){const off=subLink()==='off',ids=new Set(set.map(t=
   for(const n of S.notes){const x=S.subs.find(x=>Math.abs(n.a-x.a)<.01&&Math.abs(n.b-x.b)<.01)||S.subs.find(x=>n.a>=x.a-.01&&n.b<=x.b+.01);if(x)tie.set(n.id,x.id)}
   return(k,it)=>k==='subs'?g.has(it.id):k==='notes'&&tie.has(it.id)?g.has(tie.get(it.id)):legacy}
 /* fn(it) → [a,b] neue Zeiten oder null = löschen. Liefert, wie viele Untertitel bewegt (n) und gelöscht (d) wurden */
-function textMap(set,fn,legacy){const go=textGoes(set,legacy),r={n:0,d:0};for(const k of TKEYS){S[k]=S[k].filter(it=>{if(!go(k,it))return true;const v=fn(it,k);if(!v){if(k==='subs')r.d++;return false}
-    if(k==='subs'&&Math.abs(v[0]-it.a)+Math.abs(v[1]-it.b)>1e-6)r.n++;it.a=v[0];it.b=v[1];return true});sortT(k)}return r}
+function textMap(set,fn,legacy,pm){const go=textGoes(set,legacy),r={n:0,d:0};for(const k of TKEYS){S[k]=S[k].filter(it=>{if(!go(k,it))return true;const v=fn(it,k);if(!v){if(k==='subs')r.d++;return false}
+    if(k==='subs'&&Math.abs(v[0]-it.a)+Math.abs(v[1]-it.b)>1e-6)r.n++;
+    /* Wort-Zeitstempel wandern mit, wenn innerhalb des Satzes Zeit wegfällt oder dazukommt */
+    if(pm&&it.w&&it.w.length){const a0=it.a;it.w=it.w.map(([u,e])=>{const x=Math.max(v[0],Math.min(v[1],pm(a0+u))),y=Math.max(x,Math.min(v[1],pm(a0+e)));return[+(x-v[0]).toFixed(3),+(y-v[0]).toFixed(3)]})}
+    it.a=v[0];it.b=v[1];return true});sortT(k)}return r}
 const subMsg=(n,what)=>n?` ${_tf("· {0} Untertitel {1}",(n),(what))}`:'';
 /* Kettensymbol in der Untertitelspur */
 function updLinkBtn(){const lk=$('#tlanes .lk');if(!lk)return;const v=subLink(),t=typeof v==='number'?byId(v):null,sig=v+(t?t.name+t.color:'');if(lk.dataset.sig===sig)return;lk.dataset.sig=sig;lk.innerHTML=v==='off'?I.unlink:I.link;lk.classList.toggle('on',v!=='off');lk.style.color=t?t.color:'';
@@ -2128,8 +2131,8 @@ function changedText(){renderTextUI();invalidate();updUI();scheduleSave()}
 function subKey(){if(P.on||R.on){const p=pos();if(S.subPend==null){S.subPend=p;if(!S.lanesOn.subs)toggleLane('subs',true);toast(_t("Untertitel-Start gesetzt – T nochmal für das Ende"));invalidate()}
     else{const a=Math.min(S.subPend,p),b=Math.max(S.subPend,p);S.subPend=null;if(b-a<.2)return toast(_t("Zu kurz"));addText('subs',a,b,'',true)}return}quickAdd('subs')}
 function jumpMark(dir){if(!S.marks.length)return toast(_t("Keine Kapitel"));const p=pos(),m=dir<0?[...S.marks].reverse().find(x=>x.a<p-(P.on?1:.05)):S.marks.find(x=>x.a>p+.05);if(m){S.tsel={key:'marks',id:m.id};moveCur(m.a);touchT();renderTextUI()}else toast(dir<0?_t("Schon beim ersten Kapitel"):_t("Kein weiteres Kapitel"))}
-function shiftTextDel(a,b,set=S.tracks){const L=b-a,f=t=>t<=a?t:t>=b?t-L:a;return textMap(set,(it,k)=>{const x=f(it.a),y=f(it.b);return k!=='marks'&&y-x<=.05?null:[x,y]},true)}
-function shiftTextIns(at,len,set=S.tracks,legacy=true){return textMap(set,it=>[it.a>at+1e-6?it.a+len:it.a,it.b>at+1e-6?it.b+len:it.b],legacy)}
+function shiftTextDel(a,b,set=S.tracks){const L=b-a,f=t=>t<=a?t:t>=b?t-L:a;return textMap(set,(it,k)=>{const x=f(it.a),y=f(it.b);return k!=='marks'&&y-x<=.05?null:[x,y]},true,f)}
+function shiftTextIns(at,len,set=S.tracks,legacy=true){const g=t=>t>at+1e-6?t+len:t;return textMap(set,it=>[g(it.a),g(it.b)],legacy,g)}
 /* als Ganzes verschieben (Mitte entscheidet) – ein Untertitel am Rand der Passage wird so nicht in die Länge gezogen */
 const textRigid=map=>it=>{const c=(it.a+it.b)/2,d=map(c)-c;return[Math.max(0,it.a+d),Math.max(0,it.b+d)]};
 /* Stelle wird leer: überwiegend darin liegende Untertitel verschwinden, überstehende werden gekürzt */

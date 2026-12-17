@@ -333,9 +333,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261217p"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261217q"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261217p"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261217q"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -2761,7 +2761,10 @@ function opHide(){if(!editable())return;if(pselOn())return toast(_t("Ausblenden 
   editStop();pushUndo(_t("Ausblenden§hide"));const L=hideRange(set,a,b);
   setSel(a,a);changed(true);toast(_tf("{0} s ausgeblendet – über die gelbe Markierung oder „Ausgeblendete Passagen“ zurückholbar",(nf(L,1))),4000)}
 /* [a,b) ausblenden; Spuren, die erst danach beginnen, rücken mit (bleiben synchron). tag: 'umm' = gefundenes Ähm */
-function hideRange(set,a,b,tag,fade){const gid='h'+Date.now().toString(36)+(HIDN++).toString(36)+Math.random().toString(36).slice(2,5),txt={};
+function hideRange(set,a,b,tag,fade){/* liegt im Bereich schon eine ausgeblendete Stelle, wird sie mit aufgenommen – eine Ausblendung statt verschachtelter */
+  {const ids=new Set(set.map(t=>t.id)),seen=new Set(),inner=[];for(const t of set)for(const h of t.hid||[]){const P=t.off+h.at;if(seen.has(h.gid)||P<a-1e-3||P>b+1e-3)continue;seen.add(h.gid);inner.push({gid:h.gid,P})}
+   inner.sort((x,y)=>y.P-x.P);for(const x of inner){const parts=hidParts(x.gid);if(!parts.length||!parts.every(q=>ids.has(q[0].id)))continue;b+=restoreHidCore(parts).L}}
+  const gid='h'+Date.now().toString(36)+(HIDN++).toString(36)+Math.random().toString(36).slice(2,5),txt={};
   const go=textGoes(set,true),inR=(k,it)=>it.a>=a-1e-6&&it.b<=b+1e-6&&go(k,it);for(const k of TKEYS)txt[k]=S[k].filter(it=>inR(k,it)).map(it=>({...it,a:it.a-a,b:it.b-a}));
   let L=0;for(const t of set){if(!(a<tEnd(t)&&b>t.off)){if(t.off>=b){logOp([t],{k:'del',a,b,...(set.length>1?{x:1}:{})});removeTime(t,a,b)}continue}
     const n=tLen(t),i0=clamp(Math.round((a-t.off)*SR),0,n),i1=clamp(Math.round((b-t.off)*SR),0,n);if(i1<=i0)continue;

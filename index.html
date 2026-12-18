@@ -251,7 +251,7 @@ body.sideoff #side{display:none}
 #clDir{max-width:150px}#clDir span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#clDir .ic{flex:none}#clDir.warn{color:#f5b942}
 #clList .clp{background:#1a1a1c;border-radius:8px;border-left:2px solid #8b8b93;margin:2px 0;transition:background .2s}#clList .clp.drag{opacity:.45}#clList .clp.now{background:#222226;box-shadow:inset 0 0 0 1px #ffffff1f}#clList .clp.flash{background:#2c2c31}
 #clList .cr{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 6px;font-size:12px;color:#b9b9c0;cursor:pointer;user-select:none;touch-action:pan-y}#clList .cr .cv{display:flex;color:#6b6b73;flex:none;transition:transform .12s;transform:rotate(-90deg)}#clList .clp.open .cr .cv{transform:none}
-#clList .cr .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;margin-left:2px}#clList .cr .nm{color:#e7e7ea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#clList .cr .nm input{width:100%;box-sizing:border-box;padding:1px 6px;font-size:12px}#clList .cx .sb{font-size:11px;line-height:1.35;color:#74747c;margin:0 0 6px}#clList .cr .ln{flex:none;font-size:11px;color:#8b8b93;font-variant-numeric:tabular-nums;margin-right:2px}
+#clList .cr .tx{flex:1;min-width:0;display:flex;align-items:center;gap:2px;margin-left:2px}#clList .cr .nm:has(input){flex:1}#clList .cr .nm:has(input)+.pn{display:none}#clList .cr .pn{opacity:0;pointer-events:none}#clList .cr .pn .ic{width:12px;height:12px}#clList .clp.open .pn,#clList .cr:hover .pn{opacity:1;pointer-events:auto}#clList .cr .nm{min-width:0;color:#e7e7ea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#clList .cr .nm input{width:100%;box-sizing:border-box;padding:1px 6px;font-size:12px}#clList .cx .sb{font-size:11px;line-height:1.35;color:#74747c;margin:0 0 6px}#clList .cr .ln{flex:none;font-size:11px;color:#8b8b93;font-variant-numeric:tabular-nums;margin-right:2px}
 #clList .cr .b{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#8b8b93;flex:none}#clList .cr .b .ic{width:14px;height:14px}#clList .cr .b:hover{background:#26262a;color:#e7e7ea}#clList .cr .b.del:hover{background:#2a1717;color:#ff7b7b}#clList .clp.now .b.pl{color:#e7e7ea}
 #clList .cx{display:none;padding:2px 8px 8px}#clList .clp.open .cx{display:block}#clList .cx .wv{position:relative;cursor:pointer;margin:0 0 8px}#clList .cx canvas{display:block;width:100%}#clList .cx .ph{position:absolute;top:0;bottom:0;width:1px;background:#fff;display:none;pointer-events:none}#clList .cx .tlTop{margin:0}
 .clTxt{max-height:132px;overflow:auto;scrollbar-width:thin;background:#121214;border-radius:8px;padding:6px 8px;margin:0 0 8px;font-size:12px;line-height:1.5;color:#b9b9c0}.clTxt .cp{border-left:2px solid #3a3a40;padding:0 0 0 8px;margin:0 0 8px}.clTxt .cp:last-child{margin:0}.clTxt .cm{display:flex;gap:7px;font-size:10.5px;color:#66666e;margin-bottom:1px;font-variant-numeric:tabular-nums}.clTxt .cm b{font-weight:600;letter-spacing:.02em}.clTxt .go{cursor:pointer;border-radius:3px}.clTxt .go:hover{background:#ffffff14;color:#e7e7ea}#modal .clTxt{margin:0}
@@ -354,9 +354,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261218zk"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261218zm"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zk"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zm"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -713,7 +713,13 @@ function removeTime(t,a,b,raw){resumeShift('r'+a+':'+b,x=>x>=b?x-(b-a):x>a?a:x);
 function insertSilence(t,at,len,raw){resumeShift('i'+at+':'+len,x=>x>=at?x+len/SR:x);const n=tLen(t),off0=t.off;if(!n||len<=0)return;if(at<=t.off+1e-9)t.off+=len/SR;else{const p=Math.round((at-t.off)*SR);if(p>=n)return;t.ch=spliceCh(t.ch,p,p,t.ch.map(()=>Seq.zeros(len)))}if(!raw)remapCuts(t,off0,x=>x>at+1e-9?x+len/SR:x)}
 function insertAt(t,at,chs,raw){resumeShift('i'+at+':'+chs[0].length,x=>x>=at?x+chs[0].length/SR:x);const n=tLen(t),off0=t.off,L=chs[0].length/SR;if(!n){t.off=at;t.ch=chs.map(sq);return}chs=matchCh(chs,t.ch.length);const p=Math.round((at-t.off)*SR);
   if(p<0){t.ch=t.ch.map((a,c)=>Seq.concat([chs[c],Seq.zeros(-p),a]));t.off=at}else if(p>n){t.ch=t.ch.map((a,c)=>Seq.concat([a,Seq.zeros(p-n),chs[c]]))}else t.ch=spliceCh(t.ch,p,p,chs);
-  if(!raw){remapCuts(t,off0,x=>x>at+1e-9?x+L:x);const e=p<0?off0-t.off:p>n?n/SR:null,len=tLen(t)/SR;if(e!=null&&e>.001&&e<len-.001&&!(t.cuts||[]).some(x=>Math.abs(x-e)<.002))t.cuts=(t.cuts||[]).concat([e]).sort((x,y)=>x-y)}}/* Lücke bis zur alten Spurgrenze = eigene (leere) Passage */
+  if(!raw){remapCuts(t,off0,x=>x>at+1e-9?x+L:x);const e=p<0?off0-t.off:p>n?n/SR:null,len=tLen(t)/SR;if(e!=null&&e>.001&&e<len-.001&&!(t.cuts||[]).some(x=>Math.abs(x-e)<.002))t.cuts=(t.cuts||[]).concat([e]).sort((x,y)=>x-y);insEdges(t,at,chs[0].length)}}/* Lücke bis zur alten Spurgrenze = eigene (leere) Passage */
+/* Eingefügtes Stück von Leere (digitaler Stille) trennen: Schnitt an den Rändern, wenn direkt davor/dahinter nichts liegt, und an stillen Rändern im Stück selbst (Spur begann erst später).
+   So bleibt die Leere leer und gehört nicht zur Passage. An normalem Audio wird nicht geschnitten. */
+function insEdges(t,at,NL){const n=tLen(t),A=Math.max(0,Math.round((at-t.off)*SR)),B=Math.min(n,A+NL),W=Math.round(.05*SR),H=Math.round(.3*SR),add=[];
+  if(A>=W&&zeroRun(t,A-W,W)>=W)add.push(A);if(B+W<=n&&zeroRun(t,B,W)>=W)add.push(B);
+  const z=zeroRun(t,A,B-A);if(z<B-A){if(z>=H)add.push(A+z);let k=B;const still=(x,y)=>t.ch.every(q=>!q.stats(x,y)||(STmx<=1e-6&&STmn>=-1e-6));for(let st=4096;st>=1;st=st>>2)while(k-st>=A&&still(k-st,k))k-=st;if(B-k>=H)add.push(k)}
+  const c=(t.cuts||[]).slice();for(const q of add){const l=q/SR;if(l>.001&&l<n/SR-.001&&!c.some(x=>Math.abs(x-l)<.002))c.push(l)}t.cuts=c.sort((x,y)=>x-y);cleanCuts(t,[at,at+NL/SR])}
 
 /* ============================== Undo ============================== */
 function snap(){const o={tracks:S.tracks.map(t=>({...t,ch:t.ch.slice(),cuts:(t.cuts||[]).slice(),env:(t.env||[]).map(p=>({...p})),log:(t.log||[]).slice(),clr:(t.clr||[]).map(q=>({...q}))})),sel:{...S.sel}};for(const k of TKEYS)o[k]=S[k].map(x=>({...x}));return o}
@@ -4206,7 +4212,7 @@ async function clipInsert(c,at){if(!editable())return;let T;try{T=await clipAudi
   {const lp={k:'paste',a:at,b:at,len:r4(L)};logOp(have,lp);logOp(set.filter(x=>!have.includes(x)),{...lp,z:1})}
   if(set.length){splitSubsAt(at+1e-5,set);shiftTextIns(at,L,set)}
   T.forEach((k,i)=>{let t=ts[i];const E=k.env||[],cp=k.clr||[];
-    if(!t){t=newTrack({name:k.name,color:k.color,vol:k.vol||0,pan:k.pan||0,off:at,ch:k.ch.slice(),env:E.map(q=>({...q})),cuts:(k.cuts||[]).slice(),clr:cp.map(q=>({...q}))});S.tracks.push(t);ts[i]=t;return}
+    if(!t){t=newTrack({name:k.name,color:k.color,vol:k.vol||0,pan:k.pan||0,off:at,ch:k.ch.slice(),env:E.map(q=>({...q})),cuts:(k.cuts||[]).slice(),clr:cp.map(q=>({...q}))});insEdges(t,at,N);S.tracks.push(t);ts[i]=t;return}
     const had=(t.env||[]).length,vL=had?envDbAt(t,at-t.off-.0005):0,vR=had?envDbAt(t,at-t.off+.0005):0,dA=clrAbs(t),e0=tEnd(t);insertAt(t,at,k.ch.slice());clrFromAbs(t,aIns(dA,at,L,cp));
     if(had||E.length)envPut(t,at,E.length?{v0:E[0].db,v1:E[E.length-1].db,pts:E.slice(1,-1),L}:{v0:0,v1:0,pts:[],L},vL,vR);
     if((k.cuts||[]).length){const n=tLen(t)/SR,o=(t.cuts||[]).slice();for(const x of k.cuts){const v=at-t.off+x;if(v>.002&&v<n-.002&&!o.some(y=>Math.abs(y-v)<.002))o.push(v)}t.cuts=o.sort((x,y)=>x-y)}});
@@ -4268,7 +4274,7 @@ function clipWave(cv,T,len){const w=Math.max(40,cv.clientWidth),NH=17,BH=T.lengt
 async function clipFill(c,row){const x=$('.cx',row);if(!x||x.dataset.f)return;x.dataset.f=1;x.innerHTML=`<div class="sb">${esc(clipSum(c))}</div><div class="wv"><canvas></canvas><i class="ph"></i></div><div class="clTxt"></div><div class="chipsrow tlTop"></div>`;
   const wv=$('.wv',x),tx=$('.clTxt',x);if(!clipText(c,c.tracks,tx,t=>clipPlay(c,t)))tx.remove();
   const act=(ic,l,tip,fn)=>{const b=el('button','ibtn',I[ic]+esc(l));b.title=tip;b.onclick=fn;$('.chipsrow',x).append(b)};
-  act('pen',_t("Umbenennen"),_t("Titel ändern – geht auch mit Doppelklick auf den Titel"),()=>clipRename(c));act('export',_t("Exportieren"),_t("Als kleine .podcast-Datei speichern – zum Sichern oder Weitergeben. Die Datei lässt sich hier wieder importieren oder wie ein Projekt öffnen."),()=>clipExport(c));
+  act('export',_t("Exportieren"),_t("Als kleine .podcast-Datei speichern – zum Sichern oder Weitergeben. Die Datei lässt sich hier wieder importieren oder wie ein Projekt öffnen."),()=>clipExport(c));
   act(c.scope==='g'?'proj1':'projs',c.scope==='g'?_t("Nur dieses Projekt"):_t("Für alle Projekte"),c.scope==='g'?_t("Clip in dieses Projekt verschieben – er liegt dann in der Projektdatei und ist in anderen Projekten nicht mehr da"):_t("Clip auch in anderen Projekten verfügbar machen – er liegt dann in diesem Browser statt in der Projektdatei"),()=>clipScope(c));
   wv.title=_t("Klick: ab hier anhören");wv.onclick=e=>{const r=wv.getBoundingClientRect();clipPlay(c,(e.clientX-r.left)/r.width*c.len)};
   try{const T=await clipAudio(c);if($('canvas',wv)&&wv.isConnected)clipWave($('canvas',wv),T,c.len)}catch(e){wv.innerHTML=`<div class="hint">${esc(e.message)}</div>`}}
@@ -4300,8 +4306,8 @@ function renderClips(force){const box=$('#clList');if(!box)return;const q=($('#c
     const h=el('div','hh');h.append(el('span','lb',esc(lb+' · '+L.length)));
     box.append(h);const g=el('div','cg');box.append(g);
     for(const c of L){const o=CLOPEN.has(c.id),r=el('div','clp'+(o?' open':''));r.dataset.id=c.id;r.style.borderLeftColor=c.tracks[0].color;
-      r.innerHTML=`<div class="cr"><span class="cv">${I.chev}</span><span class="tx"><span class="nm"></span></span><span class="ln"></span><span class="b pl">${I.play}</span><span class="b in">${I.paste}</span><span class="b del">${I.trash}</span></div><div class="cx"></div>`;
-      $('.nm',r).textContent=c.name;$('.ln',r).textContent=c.len<60?nf(c.len,1)+' s':fmtShort(c.len);const[bP,bI,bD]=r.querySelectorAll('.b');
+      r.innerHTML=`<div class="cr"><span class="cv">${I.chev}</span><span class="tx"><span class="nm"></span><span class="b pn">${I.pen}</span></span><span class="ln"></span><span class="b pl">${I.play}</span><span class="b in">${I.paste}</span><span class="b del">${I.trash}</span></div><div class="cx"></div>`;
+      $('.nm',r).textContent=c.name;$('.ln',r).textContent=c.len<60?nf(c.len,1)+' s':fmtShort(c.len);const[bN,bP,bI,bD]=r.querySelectorAll('.b');bN.title=_t("Titel ändern – geht auch mit Doppelklick auf den Titel");bN.onclick=()=>clipRename(c);
       bP.title=_t("Anhören (nochmal klicken = Stopp)");bP.onclick=()=>clipPlay(c);bI.title=_t("An der Abspielposition einfügen – alles dahinter rückt nach hinten. Oder den Clip mit der Maus in die Zeitleiste ziehen.");bI.onclick=()=>clipInsert(c);bD.title=_t("Clip löschen");bD.onclick=()=>clipDelete(c);
       $('.tx',r).title=_t("Klick: Vorschau · Doppelklick: umbenennen · Ziehen: sortieren oder in die Zeitleiste einfügen");r.addEventListener('contextmenu',e=>{if(e.target.tagName==='INPUT')return;e.preventDefault();clipMenu(c,e.clientX,e.clientY)});
       $('.cr',r).addEventListener('pointerdown',e=>clipGrab(e,c,r,g,!q));g.append(r);if(o)clipFill(c,r)}}

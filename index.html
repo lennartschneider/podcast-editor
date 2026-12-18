@@ -361,9 +361,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261218zr"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261218zs"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zr"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zs"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -4663,6 +4663,9 @@ renderTracks();updTransport();updUI();requestAnimationFrame(meterLoop);checkRest
 {let r=null;try{r=sessionStorage.getItem('pe-resume');sessionStorage.removeItem('pe-resume')}catch(e){}if(r)setTimeout(()=>restoreSession(r).catch(e=>console.warn(e)),150);
   /* Link …/demo bzw. ?demo: Beispielprojekt direkt öffnen (Adresse danach wieder aufräumen) */
   if(new URLSearchParams(location.search).has('demo')){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}if(!r)setTimeout(()=>{if(!S.tracks.length)openDemo()},250)}}
+/* Installierte App: Doppelklick auf eine .podcast-Datei im Explorer/Finder (file_handlers im Manifest) – jede Datei bekommt ein eigenes Fenster, Speichern geht zurück in dieselbe Datei */
+async function launchFiles(hs){const h=[...hs||[]].find(x=>x.kind==='file');if(!h)return;try{await openProject(await h.getFile(),h)}catch(e){console.error(e);toast((_t("Öffnen fehlgeschlagen:")+' ')+e.message,5000)}}
+if('launchQueue' in window)launchQueue.setConsumer(p=>{if(p.files&&p.files.length)launchFiles(p.files)});
 </script>
 <script>
 /* installierbar und offline startbar (nur über https oder localhost möglich) */

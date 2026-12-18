@@ -33,6 +33,8 @@ Ein kleiner lokaler Server ist nötig, weil Browser Mikrofon und Gerätewahl nur
 
 Die Online-Version lässt sich in Chrome oder Edge installieren: auf das Installieren-Symbol in der Adressleiste klicken (oder Menü → „Podcast Editor installieren“). Danach startet sie wie ein normales Programm aus dem Startmenü oder der Taskleiste, ohne Adressleiste und mit eigenem Symbol, und die Oberfläche öffnet sich auch ohne Internet. Ein Service Worker hält dafür nur die Programmdateien bereit, deine Aufnahmen berührt er nicht. Neue Versionen kommen beim nächsten Start mit Internet automatisch an.
 
+Die installierte App meldet sich für `.podcast`-Dateien an: Ein Doppelklick öffnet das Projekt direkt im Editor. Beim ersten Mal fragt der Browser nach der Erlaubnis. Öffnet Windows ein anderes Programm: Rechtsklick auf die Datei → „Öffnen mit“ → „Andere App auswählen“ → Podcast Editor → „Immer“.
+
 Für die lokale Version gibt es auf Wunsch eine Desktop-Verknüpfung mit dem Symbol `icon.ico`: Rechtsklick auf `Start.bat` → „Verknüpfung erstellen“, danach in den Eigenschaften unter „Anderes Symbol“ die Datei `icon.ico` wählen.
 
 ## Browser

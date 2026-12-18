@@ -188,7 +188,10 @@ body.trkdrag,body.trkdrag *{cursor:grabbing!important;user-select:none}
 body.sideoff #main{grid-template-columns:minmax(0,1fr) 0}
 body.sideoff #side{display:none}
 #sideRz{position:absolute;top:0;bottom:0;right:calc(var(--sw) - 3px);width:7px;cursor:col-resize;z-index:15}#sideRz::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:1px;background:transparent;transition:background .12s}#sideRz:hover::after,#sideRz.on::after{background:#5b8def;width:2px}body.sideoff #sideRz{display:none}
-#bSide.on{background:#26262a;color:#fff}
+#bSide.on,#bHeads.on{background:#26262a;color:#fff}
+/* Spurleiste links eingeklappt: schmaler Streifen in Spurfarbe (weiter zum Markieren, Verschieben und für das Kontextmenü), Name klein in der Welle */
+body.headoff{--hw:14px}body.headoff .th{padding:0;background:var(--tc);opacity:.45;border-right:1px solid var(--bg)}body.headoff .trk.sel .th,body.headoff .th:hover{background:var(--tc);opacity:.9}body.headoff .trk.silent .th{background:#4a4a52}body.headoff .th>*,body.headoff #rulerHead>*,body.headoff .tlh>:not(i){display:none!important}body.headoff #rulerHead{padding:0}body.headoff .tlh{padding:0!important;justify-content:center}body.headoff .tlh i{margin:0}
+body.headoff .tw::after{content:attr(data-nm);position:absolute;left:6px;top:17px;max-width:calc(100% - 12px);box-sizing:border-box;padding:1px 7px;border-radius:6px;background:#0f0f10cc;color:#cfcfd6;font-size:11px;line-height:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}body.headoff .trk.silent .tw::after{color:#7a7a82}
 /* Wenig Platz: Seitenleiste liegt deckend über Spuren und Zeitleiste (sonst schauen die Spurköpfe durch), auf dem Smartphone über die ganze Breite */
 @media (max-width:760px){#main,body.sideoff #main{grid-template-columns:minmax(0,1fr)}#side{position:absolute;top:0;right:0;bottom:0;width:min(340px,100%);box-sizing:border-box;z-index:31;background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 32px #000a}#sideRz{display:none}}
 /* Smartphone zeigt eher die Idee: oben nur Importieren, Öffnen, Titel, Rückgängig (sobald es etwas gibt), Sprache und Seitenleiste */
@@ -358,9 +361,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261218zn"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261218zp"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zn"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zp"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -382,6 +385,7 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
     <button id="bHelp" class="ib" data-i="help" title="Tastenkürzel (?)"></button>
     <button id="bExport" class="ib" data-i="export" title="Exportieren (Strg+E)" disabled>Export</button>
     <select id="selLang" aria-label="Sprache" title="Sprache der Oberfläche – wird auf diesem Gerät gemerkt. Beim Wechsel lädt der Editor kurz neu, deine Spuren bleiben erhalten."></select>
+    <button id="bHeads" class="ib on" data-i="sideL" title="Spurleiste links ein-/ausklappen (Shift+Tab). Ausgeklappt siehst du Name, Lautstärke und Stumm-Knopf jeder Spur, eingeklappt bleibt mehr Platz für die Wellenform. Empfehlung: zum Schneiden auf kleinen Bildschirmen einklappen."></button>
     <button id="bSide" class="ib on" data-i="side" title="Seitenleiste ein-/ausklappen (Tab)"></button>
   </div>
   <div id="main">
@@ -508,7 +512,7 @@ function i18nDom(root,collect){if(!I18N&&!collect)return;const INL=/^(B|I|EM|STR
   walk(root)}
 i18nDom(document.body);
 /* Sprachwahl oben rechts: auf diesem Gerät merken, Sitzung sichern, neu laden und die Sitzung wiederherstellen */
-{const sl=document.getElementById('selLang');for(const[c,n]of LANGS){const o=document.createElement('option');o.value=c;o.textContent=n;sl.append(o)}sl.value=LANG;
+{const sl=document.getElementById('selLang');for(const[c,n]of LANGS){const o=document.createElement('option');o.value=c;o.textContent=n;o.dataset.n=n;sl.append(o)}/* Smartphone: nur Kürzel, spart Platz */{const q=matchMedia('(max-width:520px)'),f=()=>{for(const o of sl.options)o.textContent=q.matches?o.value.toUpperCase():o.dataset.n};f();q.addEventListener('change',f)}sl.value=LANG;
   sl.addEventListener('change',async()=>{const v=sl.value;if(v===LANG)return;if(R.on||R.starting||S.busy){sl.value=LANG;toast(_t("Erst die Aufnahme bzw. die laufende Berechnung beenden"));return}
     try{localStorage.setItem('pe-lang',v)}catch(e){}
     try{if(S.tracks.length){clearTimeout(saveT);await saveSessionNow();if(S.sid)sessionStorage.setItem('pe-resume',S.sid)}}catch(e){console.warn(e)}
@@ -545,6 +549,7 @@ const I={
  save:SV('<path d="M3 2.5h8.2L13.5 4.8V13c0 .3-.2.5-.5.5H3c-.3 0-.5-.2-.5-.5V3c0-.3.2-.5.5-.5z"/><path d="M5 2.5v3.5h5V2.5M5 13.5V9.5h6v4"/>'),
  autobk:SV('<path d="M2.9 8.6A5.2 5.2 0 1 0 4.4 4.2"/><path d="M2.4 2.4v2.8h2.8"/><path d="M8 5.3V8l1.9 1.3"/>'),
  search:SV('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>'),
+ sideL:SV('<rect x="2" y="2.5" width="12" height="11" rx="1.8"/><path d="M6 2.5v11"/>'),
  side:SV('<rect x="2" y="2.5" width="12" height="11" rx="1.8"/><path d="M10 2.5v11"/>'),
  chev:'<svg class="chev" width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>',
  envi:SV('<path d="M1.5 11.5C4.5 11.5 5 4.5 8 4.5s3.5 7 6.5 7"/><circle cx="8" cy="4.5" r="1.8" fill="currentColor" stroke="none"/>')/* weiche Kurve mit Griff */,
@@ -759,7 +764,7 @@ function stats(a,p,i0,i1){if(i1<=i0)return false;const span=i1-i0;
   let mn=Infinity,mx=-Infinity,s=0;for(let b=b0;b<b1;b++){if(o.mn[b]<mn)mn=o.mn[b];if(o.mx[b]>mx)mx=o.mx[b];s+=o.ms[b]}STmn=mn;STmx=mx;STms=s/(b1-b0);return true}
 
 /* ============================== Ansicht ============================== */
-const HW=214;
+let HW=214;/* Breite der Spurleiste links; ausgeblendet bleibt ein schmaler Farbstreifen (toggleHeads) */
 const waveW=()=>Math.max(50,$('#tracks').clientWidth-HW);
 const timeToX=t=>(t-S.view.t0)*S.view.pps, xToTime=x=>S.view.t0+x/S.view.pps;
 function clampView(){const w=waveW(),dur=Math.max(projDur(),1);S.view.pps=clamp(S.view.pps,w/(Math.max(dur,5)*1.5),SR*12);const vis=w/S.view.pps;S.view.t0=clamp(S.view.t0,0,Math.max(0,dur-vis*.5))}
@@ -884,7 +889,7 @@ function renderTracks(){const box=$('#tracks');box.innerHTML='';ROWS.clear();
     ROWS.set(t.id,r);box.append(row)}
   box.append(el('div','tfill'));
   $('#welcome').style.display=S.tracks.length?'none':'flex';if(!S.tracks.length)renderRecent();updRows();invalidate()}
-function updRows(){for(const t of S.tracks){const r=ROWS.get(t.id);if(!r)continue;const c=r.row.classList;c.toggle('sel',!!t.sel);c.toggle('focus',S.focus===t.id);c.toggle('small',t.h<108);c.toggle('tiny',t.h<72);c.toggle('rec',!!t.rec);c.toggle('silent',!audible(t));
+function updRows(){for(const t of S.tracks){const r=ROWS.get(t.id);if(!r)continue;const c=r.row.classList;c.toggle('sel',!!t.sel);c.toggle('focus',S.focus===t.id);c.toggle('small',t.h<108);c.toggle('tiny',t.h<72);c.toggle('rec',!!t.rec);c.toggle('silent',!audible(t));r.cv.parentElement.dataset.nm=t.name;
   const imp=!t.mute&&!t.solo&&S.tracks.some(x=>x.solo);r.mu.classList.toggle('on',t.mute);r.mu.classList.toggle('implied',imp);r.mu.title=imp?_t("Stumm, weil eine andere Spur auf Solo steht – Klick: diese Spur trotzdem hörbar machen"):_t("Stumm (M)");r.so.classList.toggle('on',t.solo);if(r.lk){r.lk.classList.toggle('on',!!t.lock);c.toggle('locked',!!t.lock)}r.vo.textContent=(t.vol>0?'+':'')+nf(t.vol,1)+' dB';r.po.textContent=Math.abs(t.pan)<.001?_t("Mitte"):(t.pan<0?'L ':'R ')+Math.round(Math.abs(t.pan)*100);
   r.info.textContent=(t.ch.length>1?_t("Stereo"):_t("Mono"))+' · '+fmtShort(tLen(t)/SR);updLufs(t,r)}}
 /* Normalisieren-Knopf im Spurkopf: ganze Spur auf Podcast-Lautheit (Stereo −16, Mono −19 LUFS), Spitzen weich begrenzt */
@@ -932,7 +937,7 @@ function equalHeights(t){const h=t.h;for(const x of S.tracks){x.h=h;const r=ROWS
 function resizeTrack(t,row,e){e.preventDefault();e.stopPropagation();const sy=e.clientY,sh=t.h,tg=e.currentTarget;tg.setPointerCapture(e.pointerId);
   const mv=ev=>{t.h=clamp(sh+ev.clientY-sy,48,480);row.style.height=t.h+'px';updRows();invalidate()};
   const up=()=>{tg.removeEventListener('pointermove',mv);tg.removeEventListener('pointerup',up);lsSet('th',t.h);scheduleSave()};tg.addEventListener('pointermove',mv);tg.addEventListener('pointerup',up)}
-function rename(t){const r=ROWS.get(t.id);if(!r)return;const inp=el('input','rn');inp.type='text';inp.value=t.name;r.nm.replaceWith(inp);inp.focus();inp.select();let done=false;
+function rename(t){if(document.body.classList.contains('headoff'))toggleHeads(true,true);const r=ROWS.get(t.id);if(!r)return;const inp=el('input','rn');inp.type='text';inp.value=t.name;r.nm.replaceWith(inp);inp.focus();inp.select();let done=false;
   const fin=ok=>{if(done)return;done=true;if(ok&&inp.value.trim())t.name=inp.value.trim();inp.replaceWith(r.nm);r.nm.textContent=t.name;scheduleSave()};
   inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true);inp.onpointerdown=e=>e.stopPropagation()}
 
@@ -4379,7 +4384,7 @@ function showHelp(){const isK=x=>x.length<=14&&!/ /.test(x.replace(/ \+ /g,'+'))
   <h5>${_t("Wiedergabe &amp; Aufnahme")}</h5>${row(_t("Abspielen / Stopp"),_t("Leertaste"))}${row(_t("Auswahl in Schleife"),_t("Shift+Leertaste"))}${row(_t("Pause / Fortsetzen"),'P')}${row(_t("Aufnahme starten / beenden"),'R')}${row(_t("Aufnahme beenden"),_t("Leertaste / Esc"))}${row(_t("Schleife an/aus"),'L')}${row(_t("Zum Anfang / Ende"),_t("Pos1"),_t("Ende"))}${row(_t("Cursor ±1 s (Strg: ±10 s)"),'←','→')}${row(_t("Auswahl erweitern"),'Shift+←','Shift+→')}${row(_t("Spur wechseln (Shift: mehrere)"),'↑','↓')}${row(_t("Stopp / Auswahl aufheben"),'Esc')}
   <h5>${_t("Bearbeiten")}</h5>${row(_t("Rückgängig / Wiederholen"),_t("Strg+Z"),_t("Strg+Y"))}${row(_t("Ausschneiden / Kopieren / Einfügen"),_t("Strg+X"),_t("Strg+C"),_t("Strg+V"))}${row(_t("Auswahl als Clip speichern"),'C')}${row(_t("Löschen"),_t("Entf"))}${row(_t("Stumm schalten (Länge bleibt)"),_t("Strg+L"))}${row(_t("Zuschneiden (Rest weg)"),_t("Strg+K"))}${row(_t("Als neue Spur"),_t("Strg+D"))}${row(_t("Alles auswählen"),_t("Strg+A"))}${row(_t("Stumm / Solo"),'M','S')}${row(_t("Letzten Effekt wiederholen"),_t("Strg+R"))}${row(_t("Suchen und ersetzen"),_t("Strg+H"))}${row(_t("Spuren synchron (Sync)"),'Y')}${row(_t("Neue leere Spur"),'N')}
   <h5>${_t("Schnitt &amp; Hüllkurve")}</h5>${row(_t("Schnitt (bei Auswahl: an beiden Rändern)"),'I',_t("Strg+I"))}${row(_t("Passage verschieben (alte Stelle bleibt leer, Platz nur bei Überlappung)"),_t("Markieren, dann ziehen"))}${row(_t("Mehrere Passagen auswählen (auch in verschiedenen Spuren) – dann gemeinsam ziehen, löschen, stumm schalten, einfärben"),_t("Shift+Klick auf die Leiste oben"))}${row(_t("Schnitte im markierten Bereich entfernen (mit Sync in allen Spuren) · mit Nachbar-Passage zusammenführen"),_t("Rechtsklick"))}${row(_t("Untertitel mit Audiospuren verbinden (Standard: je Sprecher)"),_t("Kettensymbol in der Untertitelspur"))}${row(_t("Ohne Magnet platzieren"),_t("Shift beim Ziehen"))}${row(_t("Passage ausblenden (zurückholbar über die gelbe Markierung)"),_t("Strg+Shift+X"))}${row(_t("Magnet an Schnitten anderer Spuren (blaue Linie)"),_t("Cursor, Auswahl, Schnitte und Passagen rasten ein"))}${row(_t("Passage in andere Spur / neue Spur"),_t("Auf andere Spur bzw. unter die letzte ziehen (ohne Sync)"))}${row(_t("Schnitt verschieben"),_t("Weiße Linie ziehen"))}${row(_t("Schnitt entfernen"),_t("Doppelklick auf die Linie"))}${row(_t("Hüllkurven-Modus / zurücksetzen (mit Markierung nur dort)"),'H','Shift+H')}${row(_t("Punkt setzen / Linienstück verschieben"),_t("Klick auf die Linie / Linie ziehen"))}${row(_t("Punkt nur waagerecht oder nur senkrecht ziehen (je nach Richtung)"),_t("Shift beim Ziehen halten"))}${row(_t("Rastet an 0 dB ein – ohne Magnet ziehen"),_t("Strg beim Ziehen halten"))}${row(_t("Punkt löschen"),_t("Doppelklick"),_t("Alt+Klick"))}${row(_t("Mehrere Punkte auswählen"),_t("Neben der Linie ziehen (Rechteck)"),_t("Shift: dazu"))}${row(_t("Ausgewählte Punkte verschieben / löschen"),_t("Ziehen"),_t("Entf"))}${row(_t("Alle Punkte der Spur auswählen"),_t("Strg+A (im Hüllkurven-Modus)"))}${row(_t("Ganze Auswahl lauter/leiser"),_t("In Auswahl hoch/runter ziehen"))}
-  <h5>${_t("Projekt")}</h5>${row(_t("Projekt speichern / unter …"),_t("Strg+S"),_t("Strg+Shift+S"))}${row(_t("Seitenleiste ein/aus"),'Tab')}
+  <h5>${_t("Projekt")}</h5>${row(_t("Projekt speichern / unter …"),_t("Strg+S"),_t("Strg+Shift+S"))}${row(_t("Seitenleiste ein/aus"),'Tab')}${row(_t("Spurleiste links ein/aus"),'Shift+Tab')}
   <h5>${_t("Kapitel, Kommentare, Untertitel")}</h5>${row(_t("Kapitel an Abspielposition (auch beim Abspielen)"),'B')}${row(_t("Vorheriges / nächstes Kapitel"),',','.')}${row(_t("Kommentar (Auswahl oder am Cursor)"),'K')}${row(_t("Untertitel (beim Abspielen: 1× Start, 2× Ende)"),'T')}${row(_t("Ausgewählten Text löschen"),_t("Entf"))}${row(_t("Im Transkript markierten Text ausblenden"),_t("Entf"))}${row(_t("Im Transkript markierten Text löschen"),_t("Shift+Entf"))}${row(_t("In Textspur: Bereich anlegen / bearbeiten"),_t("Ziehen"),_t("Doppelklick"))}${row(_t("Textspur höher ziehen (mehrzeilig)"),_t("Unterkante ziehen"))}${row(_t("In Textspur suchen"),_t("Lupe"))}
   <h5>${_t("Ansicht &amp; Datei")}</h5>${row(_t("Vergrößern / Verkleinern"),'+','−')}${row(_t("Alles einpassen"),'F')}${row(_t("Auf Auswahl zoomen"),'Z')}${row(_t("Importieren / Exportieren"),_t("Strg+O"),_t("Strg+E"))}${row(_t("Diese Hilfe"),'?')}
   <h5>${_t("Maus")}</h5>${row(_t("Cursor setzen"),_t("Klick"))}${row(_t("Bereich (über mehrere Spuren)"),_t("Ziehen"))}${row(_t("Auswahl erweitern"),_t("Shift+Klick"))}${row(_t("Auswahlkante anpassen"),_t("Kante ziehen"))}${row(_t("Passage zwischen zwei Schnitten markieren (ohne Schnitte: ganze Spur)"),_t("Doppelklick"))}${row(_t("Spur zeitlich verschieben"),_t("Alt+Ziehen"))}${row(_t("Play / Pause"),_t("Mausrad-Klick"))}${row(_t("Löschen"),_t("Daumentaste vorne"))}${row(_t("Auswahl stumm (ohne Auswahl: Spur stumm)"),_t("Daumentaste hinten"))}${row(_t("Ansicht verschieben"),_t("Mausrad gedrückt ziehen"))}${row(_t("Spuren scrollen"),_t("Mausrad"))}${row(_t("Horizontal scrollen"),_t("Shift+Rad"))}${row(_t("Zoom an Mausposition"),_t("Strg+Rad"))}${row(_t("Kontextmenü"),_t("Rechtsklick"))}${row(_t("Position / ab hier abspielen"),_t("Klick / Doppelklick Zeitleiste"))}${row(_t("Spur hinzufügen zur Auswahl"),_t("Strg+Klick"))}${row(_t("Umbenennen / Regler zurücksetzen"),_t("Doppelklick"))}${row(_t("Nur diese Spur solo"),_t("Strg+Klick auf S"))}${row(_t("Spurhöhe ändern"),_t("Unterkante ziehen"))}
@@ -4516,7 +4521,7 @@ document.addEventListener('keydown',e=>{const tg=e.target instanceof Element?e.t
     case '+':case '=':return run(()=>zoomAt(1.6));case '-':return run(()=>zoomAt(1/1.6));case '?':case 'F1':return run(showHelp)}
   if(!c&&!e.altKey)switch(K){case 'p':return run(togglePause);case 'r':return run(toggleRec);case 'm':return run(()=>toggleMS('mute'));case 's':return run(()=>toggleMS('solo'));
     case 'f':return run(fit);case 'z':return run(zoomSel);case 'l':return run(()=>{S.loop=!S.loop;updTransport();toast(S.loop?_t("Schleife an"):_t("Schleife aus"))});case 'y':return run(toggleSync);case 'n':return run(addTrack);
-    case 'i':return run(opSplit);case 'h':return run(()=>sh?envReset(true):toggleEnv());case 'Tab':return run(()=>toggleSide());
+    case 'i':return run(opSplit);case 'h':return run(()=>sh?envReset(true):toggleEnv());case 'Tab':return run(()=>sh?toggleHeads():toggleSide());
     case 'b':return run(()=>quickAdd('marks'));case 'c':return run(()=>openClipDlg(trHasSel()));case 'k':return run(()=>quickAdd('notes'));case 't':return run(subKey)}});
 document.addEventListener('mouseup',e=>{const b=e.target.closest?.('button');if(b)setTimeout(()=>b.blur(),0)});
 /* Maustasten: Daumen vorne = Löschen · Daumen hinten = Auswahl stumm (Stille) · Mausrad-Klick = Play/Pause */
@@ -4586,8 +4591,12 @@ navigator.mediaDevices?.addEventListener?.('devicechange',async()=>{await refres
 /* Seitenleiste & einklappbare Abschnitte */
 function toggleSide(force){const off=force!=null?!force:!document.body.classList.contains('sideoff');document.body.classList.toggle('sideoff',off);$('#bSide').classList.toggle('on',!off);lsSet('sideoff',off);clampView();invalidate()}
 $('#bSide').onclick=()=>toggleSide();
+/* Spurleiste links: war vorher das ganze Projekt zu sehen, bleibt es das auch danach */
+function toggleHeads(force,keep){const off=force!=null?!force:!document.body.classList.contains('headoff'),all=S.tracks.length&&S.view.t0<.01&&waveW()/S.view.pps>=projDur();document.body.classList.toggle('headoff',off);HW=off?14:214;$('#bHeads').classList.toggle('on',!off);if(!keep)lsSet('headoff',off);if(all)fit();else{clampView();invalidate()}}
+$('#bHeads').onclick=()=>toggleHeads();
 /* Start: auf Handys/sehr schmalen Fenstern Seitenleiste zu (ohne die gespeicherte Einstellung zu ändern), sonst wie zuletzt */
 if(Math.min(screen.width||innerWidth,screen.height||innerHeight)<700||innerWidth<760){document.body.classList.add('sideoff');$('#bSide').classList.remove('on')}else if(lsGet('sideoff',false))toggleSide(false);
+if(innerWidth<=520||Math.min(screen.width||innerWidth,screen.height||innerHeight)<=520)toggleHeads(false,true);/* Smartphone, auch quer */else if(lsGet('headoff',false))toggleHeads(false,true);
 (()=>{const col=lsGet('seccol',{});$$('#side .sec').forEach(sec=>{const h=$('h4',sec),k=h.firstChild.textContent.trim();sec.dataset.k=k;h.insertAdjacentHTML('afterbegin',I.chev);h.insertAdjacentHTML('afterbegin','<span class="grip">'+I.grip+'</span>');if(k in col)sec.classList.toggle('col',!!col[k]);
   h.title=_t("Klick: ein-/ausklappen · Ziehen: Reihenfolge ändern");h.addEventListener('click',e=>{if(h.dataset.dragged){delete h.dataset.dragged;return}if(e.target.closest('kbd,button'))return;sec.classList.toggle('col');col[k]=sec.classList.contains('col');lsSet('seccol',col)})})})();
 /* Reihenfolge der Abschnitte: gespeichert in „secorder“; per Ziehen an der Überschrift änderbar. Neue Abschnitte (spätere Versionen) landen an ihrer Standardstelle. */

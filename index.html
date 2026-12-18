@@ -189,6 +189,10 @@ body.sideoff #main{grid-template-columns:minmax(0,1fr) 0}
 body.sideoff #side{display:none}
 #sideRz{position:absolute;top:0;bottom:0;right:calc(var(--sw) - 3px);width:7px;cursor:col-resize;z-index:15}#sideRz::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:1px;background:transparent;transition:background .12s}#sideRz:hover::after,#sideRz.on::after{background:#5b8def;width:2px}body.sideoff #sideRz{display:none}
 #bSide.on{background:#26262a;color:#fff}
+/* Wenig Platz: Seitenleiste liegt deckend über Spuren und Zeitleiste (sonst schauen die Spurköpfe durch), auf dem Smartphone über die ganze Breite */
+@media (max-width:760px){#main,body.sideoff #main{grid-template-columns:minmax(0,1fr)}#side{position:absolute;top:0;right:0;bottom:0;width:min(340px,100%);box-sizing:border-box;z-index:31;background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 32px #000a}#sideRz{display:none}}
+/* Smartphone zeigt eher die Idee: oben nur Importieren, Öffnen, Titel, Rückgängig (sobald es etwas gibt), Sprache und Seitenleiste */
+@media (max-width:520px){#side{width:100%;border-left:0;box-shadow:none}#top{flex-wrap:nowrap}#top .vs,#bNew,#bSave,#bAuto,#bEnv,#bSync,#bRedo,#bHelp,#bExport,#bUndo:disabled,#pname .pdir{display:none!important}#pname{flex:1 1 0;max-width:none}#top .sp{display:none}#top .ib,#selLang{flex:none}}
 #side .sec h4{cursor:pointer;user-select:none;position:relative;margin:-5px -8px 6px;padding:5px 8px;min-height:28px;box-sizing:border-box;border-radius:8px;transition:background .12s,color .12s}
 #side .sec h4:hover{color:#e4e4e7}
 .sec h4 .chev{transition:transform .12s;flex:none;margin-left:-3px}
@@ -354,9 +358,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261218zm"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261218zn"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zm"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zn"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>

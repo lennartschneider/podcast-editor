@@ -1811,7 +1811,6 @@ window.I18N={
 "Weitere Modelldateien": "Otros archivos de modelo",
 "Diese Dateien stammen aus einer früheren Version des Editors oder von einem anderen Modell und werden nicht mehr genutzt.": "Estos archivos proceden de una versión anterior del editor o de otro modelo y ya no se usan.",
 "Entfernen, um Platz zu sparen.": "Elimínalos para ahorrar espacio.",
-"Nicht mehr genutzt · {0}": "Ya no se usa · {0}",
 "Automatisch sichern": "Copia de seguridad automática",
 "Sichern": "Guardar copia",
 "1 Passage": "1 pasaje",
@@ -1924,5 +1923,10 @@ window.I18N={
 "Speicherordner „{0}“ für Clips, die für alle Projekte gelten. Klick: abgleichen, anderen Ordner wählen oder Kopie beenden": "Carpeta «{0}» para los clips de todos los proyectos. Clic: sincronizar, elegir otra carpeta o dejar de copiar",
 "Einen Speicherordner für Clips kann nur Chrome oder Edge verwenden. Hier sicherst du Clips über „Exportieren“ als Datei.": "Solo Chrome o Edge pueden usar una carpeta para los clips. Aquí puedes guardarlos como archivo con «Exportar».",
 "Spurleiste links ein-/ausklappen (Shift+Tab). Ausgeklappt siehst du Name, Lautstärke und Stumm-Knopf jeder Spur, eingeklappt bleibt mehr Platz für die Wellenform. Empfehlung: zum Schneiden auf kleinen Bildschirmen einklappen.": "Desplegar/plegar el panel de pistas de la izquierda (Shift+Tab). Desplegado muestra el nombre, el volumen y el botón de silencio de cada pista; plegado deja más espacio para la forma de onda. Recomendación: plegarlo para editar en pantallas pequeñas.",
-"Spurleiste links ein/aus": "Mostrar/ocultar panel de pistas izquierdo"
+"Spurleiste links ein/aus": "Mostrar/ocultar panel de pistas izquierdo",
+"{0} – alte Version": "{0}: versión antigua",
+"Frühere Version ohne Wortzeiten. Der Editor nutzt nur noch die neue Version, weil das Schneiden im Transkript genaue Wortzeiten braucht.": "Versión anterior sin tiempos por palabra. El editor ya solo usa la versión nueva, porque cortar en la transcripción requiere tiempos exactos por palabra.",
+"Nicht mehr genutzt, kann weg · {0}": "Ya no se usa, se puede eliminar · {0}",
+"Neue Version nötig · Download ca. {0}": "Se necesita la versión nueva · descarga aprox. {0}",
+"Auf diesem Gerät liegt nur die alte Version ohne Wortzeiten. Die neue wird beim nächsten Transkribieren geladen oder hier über den Pfeil.": "En este dispositivo solo está la versión antigua sin tiempos por palabra. La nueva se descarga la próxima vez que transcribas o aquí con la flecha."
 };

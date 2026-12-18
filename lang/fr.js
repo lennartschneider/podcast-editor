@@ -1808,7 +1808,6 @@ window.I18N={
 "Weitere Modelldateien": "Autres fichiers de modèle",
 "Diese Dateien stammen aus einer früheren Version des Editors oder von einem anderen Modell und werden nicht mehr genutzt.": "Ces fichiers proviennent d’une version antérieure de l’éditeur ou d’un autre modèle et ne sont plus utilisés.",
 "Entfernen, um Platz zu sparen.": "Supprimez-les pour gagner de la place.",
-"Nicht mehr genutzt · {0}": "Plus utilisé · {0}",
 "Automatisch sichern": "Sauvegarde automatique",
 "Sichern": "Sauvegarder",
 "1 Passage": "1 passage",
@@ -1921,5 +1920,10 @@ window.I18N={
 "Speicherordner „{0}“ für Clips, die für alle Projekte gelten. Klick: abgleichen, anderen Ordner wählen oder Kopie beenden": "Dossier « {0} » pour les clips de tous les projets. Clic : synchroniser, choisir un autre dossier ou arrêter la copie",
 "Einen Speicherordner für Clips kann nur Chrome oder Edge verwenden. Hier sicherst du Clips über „Exportieren“ als Datei.": "Seuls Chrome et Edge peuvent utiliser un dossier pour les clips. Ici, enregistrez-les comme fichiers avec « Exporter ».",
 "Spurleiste links ein-/ausklappen (Shift+Tab). Ausgeklappt siehst du Name, Lautstärke und Stumm-Knopf jeder Spur, eingeklappt bleibt mehr Platz für die Wellenform. Empfehlung: zum Schneiden auf kleinen Bildschirmen einklappen.": "Déplier/replier le panneau des pistes à gauche (Shift+Tab). Déplié, il affiche le nom, le volume et le bouton muet de chaque piste ; replié, il laisse plus de place à la forme d’onde. Recommandation : le replier pour monter sur un petit écran.",
-"Spurleiste links ein/aus": "Afficher/masquer le panneau des pistes à gauche"
+"Spurleiste links ein/aus": "Afficher/masquer le panneau des pistes à gauche",
+"{0} – alte Version": "{0} – ancienne version",
+"Frühere Version ohne Wortzeiten. Der Editor nutzt nur noch die neue Version, weil das Schneiden im Transkript genaue Wortzeiten braucht.": "Version antérieure sans minutage des mots. L’éditeur n’utilise plus que la nouvelle version, car la coupe dans la transcription exige un minutage précis des mots.",
+"Nicht mehr genutzt, kann weg · {0}": "Plus utilisé, peut être supprimé · {0}",
+"Neue Version nötig · Download ca. {0}": "Nouvelle version requise · téléchargement env. {0}",
+"Auf diesem Gerät liegt nur die alte Version ohne Wortzeiten. Die neue wird beim nächsten Transkribieren geladen oder hier über den Pfeil.": "Seule l’ancienne version sans minutage des mots se trouve sur cet appareil. La nouvelle est téléchargée à la prochaine transcription ou ici avec la flèche."
 };

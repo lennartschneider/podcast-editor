@@ -1799,7 +1799,6 @@ window.I18N={
 "Weitere Modelldateien": "Other model files",
 "Diese Dateien stammen aus einer früheren Version des Editors oder von einem anderen Modell und werden nicht mehr genutzt.": "These files come from an earlier version of the editor or from another model and are no longer used.",
 "Entfernen, um Platz zu sparen.": "Remove to save space.",
-"Nicht mehr genutzt · {0}": "No longer used · {0}",
 "Automatisch sichern": "Automatic backup",
 "Sichern": "Back up",
 "1 Passage": "1 passage",
@@ -1912,5 +1911,10 @@ window.I18N={
 "Speicherordner „{0}“ für Clips, die für alle Projekte gelten. Klick: abgleichen, anderen Ordner wählen oder Kopie beenden": "Storage folder “{0}” for clips that apply to all projects. Click: sync, choose another folder or stop copying",
 "Einen Speicherordner für Clips kann nur Chrome oder Edge verwenden. Hier sicherst du Clips über „Exportieren“ als Datei.": "Only Chrome or Edge can use a storage folder for clips. Here, save clips as files with “Export”.",
 "Spurleiste links ein-/ausklappen (Shift+Tab). Ausgeklappt siehst du Name, Lautstärke und Stumm-Knopf jeder Spur, eingeklappt bleibt mehr Platz für die Wellenform. Empfehlung: zum Schneiden auf kleinen Bildschirmen einklappen.": "Expand/collapse the track panel on the left (Shift+Tab). Expanded, it shows each track’s name, volume and mute button; collapsed, there is more room for the waveform. Recommendation: collapse it for editing on small screens.",
-"Spurleiste links ein/aus": "Show/hide left track panel"
+"Spurleiste links ein/aus": "Show/hide left track panel",
+"{0} – alte Version": "{0} – old version",
+"Frühere Version ohne Wortzeiten. Der Editor nutzt nur noch die neue Version, weil das Schneiden im Transkript genaue Wortzeiten braucht.": "Earlier version without word timings. The editor now only uses the new version, because cutting in the transcript needs exact word timings.",
+"Nicht mehr genutzt, kann weg · {0}": "No longer used, safe to remove · {0}",
+"Neue Version nötig · Download ca. {0}": "New version needed · download approx. {0}",
+"Auf diesem Gerät liegt nur die alte Version ohne Wortzeiten. Die neue wird beim nächsten Transkribieren geladen oder hier über den Pfeil.": "This device only has the old version without word timings. The new one is downloaded the next time you transcribe, or here via the arrow."
 };

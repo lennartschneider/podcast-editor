@@ -95,7 +95,7 @@ body #toast{bottom:calc(var(--botH,72px) + 18px)}body #trsBar{bottom:calc(var(--
 .mk.sel input{box-shadow:inset 0 0 0 1px #f5b94288}
 .mk .x{padding:2px 5px;color:#55555c;display:flex}
 .mk .x:hover{color:#ff7b7b;background:#2a1717}
-.tlTop{margin:0 0 8px}.tlTop .ibtn{display:inline-flex;align-items:center;gap:6px}.tlTop .ibtn .ic{width:14px;height:14px;color:#8b8b93}.tlTop:empty{display:none}#side .sec h4 .hb{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-3px 0 -3px 2px;padding:0;border-radius:999px;background:none;border:0;color:#8b8b93;cursor:pointer;flex:none}#side .sec h4 .hb:hover{background:#ffffff14;color:#e4e4e7}#side .sec h4 .hb .ic{width:15px;height:15px}#side .sec h4 .hb.vis.on{color:#8ab4ff}#side .sec h4 .hb.vis.on:hover{background:#5b8def26}#side .sec h4 .r+.hb{margin-left:8px}#side .sec h4:not(:has(.r)) .hb:first-of-type{margin-left:auto}.tlTop .lvis{display:inline-flex;align-items:center;gap:5px}.tlTop .lvis .ic{width:13px;height:13px}.tlTop .lvis:not(.on){color:#74747c}
+.tlTop{margin:0 0 8px}.tlTop .ibtn{display:inline-flex;align-items:center;gap:6px}.tlTop .ibtn .ic{width:14px;height:14px;color:#8b8b93}.tlTop:empty{display:none}#side .sec h4 .hb{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-3px 0 -3px 2px;padding:0;border-radius:999px;background:none;border:0;color:#8b8b93;cursor:pointer;flex:none}#side .sec h4 .hb:hover{background:#ffffff14;color:#e4e4e7}#side .sec h4 .hb .ic{width:15px;height:15px}#side .sec h4 .hb.vis.on{color:#8ab4ff}#side .sec h4 .hb.vis.on:hover{background:#5b8def26}#side .sec h4 .r.n{margin-left:2px;white-space:nowrap}#side .sec h4 .r+.hb{margin-left:8px}#side .sec h4 .r.n+.hb{margin-left:auto}#side .sec h4:not(:has(.r)) .hb:first-of-type{margin-left:auto}.tlTop .lvis{display:inline-flex;align-items:center;gap:5px}.tlTop .lvis .ic{width:13px;height:13px}.tlTop .lvis:not(.on){color:#74747c}
 #markList,#noteList{display:flex;flex-direction:column;gap:1px;max-height:300px;overflow:auto}
 .mk.nt .tm{color:#8ab4ff;background:#1c2a3f}.mk.nt .tm:hover{background:#24365a}.mk.nt.cur .tm{background:#8ab4ff;color:#111}.mk.nt.sel input{box-shadow:inset 0 0 0 1px #8ab4ff88}
 .mk .tm .d{opacity:.65;margin-left:4px}.tlHint:empty{display:none}
@@ -361,9 +361,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261218zz"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261219b"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zz"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261219b"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -423,18 +423,18 @@ body.cutdrag,body.cutdrag *{cursor:col-resize!important}
     <div id="sideRz"></div><aside id="side">
       <div class="sec"><h4>Auswahl</h4><div class="selg" id="selInfo"></div></div>
       <div class="sec"><h4>Bearbeiten</h4><div id="editChips"></div></div>
-      <div class="sec" id="secHid" style="display:none"><h4>Ausgeblendete Passagen <span class="r" id="hidCount"></span></h4><div id="hidList"></div></div>
-      <div class="sec" id="secCl"><h4>Clips <span class="r"><span id="clCount"></span> <kbd>C</kbd></span></h4>
+      <div class="sec" id="secHid" style="display:none"><h4>Ausgeblendete Passagen <span class="r n" id="hidCount"></span></h4><div id="hidList"></div></div>
+      <div class="sec" id="secCl"><h4>Clips <span class="r n" id="clCount"></span></h4>
         <div class="chipsrow tlTop" id="clTop"></div><input type="text" id="clQ" placeholder="In Clips suchen …" spellcheck="false" autocomplete="off" style="display:none"><div id="clList"></div><div class="hint tlHint" id="clHint"></div></div>
-      <div class="sec" id="secMk"><h4>Kapitel <span class="r"><span id="mkCount"></span> <kbd>B</kbd></span></h4>
+      <div class="sec" id="secMk"><h4>Kapitel <span class="r n" id="mkCount"></span></h4>
         <div class="chipsrow tlTop" id="mkTop"></div><div id="markList"></div><div class="hint tlHint" id="mkHint"></div></div>
-      <div class="sec" id="secNt"><h4>Kommentare <span class="r"><span id="ntCount"></span> <kbd>K</kbd></span></h4>
+      <div class="sec" id="secNt"><h4>Kommentare <span class="r n" id="ntCount"></span></h4>
         <div class="chipsrow tlTop" id="ntTop"></div><div id="noteList"></div><div class="hint tlHint" id="ntHint"></div></div>
-      <div class="sec" id="secTr"><h4>Transkript <span class="r" id="trCount"></span></h4>
+      <div class="sec" id="secTr"><h4>Transkript <span class="r n" id="trCount"></span></h4>
         <div class="chipsrow tlTop" id="trActs"><button id="tTrs" class="ibtn" data-ic="trs" title="Untertitel direkt im Browser erstellen lassen (Whisper) – das Audio wird nicht hochgeladen">Transkribieren</button><button id="tImport" class="ibtn" data-ic="import" title="SRT, VTT, Audacity-Marken oder Zeitstempel-Liste">Importieren</button><button id="tExport" class="ibtn" data-ic="export" title="SRT, VTT, Podcasting-2.0-JSON, Audacity-Marken">Exportieren</button><button id="tRepl" class="ibtn" data-ic="search" title="Häufige Fehler oder falsch geschriebene Namen in Untertiteln, Kapiteln und Kommentaren ersetzen (Strg+H)">Ersetzen</button></div>
         <div class="trTop"><input type="text" id="trQ" placeholder="Im Transkript suchen …" spellcheck="false" autocomplete="off"><button id="trPm"></button><button id="trF" style="display:none"></button><button id="trSp" style="display:none"></button><button id="trRp" style="display:none"></button><button id="trWt" style="display:none"></button><button id="trDl" style="display:none"></button><button id="trGo"></button></div>
         <div id="trList"></div></div>
-      <div class="sec"><h4>Effekte <span class="r">wirken auf die Auswahl · <kbd>Strg+R</kbd>&nbsp;wiederholt</span></h4><div class="fx" id="fxList"></div></div>
+      <div class="sec"><h4>Effekte</h4><div class="fx" id="fxList"></div></div>
       <div class="sec" id="secLog"><h4>Protokoll &amp; Rezepte</h4>
         <div class="hint" id="logHead"></div><div id="logList"></div>
         <div class="chipsrow" style="margin-top:6px"><button id="logSave">Als Rezept speichern …</button><button id="logApply">Rezept anwenden …</button><button id="logClr">Leeren</button></div>
@@ -2282,7 +2282,7 @@ function renderTranscript(force){const box=$('#trList');if(!box)return;trBtns();
     for(const b of r.querySelectorAll('.qb'))b.dataset.tip=b.classList.contains('on')?`<b>${b.dataset.emo}</b> entfernen`:_tf("Ganze Zeile als <b>{0}</b> markieren",(b.dataset.emo));
     $('.tm',r).dataset.tip=_t("Hierhin springen");$('.ed',r).dataset.tip=_t("Text bearbeiten");$('.tt',r).append(...trText(x,q));box.append(r)}
   {const lp=para?[...box.querySelectorAll('.trp')].pop():null;for(const h of HD)lp?$('.tp',lp).append(trHSpan(h)):box.append(trHRow(h))}
-  $('#trCount').textContent=q||TRF?`${hits} ${TRF&&!q?(hits===1?_t("Zeile"):_t("Zeilen"))+(' '+_t("mit")+' ')+(EMO_SHOW.get(TRF)||TRF):_t("Treffer")}`:_tf("{0} Zeilen",(subs.length));
+  $('#trCount').textContent=q||TRF?`${hits} ${TRF&&!q?(hits===1?_t("Zeile"):_t("Zeilen"))+(' '+_t("mit")+' ')+(EMO_SHOW.get(TRF)||TRF):_t("Treffer")}`:subs.length;$('#trCount').title=_tf("{0} Zeilen",(subs.length));
   if(!hits&&(q||TRF))box.innerHTML=('<div class="hint none">'+_t("Keine passenden Zeilen.")+'</div>');box.scrollTop=st;trCur(pos(),true)}
 function trCur(p,quiet){const box=$('#trList');if(!box||!S.subs.length)return;let lo=0,hi=S.subs.length-1,f=null;while(lo<=hi){const m=(lo+hi)>>1,x=S.subs[m];if(x.a<=p+1e-6){f=x;lo=m+1}else hi=m-1}
   const id=f&&p<f.b+.05?f.id:null;if(id===trCurId)return;trCurId=id;for(const r of box.querySelectorAll('.cur'))r.classList.remove('cur');if(id==null)return;
@@ -2432,15 +2432,14 @@ function initTranscript(){const box=$('#trList'),q=$('#trQ');if(!box)return;if(!
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#trBar').classList.contains('on')){e.stopPropagation();trBarOff()}},true);
   document.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&trHasSel()){const tg=e.target instanceof Element?e.target:document.body;if(tg.matches('input,textarea,select')||tg.isContentEditable)return;e.preventDefault();e.stopImmediatePropagation();trHide(e.shiftKey)}},true)}
 function renderTextUI(){updLinkBtn();if(!$('#markList'))return;
-  /* Kopfzeile: Auge = Spur in der Zeitleiste ein/aus (blau = sichtbar, durchgestrichen = ausgeblendet), Plus = neuer Eintrag */
+  /* Kopfzeile: Anzahl neben dem Titel, rechts feste Spalten: Auge = Spur in der Zeitleiste ein/aus (blau = sichtbar, durchgestrichen = ausgeblendet), ganz außen Plus = neuer Eintrag */
   const hb=(sec,k,add)=>{const h=$('h4',$(sec));if(!h)return;let v=$('.hb.vis',h);
-    if(!v){if(add){const a=el('button','hb add',I.plus);a.title=add[1];a.onclick=e=>{e.stopPropagation();quickAdd(k)};h.append(a)}
-      v=el('button','hb vis');v.onclick=e=>{e.stopPropagation();toggleLane(k,!S.lanesOn[k]);renderTextUI()};h.append(v)}
+    if(!v){v=el('button','hb vis');v.onclick=e=>{e.stopPropagation();toggleLane(k,!S.lanesOn[k]);renderTextUI()};const a=el('button','hb add',I.plus);a.title=add;a.onclick=e=>{e.stopPropagation();quickAdd(k)};h.append(v,a)}
     const on=!!S.lanesOn[k];v.classList.toggle('on',on);v.innerHTML=on?I.eye:I.eyeoff;
     v.title=on?_tf("Die Spur „{0}“ in der Zeitleiste ausblenden. Die Einträge bleiben erhalten und lassen sich hier weiter bearbeiten.",(TLM[k].name)):_tf("Die Spur „{0}“ in der Zeitleiste wieder anzeigen.",(TLM[k].name))};
-  hb('#secMk','marks',[0,_t("Kapitel an der Abspielposition setzen (B) – geht auch während der Wiedergabe. Tipp: einfach beim Anhören an jedem Themenwechsel B drücken.")]);
-  hb('#secNt','notes',[0,_t("Kommentar an der Abspielposition anlegen (K) – oder für die Auswahl, wenn ein Bereich markiert ist. Gut für Notizen wie „hier schneiden“ oder „Ton prüfen“.")]);
-  hb('#secTr','subs',null);
+  hb('#secMk','marks',_t("Kapitel an der Abspielposition setzen (B) – geht auch während der Wiedergabe. Tipp: einfach beim Anhören an jedem Themenwechsel B drücken."));
+  hb('#secNt','notes',_t("Kommentar an der Abspielposition anlegen (K) – oder für die Auswahl, wenn ein Bereich markiert ist. Gut für Notizen wie „hier schneiden“ oder „Ton prüfen“."));
+  hb('#secTr','subs',_t("Untertitel an der Abspielposition anlegen (T) – oder für die Auswahl, wenn ein Bereich markiert ist. Empfehlung: Für ganze Folgen lieber „Transkribieren“, das Plus ist für einzelne fehlende Zeilen."));
   {const t=$('#mkTop');if(!t.children.length){t.innerHTML=`<button id="mCopy" class="ibtn"></button><button id="mExp" class="ibtn"></button>`;
       $('#mCopy').innerHTML=I.copy+_t("Kapitel kopieren");$('#mCopy').title=_t("Kapitel als Zeitstempel-Liste für Shownotes / YouTube kopieren");$('#mCopy').onclick=copyChapters;
       $('#mExp').innerHTML=I.export+_t("Exportieren");$('#mExp').title=_t("Kapitel als Datei speichern – als Zeitstempel-Liste für Shownotes/YouTube oder als Podcasting-2.0-JSON. Empfehlung: Für Apple Podcasts & Co. reicht der MP3-Export, dort werden Kapitel direkt eingebettet.");$('#mExp').onclick=()=>openTextExport('chtxt')}

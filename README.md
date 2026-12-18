@@ -9,6 +9,7 @@ Ein schlanker Audio-Editor für Podcasts und Sprachaufnahmen, der komplett im Br
 - Hüllkurve zum Lauter-/Leisermachen einzelner Stellen
 - Effekte: **Sprache optimieren** (ein Klick), Rauschreduzierung, Übersteuerung reparieren, Brummen entfernen, Popp- & Schmatzgeräusche, Zischlaute dämpfen, Klang an eine andere Spur angleichen, Pausen absenken (Noise Gate), Atmer & Übersprechen entfernen, Ähms entfernen (am Klang erkannt, zurückholbar), Normalisieren (auch abschnittsweise), Kompressor, EQ, Stille kürzen, Blenden
 - Kapitel, Kommentare (mit Emoji-Schnellmarken) und Untertitel (SRT/VTT), die beim Schneiden der Spur ihres Sprechers folgen
+- **Clips:** Passagen aus Kurve oder Transkript für später ablegen (Taste C) – mit Untertiteln, Kapiteln, Kommentaren und Hüllkurve, für ein Projekt oder alle, auf Wunsch als Kopie in einem Ordner
 - Aufnahme direkt im Editor, Wahl von Ein- und Ausgabegerät
 - Export als MP3 oder WAV (mit Kapiteln), Projekte speichern (`.podcast`), Audacity-Projekte (`.aup3`) öffnen
 - Bearbeitungsprotokoll pro Spur und „Rezepte“, um dieselben Schritte auf andere Aufnahmen anzuwenden

@@ -37,7 +37,10 @@
 #tbar .vs{width:1px;height:20px;background:var(--line);margin:0 4px}#tbar .ib.on{color:#8ab4ff;background:#1c2a3f}
 /* Platz reicht nicht → zweizeilig (n1) bzw. alles untereinander (n2); per Skript gemessen, damit sich nichts überlagert */
 #tbar.n1{grid-template-columns:auto 1fr;row-gap:6px}#tbar.n1 #tbEdit{justify-self:center}#tbar.n1 .tr{grid-column:1/-1;justify-content:center}
-#tbar.n2{grid-template-columns:minmax(0,1fr);row-gap:6px}#tbar.n2>*{grid-column:1/-1;justify-self:center;justify-content:center}#tbar.n2 #meter,#tbar.n1 #meter{width:110px}
+#tbar.n1 #meter{width:110px}
+/* wenig Platz: nur Player, Mikrofon und Kopfhörer – Schneiden und Zoom gehen über Seitenleiste, Tasten und Mausrad; die Statuszeile erscheint nur bei laufenden Vorgängen */
+#tbar.n2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px}#tbar.n2 .tl,#tbar.n2 .tr{display:contents}#tbar.n2 #tbEdit,#tbar.n2 #meter,#tbar.n2 #zoomseg,#tbar.n2 .vs{display:none}body.tbs:not(.busy) #foot{display:none}
+/* Smartphone: auch ohne Zeitanzeige, dann passt alles in eine Zeile */@media (max-width:520px){#tbar.n2{gap:6px 4px;padding:6px 4px}#tbar.n2 #clock{display:none}}@media (max-width:290px){#tbar.n2 #transport{width:100%}#tbar.n2 #transport button{flex:1 1 0;min-width:0;width:auto;padding-left:0;padding-right:0}}
 body #toast{bottom:calc(var(--botH,72px) + 18px)}body #trsBar{bottom:calc(var(--botH,72px) + 14px)}
 .devpop{position:fixed;z-index:46;display:none;width:300px;max-width:calc(100vw - 16px)}.devpop.open{display:block}
 .devpop .dph{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#74747c;padding:4px 6px 8px}
@@ -351,9 +354,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261218zf"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261218zk"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zf"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zk"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -4559,8 +4562,9 @@ $('#bTone').onclick=testTone;
     m.addEventListener('pointerdown',e=>e.stopPropagation())}
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('.devpop')&&!e.target.closest('#bMic,#bOut'))cl()});
   /* Höhe von Player-Leiste + Statuszeile messen: Hinweise unten (Toast, Transkriptionsbalken) sitzen immer darüber */
-  {const tb=$('#tbar'),ft=$('#foot'),fit=()=>{/* Überlappen oder abgeschnittene Inhalte → nächste, schmalere Anordnung */const parts=[...tb.children].filter(x=>x.offsetWidth),bad=()=>parts.some((x,i)=>x.scrollWidth>x.clientWidth+1||parts.slice(i+1).some(y=>{const a=x.getBoundingClientRect(),b=y.getBoundingClientRect();return a.right>b.left+1&&b.right>a.left+1&&a.bottom>b.top+1&&b.bottom>a.top+1}));
-    tb.classList.remove('n1','n2');if(bad())tb.classList.add('n1');if(bad()){tb.classList.remove('n1');tb.classList.add('n2')}},
+  {const tb=$('#tbar'),ft=$('#foot'),fit=()=>{tb.classList.remove('n1','n2');/* Überlappen oder abgeschnittene Inhalte → nächste, schmalere Anordnung */const bad=()=>{/* Grenzen der sichtbaren Inhalte je Gruppe, nicht der Gruppen selbst – die schrumpfen bei wenig Platz auf 0, und rechtsbündige Inhalte ragen unbemerkt nach links */const T=tb.getBoundingClientRect(),B=[...tb.children].map(x=>{const r=(x.classList.contains('seg')?[x]:[...x.children]).filter(y=>y.offsetWidth).map(y=>y.getBoundingClientRect());return r.length?{l:Math.min(...r.map(q=>q.left)),r:Math.max(...r.map(q=>q.right)),t:Math.min(...r.map(q=>q.top)),b:Math.max(...r.map(q=>q.bottom))}:null}).filter(Boolean);
+      return B.some((a,i)=>a.l<T.left-1||a.r>T.right+1||B.slice(i+1).some(b=>a.r>b.l+1&&b.r>a.l+1&&a.b>b.t+1&&b.b>a.t+1))};
+    if(bad())tb.classList.add('n1');if(bad()){tb.classList.remove('n1');tb.classList.add('n2')}document.body.classList.toggle('tbs',tb.classList.contains('n2'))},
     upd=()=>{fit();document.documentElement.style.setProperty('--botH',(tb.offsetHeight+ft.offsetHeight)+'px')};upd();addEventListener('resize',upd);window.fitTbar=upd;if(window.ResizeObserver){const ro=new ResizeObserver(upd);ro.observe(tb);ro.observe(ft);for(const x of tb.children){ro.observe(x);for(const y of x.children)ro.observe(y)}}}
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.devpop.open')){cl();e.stopPropagation()}},true);
   for(const n of $$('.devpop [data-tk]'))n.dataset.tip=tipHtml(n.dataset.tk);

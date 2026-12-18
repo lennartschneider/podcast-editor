@@ -361,9 +361,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261218zp"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261218zq"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zp"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zq"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -512,7 +512,7 @@ function i18nDom(root,collect){if(!I18N&&!collect)return;const INL=/^(B|I|EM|STR
   walk(root)}
 i18nDom(document.body);
 /* Sprachwahl oben rechts: auf diesem Gerät merken, Sitzung sichern, neu laden und die Sitzung wiederherstellen */
-{const sl=document.getElementById('selLang');for(const[c,n]of LANGS){const o=document.createElement('option');o.value=c;o.textContent=n;o.dataset.n=n;sl.append(o)}/* Smartphone: nur Kürzel, spart Platz */{const q=matchMedia('(max-width:520px)'),f=()=>{for(const o of sl.options)o.textContent=q.matches?o.value.toUpperCase():o.dataset.n};f();q.addEventListener('change',f)}sl.value=LANG;
+{const sl=document.getElementById('selLang');for(const[c,n]of LANGS){const o=document.createElement('option');o.value=c;o.textContent=c.toUpperCase();o.title=n;sl.append(o)}/* nur Kürzel, spart Platz; voller Name beim Darüberfahren */sl.value=LANG;
   sl.addEventListener('change',async()=>{const v=sl.value;if(v===LANG)return;if(R.on||R.starting||S.busy){sl.value=LANG;toast(_t("Erst die Aufnahme bzw. die laufende Berechnung beenden"));return}
     try{localStorage.setItem('pe-lang',v)}catch(e){}
     try{if(S.tracks.length){clearTimeout(saveT);await saveSessionNow();if(S.sid)sessionStorage.setItem('pe-resume',S.sid)}}catch(e){console.warn(e)}

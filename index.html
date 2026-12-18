@@ -361,9 +361,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261218zy"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261218zz"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zy"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zz"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -4400,6 +4400,8 @@ function setPassageColor(t,A,B,c){const a=Math.max(A,t.off),b=Math.min(B,tEnd(t)
   clrFromAbs(t,aSet(clrAbs(t),a,b,{c:c&&c!==t.color?c:null}));changed();toast(c?_t("Passage eingefärbt"):_t("Passage wieder in Spurfarbe"))}
 const hideCtx=()=>{$('#ctx').style.display='none'};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ctx'))hideCtx()},true);
+/* Namenseingabe (Passage, Spur): Klick irgendwo daneben übernimmt und schließt – die Zeitleiste unterdrückt sonst den Fokuswechsel */
+document.addEventListener('pointerdown',e=>{const i=document.activeElement;if(i&&i!==e.target&&i.matches('input.pnIn,input.rn'))i.blur()},true);
 function updUI(){renderLog();renderHid();renderClips();$('#bUndo').disabled=!S.undo.length;$('#bRedo').disabled=!S.redo.length;$('#bUndo').removeAttribute('title');$('#bUndo').setAttribute('aria-label',_t("Rückgängig (Strg+Z)")+(S.undo.length?': '+S.undo[S.undo.length-1].label+' – '+_t("Maus darauf halten: Verlauf"):''));$('#bRedo').removeAttribute('title');$('#bRedo').setAttribute('aria-label',_t("Wiederholen (Strg+Y)")+(S.redo.length?': '+S.redo[S.redo.length-1].label+' – '+_t("Maus darauf halten: Verlauf"):''));
   $('#bExport').disabled=!S.tracks.some(t=>tLen(t));
   const ns=S.tracks.filter(t=>t.sel).length,hs=hasSel();

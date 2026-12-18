@@ -148,6 +148,7 @@ body.trkdrag,body.trkdrag *{cursor:grabbing!important;user-select:none}
 .trk.small .ts{display:none}
 .trk.tiny .tb{display:none}
 .tw{position:relative;min-width:0;cursor:text}
+.tw .pnIn,.tw .pnIn:focus{position:absolute;top:1px;z-index:3;box-sizing:border-box;padding:0 0 0 1px;margin:0;border:0;border-radius:0;outline:0;box-shadow:none;font-size:10.5px;font-weight:600;color:#101012;caret-color:#101012}.tw .pnIn::selection{background:#101012;color:#fff}.tw .pnIn::placeholder{color:#10101299;opacity:1}
 .tw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rz{position:absolute;left:0;right:0;bottom:-3px;height:7px;cursor:row-resize;z-index:2}
 .tfill{min-height:90px}
@@ -360,9 +361,9 @@ body.drag #drop{display:flex}
 body.panning,body.panning *{cursor:grabbing!important}
 body.cutdrag,body.cutdrag *{cursor:col-resize!important}
 </style>
-<link rel="stylesheet" href="design-system.css?v=20261218zw"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
+<link rel="stylesheet" href="design-system.css?v=20261218zy"><!-- gemeinsames Design-System: hat bei gemeinsamen Elementen Vorrang -->
 <script>/* Sprache: auf diesem Gerät gemerkt, Standard Englisch – lädt die Übersetzung vor allem anderen */
-(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zw"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
+(function(){var l='en';try{l=localStorage.getItem('pe-lang')||'en'}catch(e){}if(!/^[a-z]{2}$/.test(l))l='en';window.PE_LANG=l;document.documentElement.lang=l;if(l!=='de')document.write('<script src="lang/'+l+'.js?v=20261218zy"><\/script>')/* v: bei jeder Übersetzungsänderung hochzählen, sonst liefert der Browser-Cache alte Texte */})();
 </script>
 </head>
 <body>
@@ -685,19 +686,24 @@ function rangePeak(x,i0,i1){if(x instanceof Seq)return x.stats(i0,i1)?Math.max(-
 const peakOf=a=>{let m=0;for(let i=0;i<a.length;i++){const v=a[i]<0?-a[i]:a[i];if(v>m)m=v}return m};
 const scale=(a,g)=>{for(let i=0;i<a.length;i++)a[i]*=g};
 /* Schnittkanten liegen relativ zum Spurbeginn (Sekunden); nach jeder Längenänderung werden sie über die Zeit-Abbildung f nachgeführt */
-/* ---- Passagenfarben: t.clr=[{a,b,c}] Sekunden relativ zum Spuranfang, sortiert, ohne Überlappung. Ohne Eintrag = Spurfarbe ---- */
+/* ---- Passagenfarben und -namen: t.clr=[{a,b,c,n}] Sekunden relativ zum Spuranfang, sortiert, ohne Überlappung. c fehlt = Spurfarbe, n = Name der Passage ---- */
 const PCOL=['#7aa2f7','#2dd4bf','#5ccf8a','#c3e88d','#f5b942','#f29a5c','#ff6b6b','#f472b6','#b39cf5','#c8c8cf'];
-function clrNorm(r){r.sort((x,y)=>x.a-y.a);const o=[];for(const q of r){const l=o[o.length-1];if(l&&l.c===q.c&&q.a<=l.b+1e-4)l.b=Math.max(l.b,q.b);else o.push({a:q.a,b:q.b,c:q.c})}return o}
-const clrAbs=t=>(t.clr||[]).map(q=>({A:t.off+q.a,B:t.off+q.b,c:q.c}));
-function clrFromAbs(t,L){const n=tLen(t)/SR,r=[];for(const q of L){const a=clamp(q.A-t.off,0,n),b=clamp(q.B-t.off,0,n);if(b-a>1e-3)r.push({a,b,c:q.c})}t.clr=clrNorm(r)}
-function aCut(L,a,b){return L.flatMap(q=>q.B<=a||q.A>=b?[q]:[...(q.A<a?[{A:q.A,B:a,c:q.c}]:[]),...(q.B>b?[{A:b,B:q.B,c:q.c}]:[])])}/* Farbe im Bereich entfernen, nichts verschieben */
-function aDel(L,a,b){const d=b-a,f=x=>x<=a?x:x>=b?x-d:a;return L.map(q=>({A:f(q.A),B:f(q.B),c:q.c})).filter(q=>q.B-q.A>1e-3)}/* Bereich herausnehmen, Rest rückt nach */
-function aIns(L,at,d,pcs){const o=[];for(const q of L){if(q.B<=at)o.push(q);else if(q.A>=at)o.push({A:q.A+d,B:q.B+d,c:q.c});else o.push({A:q.A,B:at,c:q.c},{A:at+d,B:q.B+d,c:q.c})}for(const p of pcs||[])o.push({A:at+p.a,B:at+p.b,c:p.c});return o}
-function aPieces(L,a,b,def){const ps=L.filter(q=>q.B>a&&q.A<b).map(q=>({a:Math.max(q.A,a)-a,b:Math.min(q.B,b)-a,c:q.c})).sort((x,y)=>x.a-y.a);if(!def)return ps;
-  const o=[];let cur=0;for(const p of ps){if(p.a>cur+1e-4)o.push({a:cur,b:p.a,c:def});o.push(p);cur=p.b}if(b-a>cur+1e-4)o.push({a:cur,b:b-a,c:def});return o}/* Farben der Passage, Lücken mit def */
+function clrNorm(r){r.sort((x,y)=>x.a-y.a);const o=[];for(const q of r){if(!q.c&&!q.n)continue;const l=o[o.length-1];if(l&&(l.c||null)===(q.c||null)&&(l.n||'')===(q.n||'')&&q.a<=l.b+1e-4)l.b=Math.max(l.b,q.b);else o.push({a:q.a,b:q.b,c:q.c||null,...(q.n?{n:q.n}:{})})}return o}
+const clrAbs=t=>(t.clr||[]).map(({a,b,...q})=>({...q,A:t.off+a,B:t.off+b}));
+function clrFromAbs(t,L){const n=tLen(t)/SR,r=[];for(const q of L){const a=clamp(q.A-t.off,0,n),b=clamp(q.B-t.off,0,n);if(b-a>1e-3)r.push({a,b,c:q.c,n:q.n})}t.clr=clrNorm(r)}
+function aCut(L,a,b){return L.flatMap(q=>q.B<=a||q.A>=b?[q]:[...(q.A<a?[{...q,B:a}]:[]),...(q.B>b?[{...q,A:b}]:[])])}/* Farbe und Name im Bereich entfernen, nichts verschieben */
+function aDel(L,a,b){const d=b-a,f=x=>x<=a?x:x>=b?x-d:a;return L.map(q=>({...q,A:f(q.A),B:f(q.B)})).filter(q=>q.B-q.A>1e-3)}/* Bereich herausnehmen, Rest rückt nach */
+function aIns(L,at,d,pcs){const o=[];for(const q of L){if(q.B<=at)o.push(q);else if(q.A>=at)o.push({...q,A:q.A+d,B:q.B+d});else o.push({...q,B:at},{...q,A:at+d,B:q.B+d})}for(const p of pcs||[])o.push({A:at+p.a,B:at+p.b,c:p.c,n:p.n});return o}
+function aPieces(L,a,b,def){const ps=L.filter(q=>q.B>a&&q.A<b).map(q=>({a:Math.max(q.A,a)-a,b:Math.min(q.B,b)-a,c:q.c,n:q.n})).sort((x,y)=>x.a-y.a);if(!def)return ps;
+  const o=[];let cur=0;for(const p of ps){if(p.a>cur+1e-4)o.push({a:cur,b:p.a,c:def});o.push({...p,c:p.c||def});cur=p.b}if(b-a>cur+1e-4)o.push({a:cur,b:b-a,c:def});return o}/* Farben der Passage, Lücken mit def */
+/* nur Farbe oder nur Name im Bereich setzen, das jeweils andere bleibt: v={c} oder {n} */
+function aSet(L,a,b,v){const o=aCut(L,a,b);let cur=0;for(const p of aPieces(L,a,b,null)){if(p.a>cur)o.push({A:a+cur,B:a+p.a,...v});o.push({c:p.c,n:p.n,...v,A:a+p.a,B:a+p.b});cur=p.b}if(b-a>cur)o.push({A:a+cur,B:b,...v});return o}
+/* Name der Passage [a,b]: der mit dem größten Anteil (z. B. nach dem Zusammenführen zweier Passagen) */
+function pname(t,a,b){const M=new Map();for(const q of t.clr||[]){if(!q.n)continue;const o=Math.min(t.off+q.b,b)-Math.max(t.off+q.a,a);if(o>0)M.set(q.n,(M.get(q.n)||0)+o)}let nm='',bo=Math.min(.05,(b-a)/2);for(const[n,o]of M)if(o>bo){bo=o;nm=n}return nm}
+const setPname=(t,a,b,n)=>clrFromAbs(t,aSet(clrAbs(t),a,b,{n:n||undefined}));
 function remapCuts(t,off0,f,drop){const n=tLen(t)/SR;
   if(t.hid&&t.hid.length)t.hid=t.hid.map(h=>({...h,at:Math.round(clamp(f(off0+h.at)-t.off,0,n)*1e4)/1e4})).sort((x,y)=>x.at-y.at);/* ausgeblendete Passagen: Position mitführen */
-  if(t.clr&&t.clr.length){const r=[];for(const q of t.clr){const a=clamp(f(off0+q.a)-t.off,0,n),b=clamp(f(off0+q.b)-t.off,0,n);if(b-a>1e-3)r.push({a,b,c:q.c})}t.clr=clrNorm(r)}
+  if(t.clr&&t.clr.length){const r=[];for(const q of t.clr){const a=clamp(f(off0+q.a)-t.off,0,n),b=clamp(f(off0+q.b)-t.off,0,n);if(b-a>1e-3)r.push({a,b,c:q.c,n:q.n})}t.clr=clrNorm(r)}
   if(t.cuts&&t.cuts.length){const r=[];for(const x of t.cuts){const v=f(off0+x)-t.off;if(v>.001&&v<n-.001&&!r.some(y=>Math.abs(y-v)<.002))r.push(v)}t.cuts=r.sort((p,q)=>p-q)}
   if(t.env&&t.env.length){const r=[];for(const p of t.env){const ab=off0+p.t;if(drop&&drop(ab))continue;const v=f(ab)-t.off;if(v>=-.001&&v<=n+.001)r.push({...p,t:v})}t.env=r.sort((p,q)=>p.t-q.t)}}
 /* Hüllkurve beim Herausschneiden erhalten: links bleibt der Verlauf bis zum Schnitt, rechts der Verlauf ab dem Schnitt.
@@ -778,15 +784,15 @@ function invalidate(){dirtyAll=true;schedDraw()}
 function invalidateTrack(t){if(t)dirtyT.add(t.id);schedDraw()}
 /* Wellenform als Bild zwischenspeichern – neu berechnet nur, wenn sich Audio, Ansicht, Größe, Farbe oder Hüllkurve ändern */
 const WAVE=new Map();
-const VIS={mono:true,rim:true};const WTOP=19;/* Welle beginnt unter der Greifleiste (13 px) mit etwas Luft *//* Darstellung: einfarbige Welle (statt hellerem Kern), Rand um jede Passage statt weißer Schnittlinien */
+const VIS={mono:true,rim:true};/* Höhe der Greifleiste (px): in allen Spuren gleich, Platz für den Namen; nur in sehr niedrigen Spuren schmaler. Die Welle beginnt mit etwas Luft darunter */const stripH=h=>h>=72?16:12,wtop=h=>stripH(h)+7;/* Darstellung: einfarbige Welle (statt hellerem Kern), Rand um jede Passage statt weißer Schnittlinien */
 const CLIPV=.99;/* ab hier gilt ein Sample als übersteuert (0 dBFS, mit etwas Spielraum für MP3-Dekodierung) */
 function waveBitmap(t,w,h,d){const n=tLen(t),aud=audible(t),k=[t.ch[0],t.ch.length,n,t.off,S.view.t0,S.view.pps,w,h,aud,t.color,t.env,t.clr,(t.cuts||[]).join(),VIS.mono];let c=WAVE.get(t.id);
   if(c&&c.k&&c.k.every((v,i)=>v===k[i]))return c.cv;if(!c){c={cv:document.createElement('canvas'),k:null};WAVE.set(t.id,c)}
   const cv=c.cv;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const g=cv.getContext('2d');g.clearRect(0,0,w,h);c.k=k;if(!n)return cv;
   const pps=S.view.pps*d,t0=S.view.t0,X=tm=>(tm-t0)*pps,xa=Math.max(0,Math.floor(X(t.off))),xb=Math.min(w,Math.ceil(X(t.off+n/SR)));if(xb<=xa)return cv;
-  const nc=t.ch.length,WT=WTOP*d,lh=(h-WT-3*d)/nc,col=aud?t.color:'#4a4a52',colR=VIS.mono?(aud?t.color:'#4a4a52'):aud?mixHex(t.color,'#ffffff',.38):'#62626a',he=t.env&&t.env.length,spp=SR/pps;
+  const nc=t.ch.length,WT=wtop(h/d)*d,lh=(h-WT-3*d)/nc,col=aud?t.color:'#4a4a52',colR=VIS.mono?(aud?t.color:'#4a4a52'):aud?mixHex(t.color,'#ffffff',.38):'#62626a',he=t.env&&t.env.length,spp=SR/pps;
   /* Abschnitte gleicher Farbe (Passagenfarben, sonst Spurfarbe; stumm = grau) */
-  const segs=[];{let cx=xa;for(const q of(aud?t.clr||[]:[])){const x0=Math.max(xa,Math.floor(X(t.off+q.a))),x1=Math.min(xb,Math.ceil(X(t.off+q.b)));if(x1<=x0)continue;if(x0>cx)segs.push({x0:cx,x1:x0,col,colR});segs.push({x0,x1,col:q.c,colR:VIS.mono?q.c:mixHex(q.c,'#ffffff',.38)});cx=x1}if(cx<xb)segs.push({x0:cx,x1:xb,col,colR})}
+  const segs=[];{let cx=xa;for(const q of(aud?t.clr||[]:[])){const x0=Math.max(xa,Math.floor(X(t.off+q.a))),x1=Math.min(xb,Math.ceil(X(t.off+q.b)));if(x1<=x0)continue;if(x0>cx)segs.push({x0:cx,x1:x0,col,colR});{const qc=q.c||col;segs.push({x0,x1,col:qc,colR:VIS.mono?qc:mixHex(qc,'#ffffff',.38)})}cx=x1}if(cx<xb)segs.push({x0:cx,x1:xb,col,colR})}
   for(let ci=0;ci<nc;ci++){const mid=Math.round(WT+lh*ci+lh/2),amp=lh/2-d,a=t.ch[ci];
     if(spp<1){const i0=Math.max(0,Math.floor((t0+xa/pps-t.off)*SR)-1),i1=Math.min(n-1,Math.ceil((t0+xb/pps-t.off)*SR)+1),win=a.slice(i0,i1+1);/* nur das sichtbare Stück holen */
       for(const sg of segs){g.save();g.beginPath();g.rect(sg.x0,0,sg.x1-sg.x0,h);g.clip();
@@ -806,6 +812,8 @@ function waveBitmap(t,w,h,d){const n=tLen(t),aud=audible(t),k=[t.ch[0],t.ch.leng
   return cv}
 function drawAll(){const tr=$('#tracks'),sb=tr.offsetWidth-tr.clientWidth;$('#rulerRow').style.paddingRight=sb+'px';$('#hbar').style.marginRight=sb+'px';$$('.tlr').forEach(r=>r.style.paddingRight=sb+'px');drawRuler();drawLanes();for(const t of S.tracks)drawTrack(t);drawHbar();updPhead();updClock()}
 
+/* Text auf Breite w kürzen (…); '' wenn nicht einmal zwei Zeichen passen */
+function fitTxt(g,x,w){if(w<=0)return'';if(g.measureText(x).width<=w)return x;let lo=0,hi=x.length;while(lo<hi){const m=(lo+hi+1)>>1;if(g.measureText(x.slice(0,m).trimEnd()+'…').width<=w)lo=m;else hi=m-1}return lo>1?x.slice(0,lo).trimEnd()+'…':''}
 function drawTrack(t){const r=ROWS.get(t.id);if(!r)return;const cv=r.cv,W=cv.clientWidth,Hh=cv.clientHeight;if(!W||!Hh)return;
   const d=devicePixelRatio||1,w=Math.round(W*d),h=Math.round(Hh*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const g=cv.getContext('2d');g.fillStyle='#0c0c0d';g.fillRect(0,0,w,h);
@@ -817,28 +825,31 @@ function drawTrack(t){const r=ROWS.get(t.id);if(!r)return;const cv=r.cv,W=cv.cli
   if(showSel||ghost){sa=Math.max(0,Math.floor(X(S.sel.a)));sb=Math.min(w,Math.ceil(X(S.sel.b)));if(sb>sa){g.fillStyle=showSel?'#34343b':'#1e1e24';g.fillRect(sa,0,sb-sa,h)}}
   /* Mehrfachauswahl: hellere Fläche HINTER Welle und Rahmen */
   if(pm)for(const q of S.psel)if(q.t===t.id){const x0=Math.max(0,Math.floor(X(q.a))),x1=Math.min(w,Math.ceil(X(q.b)));if(x1>x0){g.fillStyle='#34343b';g.fillRect(x0,0,x1-x0,h)}}
-  const nc=t.ch.length,WT=WTOP*d,lh=(h-WT-3*d)/nc;
+  const nc=t.ch.length,WT=wtop(h/d)*d,lh=(h-WT-3*d)/nc;
   for(let c=0;c<nc;c++){if(c>0){g.fillStyle='#232327';g.fillRect(0,Math.round(WT+lh*c),w,1)}g.fillStyle='#26262b';g.fillRect(0,Math.round(WT+lh*c+lh/2),w,1)}
   if(n&&xb>xa)g.drawImage(waveBitmap(t,w,h,d),0,0);
   if(pm)for(const q of S.psel)if(q.t===t.id){const x0=Math.max(0,Math.floor(X(q.a))),x1=Math.min(w,Math.ceil(X(q.b)));
     if(S.pmv){const m0=X(q.a+S.pmv),m1=X(q.b+S.pmv);g.strokeStyle=t.color;g.lineWidth=2*d;g.setLineDash([5*d,3*d]);g.strokeRect(m0+d,d,m1-m0-2*d,h-2*d);g.setLineDash([])}}/* Mehrfachauswahl + Vorschau beim Ziehen */
-  if(n){const hh=Math.round(12*d),e=[0,...(t.cuts||[]),n/SR];/* Griffleiste oben: je Abschnitt (ohne Schnitte = ganze Spur) markieren und verschieben */
+  r.pnCut=new Set();if(n){const sH=stripH(Hh),hh=Math.round(sH*d),nms=[],ed=S.pnEd&&S.pnEd.t===t.id?S.pnEd:null,e=[0,...(t.cuts||[]),n/SR];/* Griffleiste oben: je Abschnitt (ohne Schnitte = ganze Spur) markieren und verschieben */
     const ins=d,rims=[];
-    for(let i=0;i<e.length-1;i++){const x0=Math.max(0,X(t.off+e[i])+ins),x1=Math.min(w,X(t.off+e[i+1])-ins);if(x1<=x0||segEmpty(t,t.off+e[i],t.off+e[i+1]))continue;const on=pselOn()?pselHas(t,t.off+e[i],t.off+e[i+1])>=0:t.sel&&hasSel()&&Math.abs(S.sel.a-(t.off+e[i]))<2e-3&&Math.abs(S.sel.b-(t.off+e[i+1]))<2e-3;
-      const mid=(e[i]+e[i+1])/2,pc=audible(t)?((t.clr||[]).find(q=>mid>=q.a&&mid<q.b)||{c:t.color}).c:'#4a4a52',col=on?pc:mixHex(pc,'#151517',.45);/* Farbe der Welle (Passagenfarbe), nicht markiert etwas abgedunkelt; deckend, damit Leiste und Rand genau gleich aussehen */
+    for(let i=0;i<e.length-1;i++){const x0=Math.max(0,X(t.off+e[i])+ins),x1=Math.min(w,X(t.off+e[i+1])-ins);if(x1<=x0||segEmpty(t,t.off+e[i],t.off+e[i+1]))continue;const on=ed&&Math.abs(ed.a-(t.off+e[i]))<2e-3?true:pselOn()?pselHas(t,t.off+e[i],t.off+e[i+1])>=0:t.sel&&hasSel()&&Math.abs(S.sel.a-(t.off+e[i]))<2e-3&&Math.abs(S.sel.b-(t.off+e[i+1]))<2e-3;
+      const mid=(e[i]+e[i+1])/2,pc=audible(t)?((t.clr||[]).find(q=>mid>=q.a&&mid<q.b)||{}).c||t.color:'#4a4a52',col=on?pc:mixHex(pc,'#151517',.45);/* Farbe der Welle (Passagenfarbe), nicht markiert etwas abgedunkelt; deckend, damit Leiste und Rand genau gleich aussehen */
+      {const nm=pname(t,t.off+e[i],t.off+e[i+1]);if(nm)nms.push({x0,x1,nm,on:on&&audible(t)})}if(ed&&on)pnPlace(ed,x0/d,x1/d,col);
       if(!VIS.rim){g.fillStyle=col;g.beginPath();g.roundRect(x0,d,x1-x0,hh,[4*d,4*d,0,0]);g.fill()}
       else rims.push({a:X(t.off+e[i]),b:X(t.off+e[i+1]),first:i===0,last:i===e.length-2,on,col})}
     /* Rand um jede Passage; benachbarte Passagen teilen sich am Schnitt eine Linie (markierte zuletzt, damit ihre Farbe obenauf liegt) */
     /* Greifleiste und Rand sind eine Form: Leiste = oberer Streifen innerhalb des abgerundeten Rahmens – keine Spalten oder Kanten dazwischen */
     if(rims.length){const lw=1.5*d,r=4*d;g.lineWidth=lw;for(const q of rims.sort((x,y)=>x.on-y.on)){const a=q.first?q.a+lw/2:q.a,b=q.last?q.b-lw/2:q.b,y0=d+lw/2;
       g.beginPath();g.roundRect(a,y0,b-a,h-y0-lw/2,r);g.save();g.clip();g.fillStyle=q.col;g.fillRect(a-lw,0,b-a+2*lw,d+hh);g.restore();g.strokeStyle=q.col;g.stroke()}}
+    /* Name der Passage in der Leiste; bleibt beim Scrollen am linken Rand sichtbar. Passt er nicht, zeigt ihn der Hover-Text */
+    if(nms.length){g.save();g.font=`600 ${10.5*d}px Inter,"Segoe UI",system-ui,sans-serif`;g.textBaseline='middle';for(const q of nms){const w0=q.x1-q.x0-11*d,tx=sH<16?'':fitTxt(g,q.nm,w0);if(tx!==q.nm)r.pnCut.add(q.nm);if(tx){g.fillStyle=q.on?'#101012':'#ffffffd9';g.fillText(tx,q.x0+6*d,d+hh/2+.5*d)}}g.restore()}
     /* Schnitt = schlichter, dickerer Strich (3 px) mit dunklem Rand, ohne Pfeile */
     /* auch Anfang und Ende der Spur markieren (Passagen-Grenzen), dort leicht nach innen versetzt, damit der Strich ganz sichtbar ist */
     if(!VIS.rim&&(t.cuts||[]).length){const lw=Math.max(2,Math.round(3*d)),hl=Math.ceil(lw/2)+d,endT=n/SR;for(const c of[0,...t.cuts,endT]){const x=Math.round(X(t.off+c))+(c===0?hl:c===endT?-hl:0);if(x<-6||x>w+6)continue;g.fillStyle='#0c0c0d';g.fillRect(x-Math.ceil(lw/2)-d,0,lw+2*d,h);g.fillStyle='#e7e7ea';g.fillRect(x-Math.ceil(lw/2),0,lw,h)}}}
   /* ausgeblendete Passagen: gelbe gestrichelte Linie + Etikett mit der Länge (Klick: Einblenden/Anhören/Löschen) */
   r.hidHits=[];if(t.hid&&t.hid.length){g.save();g.font=`600 ${10.5*d}px Inter,system-ui,sans-serif`;g.textBaseline='middle';
     for(const hd of t.hid){const x=Math.round(X(t.off+hd.at));if(x<-80||x>w+80)continue;g.setLineDash([3*d,3*d]);g.strokeStyle='#f5b942';g.lineWidth=1.5*d;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();g.setLineDash([]);
-      const lbl=hd.tag==='umm'?_t("Ähm"):nf(hd.len,1)+' s',iw=12*d,bw=g.measureText(lbl).width+iw+16*d,bh=16*d,bx=clamp(x-bw/2,0,Math.max(0,w-bw)),by=16*d;
+      const lbl=hd.tag==='umm'?_t("Ähm"):nf(hd.len,1)+' s',iw=12*d,bw=g.measureText(lbl).width+iw+16*d,bh=16*d,bx=clamp(x-bw/2,0,Math.max(0,w-bw)),by=(stripH(Hh)+4)*d;
       g.fillStyle='#2a2412';g.strokeStyle='#f5b942';g.lineWidth=d;g.beginPath();g.roundRect(bx,by,bw,bh,8*d);g.fill();g.stroke();g.fillStyle='#f5b942';g.fillText(lbl,bx+7*d+iw+3*d,by+bh/2+.5*d);
       /* durchgestrichenes Auge = ausgeblendet */
       {const ex=bx+7*d+iw/2,ey=by+bh/2,rw=5.2*d,rh=3.6*d;g.lineWidth=1.2*d;g.strokeStyle='#f5b942';g.beginPath();g.moveTo(ex-rw,ey);g.quadraticCurveTo(ex,ey-rh*1.6,ex+rw,ey);g.quadraticCurveTo(ex,ey+rh*1.6,ex-rw,ey);g.stroke();
@@ -3053,7 +3064,7 @@ const envAt=(t,lt)=>(t.env&&t.env.length)?envGain(envDbAt(t,lt)):1;
 /* Halbe Hüllkurve: reicht nur bis zur Mittellinie (stumm = Nulllinie der Wellenform). Lokal (localhost) Standard, online volle Höhe */
 let ENVMID=lsGet('envMid',true);/* Hüllkurve nur bis zur Mittellinie – überall Standard */
 /* Ausgerichtet an der Welle: 0 dB = oberer Rand der Welle (volle Aussteuerung), stumm = Nulllinie der Welle (Mitte). d = Pixelfaktor beim Zeichnen */
-const envTop=(h,d=1)=>(WTOP+1)*d,envH=(h,d=1)=>Math.max(10*d,ENVMID?(h-WTOP*d-3*d)/2-d:h-3*d-envTop(h,d));
+const envTop=(h,d=1)=>(wtop(h/d)+1)*d,envH=(h,d=1)=>Math.max(10*d,ENVMID?(h-wtop(h/d)*d-3*d)/2-d:h-3*d-envTop(h,d));
 const envY=(db,h,d=1)=>envTop(h,d)+envH(h,d)*(1-(clamp(db,ENV_MIN,ENV_MAX)-ENV_MIN)/(ENV_MAX-ENV_MIN));
 /* Magnet an der 0-dB-Linie (unverändert): 5 Pixel Fangbereich, höchstens ±3 dB (sonst wären bei schmalen Spuren kleine Werte unerreichbar) · Strg beim Ziehen = ohne Magnet */
 const ENV_SNAP=5,envSnapDb=h=>Math.min(3,ENV_SNAP*(ENV_MAX-ENV_MIN)/envH(h));
@@ -3208,7 +3219,7 @@ function pselToggle(t,sg){let L=(S.psel||[]).slice();
 function pselDelete(){editStop();pushUndo(_t("Passagen löschen"));const L=S.psel.slice().sort((x,y)=>y.a-x.a);let nd=0;for(const q of L){const t=byId(q.t);if(t)nd+=blankRange(t,q.a,q.b)||0}
   S.psel=[];setSel(S.sel.a,S.sel.a);changed(true);toast(_tf("{0} Passagen gelöscht{1} – die Stellen bleiben leer, nichts rückt nach",(L.length),(subMsg(nd,_t("mit gelöscht")))),3500)}
 function pselSilence(){pushUndo(_t("Stille"));let n=0;for(const q of S.psel){const t=byId(q.t);if(t&&envSilenceRange(t,q.a-t.off,q.b-t.off))n++}changed();envLive();toast(_tf("{0} Passagen stumm (Hüllkurve)",(n)),2500)}
-function pselColor(c){pushUndo(c?_t("Passagenfarbe"):_t("Passagenfarbe zurücksetzen"));for(const q of S.psel){const t=byId(q.t);if(!t)continue;const a=Math.max(q.a,t.off),b=Math.min(q.b,tEnd(t));if(b-a<1e-3)continue;const L=aCut(clrAbs(t),a,b);if(c&&c!==t.color)L.push({A:a,B:b,c});clrFromAbs(t,L)}
+function pselColor(c){pushUndo(c?_t("Passagenfarbe"):_t("Passagenfarbe zurücksetzen"));for(const q of S.psel){const t=byId(q.t);if(!t)continue;const a=Math.max(q.a,t.off),b=Math.min(q.b,tEnd(t));if(b-a<1e-3)continue;clrFromAbs(t,aSet(clrAbs(t),a,b,{c:c&&c!==t.color?c:null}))}
   changed();toast(c?_tf("{0} Passagen eingefärbt",(S.psel.length)):_tf("{0} Passagen wieder in Spurfarbe",(S.psel.length)))}
 /* Mehrere Passagen gemeinsam ziehen: jede bleibt in ihrer Spur und wandert um dieselbe Zeit (Regeln wie beim einzelnen Verschieben) */
 function startMultiDrag(t,sg,sx){const L=S.psel.slice();let dt=0,moved=false,done=false;const mn=Math.min(...L.map(q=>q.a));
@@ -3268,8 +3279,8 @@ function moveCore(a,b,T,aff){const L=b-a,NL=Math.round(L*SR);if(NL<1||Math.abs(T
     if(absorb)removeTime(t,a+ext,a+2*ext,true);/* Nachrücken endet in der Lücke der alten Stelle */
     t.cuts=o.cuts0;t.env=o.env0;remapCuts(t,o.off0,map);
     if(o.sn&&o.has){const tmp={env:(t.env||[]).filter(q=>!(q.t+t.off>T-1e-6&&q.t+t.off<T+L+1e-6))},V=x=>envDbAt(tmp,x-t.off);envPut(t,T,o.sn,V(T-.0005),V(T+L+.0005))}
-    {const R=[];for(const q of o.rest){const sp=[q.A,...[fe,b].filter(v=>v>q.A&&v<q.B),q.B];for(let k=0;k<sp.length-1;k++){const A=sp[k],B=sp[k+1],m=(A+B)/2,dd=map(m)-m;R.push({A:A+dd,B:B+dd,c:q.c})}}
-      clrFromAbs(t,aCut(R,T,T+L).concat(o.pcs.map(q=>({A:T+q.a,B:T+q.b,c:q.c}))))}
+    {const R=[];for(const q of o.rest){const sp=[q.A,...[fe,b].filter(v=>v>q.A&&v<q.B),q.B];for(let k=0;k<sp.length-1;k++){const A=sp[k],B=sp[k+1],m=(A+B)/2,dd=map(m)-m;R.push({...q,A:A+dd,B:B+dd})}}
+      clrFromAbs(t,aCut(R,T,T+L).concat(o.pcs.map(q=>({A:T+q.a,B:T+q.b,c:q.c,n:q.n}))))}
     if(o.has){const len=tLen(t)/SR,c2=(t.cuts||[]).slice(),vs=absorb?a+ext:a;for(const q of[vs,b,T,T+L]){if(q>T+1e-3&&q<T+L-1e-3)continue;const l=q-t.off;if(l>.001&&l<len-.001&&!c2.some(x=>Math.abs(x-l)<.002))c2.push(l)}t.cuts=c2.sort((x,y)=>x-y)}
     else if(ext>0&&!absorb){const len=tLen(t)/SR,c2=(t.cuts||[]).slice();for(const q of[T,T+ext]){const l=q-t.off;if(l>.001&&l<len-.001&&!c2.some(x=>Math.abs(x-l)<.002))c2.push(l)}t.cuts=c2.sort((x,y)=>x-y)}
     /* vor den Anfang / hinter das Ende geschoben: alte Spurgrenze bleibt ein Schnitt – die Füll-Stille dazwischen gehört zu keiner Passage */
@@ -3477,10 +3488,10 @@ async function removeStep(t,i){const L=t.log||[],e=L[i];if(!stepRemovable(e)||!e
   if(rest.some(x=>(x.k==='paste'&&!x.z)||x.k==='unhide'))return toast(_t("Geht nicht: In diese Spur wurde Audio eingefügt, das sich nicht neu berechnen lässt – nutze stattdessen Zurückspringen (Klick auf den Eintrag)"),6000);
   if(L.slice(i+1).some(x=>x.k==='trunc'))return toast(_t("Geht nicht: Danach wurde „Stille kürzen“ angewendet – Schnitte und Pausen würden sich verschieben"),6000);
   if(!await confirmBox(_t("Effekt entfernen?"),_tf("„{0}“ wird aus der Spur entfernt. Der Editor nimmt das Original von „{1}“ und wendet die übrigen {2} {3} neu an – bei langen Aufnahmen kann das etwas dauern. Mit Strg+Z rückgängig.",(stepTitle(e)),(t.name),(rest.length),(rest.length===1?_t("Schritt"):_t("Schritte"))),_t("Entfernen")))return;
-  stopAll();setBusy(true,_t("Berechne Spur neu …"),true);await paintPause();pushUndo((_t("Effekt entfernen:")+' ')+stepTitle(e));const uid=S.lastUndoId,b=t.base,hid0=t.hid;
+  stopAll();setBusy(true,_t("Berechne Spur neu …"),true);await paintPause();pushUndo((_t("Effekt entfernen:")+' ')+stepTitle(e));const uid=S.lastUndoId,b=t.base,hid0=t.hid,clr0=t.clr;
   try{t.ch=b.ch.slice();t.off=b.off;t.cuts=b.cuts.slice();t.env=b.env.map(q=>({...q}));t.clr=b.clr.map(q=>({...q}));t.log=[];
     for(let k=0;k<rest.length;k++){setBusyLabel(_tf("Neu berechnen · {0} von {1}: {2}",(k+1),(rest.length),(stepTitle(rest[k]))));await replayStep(t,rest[k],f=>progress((k+clamp(f,0,1))/rest.length));t.log.push({...rest[k],u:uid});progress((k+1)/rest.length);await yieldUI()}
-    t.hid=hid0;t.base=b;logSig='';changed(true);toast(_tf("„{0}“ entfernt – Spur neu berechnet",(FXM[e.id].name)),3500)}
+    t.hid=hid0;t.clr=clr0;t.base=b;logSig='';changed(true);toast(_tf("„{0}“ entfernt – Spur neu berechnet",(FXM[e.id].name)),3500)}
   catch(err){const u=S.undo.pop();if(u)restoreSnap(u);toast(err.cancelled?_t("Abgebrochen – nichts geändert"):(_t("Fehler:")+' ')+err.message,4500)}
   finally{setBusy(false)}}
 function clearLog(){const t=byId(S.focus)||S.tracks.find(x=>x.sel);if(!t||!(t.log||[]).length)return;pushUndo(_t("Protokoll leeren"));t.log=[];logSig='';changed();toast(_t("Protokoll geleert (Strg+Z holt es zurück)"))}
@@ -4166,7 +4177,7 @@ const clipWrite=async(c,w)=>writeProject(w,null,await clipAudio(c),clipXt(c));
 /* Datei → Clip (auch einzelne Spuren oder kleine Projekte: alle Spuren werden auf dieselbe Länge gebracht) */
 async function clipFromFile(f){const{head,tracks}=await readProjectFile(f),Z=tracks.filter(t=>tLen(t));if(!Z.length)throw new Error(_t("Keine Audiospuren gefunden"));
   const a=Math.min(...Z.map(t=>t.off)),N=Math.max(...Z.map(t=>Math.round((t.off-a)*SR)+tLen(t))),L=N/SR,h=head.clip||{};
-  const T=Z.map((t,i)=>{const p=Math.round((t.off-a)*SR),d=p/SR,n=tLen(t);return{id:i+1,name:t.name,color:t.color,vol:t.vol||0,pan:t.pan||0,off:0,h:t.h,ch:t.ch.map(s=>Seq.concat([Seq.zeros(p),s,Seq.zeros(N-p-n)])),env:(t.env||[]).map(q=>({t:q.t+d,db:q.db})),cuts:(t.cuts||[]).map(x=>x+d),clr:(t.clr||[]).map(q=>({a:q.a+d,b:q.b+d,c:q.c}))}});
+  const T=Z.map((t,i)=>{const p=Math.round((t.off-a)*SR),d=p/SR,n=tLen(t);return{id:i+1,name:t.name,color:t.color,vol:t.vol||0,pan:t.pan||0,off:0,h:t.h,ch:t.ch.map(s=>Seq.concat([Seq.zeros(p),s,Seq.zeros(N-p-n)])),env:(t.env||[]).map(q=>({t:q.t+d,db:q.db})),cuts:(t.cuts||[]).map(x=>x+d),clr:(t.clr||[]).map(q=>({...q,a:q.a+d,b:q.b+d}))}});
   const c={id:h.id||clipId(),name:h.name||f.name.replace(PEXT_RE,''),scope:h.scope==='g'?'g':'p',made:h.made||Date.now(),mod:h.mod||Date.now(),len:L,tracks:T};
   for(const k of TKEYS)c[k]=(head[k]||[]).filter(x=>x.a<a+L&&x.b>=a-1e-3).map(({id,tr,trM,...x})=>({...x,a:Math.max(0,x.a-a),b:Math.max(0,x.b-a),...(k==='subs'?{ti:tr?Z.findIndex(t=>t.id===tr):-1}:{})}));return c}
 async function clipExport(c){const name=safeName(c.name)+PEXT;let h=null;
@@ -4225,7 +4236,8 @@ async function clipInsert(c,at){if(!editable())return;let T;try{T=await clipAudi
     if(!t){t=newTrack({name:k.name,color:k.color,vol:k.vol||0,pan:k.pan||0,off:at,ch:k.ch.slice(),env:E.map(q=>({...q})),cuts:(k.cuts||[]).slice(),clr:cp.map(q=>({...q}))});insEdges(t,at,N);S.tracks.push(t);ts[i]=t;return}
     const had=(t.env||[]).length,vL=had?envDbAt(t,at-t.off-.0005):0,vR=had?envDbAt(t,at-t.off+.0005):0,dA=clrAbs(t),e0=tEnd(t);insertAt(t,at,k.ch.slice());clrFromAbs(t,aIns(dA,at,L,cp));
     if(had||E.length)envPut(t,at,E.length?{v0:E[0].db,v1:E[E.length-1].db,pts:E.slice(1,-1),L}:{v0:0,v1:0,pts:[],L},vL,vR);
-    if((k.cuts||[]).length){const n=tLen(t)/SR,o=(t.cuts||[]).slice();for(const x of k.cuts){const v=at-t.off+x;if(v>.002&&v<n-.002&&!o.some(y=>Math.abs(y-v)<.002))o.push(v)}t.cuts=o.sort((x,y)=>x-y)}});
+    /* benannter Clip bleibt eine eigene Passage (Schnitte an beiden Rändern), sonst verschmilzt er mit der Umgebung */
+    const kc=[...(k.cuts||[]),...(cp.some(q=>q.n)?[0,L]:[])];if(kc.length){const n=tLen(t)/SR,o=(t.cuts||[]).slice();for(const x of kc){const v=at-t.off+x;if(v>.002&&v<n-.002&&!o.some(y=>Math.abs(y-v)<.002))o.push(v)}t.cuts=o.sort((x,y)=>x-y)}});
   if(S.sync)for(const t of S.tracks)if(!ts.includes(t)&&!t.lock)envIns(t,at,L,()=>insertSilence(t,at,N));
   putTexts(at,c,ts);S.tracks.forEach(t=>t.sel=ts.includes(t));S.focus=ts[0].id;setSel(at,at+L);changed(true);ensureVisible(at);
   const nw=ts.length-have.length;toast(_tf("Clip „{0}“ eingefügt bei {1}",c.name,fmtT(at))+(nw?' · '+(nw===1?_t("1 neue Spur angelegt"):_tf("{0} neue Spuren angelegt",nw)):''),3500)}
@@ -4252,7 +4264,7 @@ function openClipDlg(fromTr){if(S.busy||R.on)return;if(pselOn())return toast(_t(
   const updD=()=>{const d=$('#cdD');if(!d)return;d.style.display=scope==='g'?'':'none';d.innerHTML=`<button class="ibtn">${I.open}<span></span></button>`;$('span',d).textContent=CLD?_tf("Kopie in …/{0}/",CLD.name):_t("Ordner für Kopien wählen …");
     $('button',d).dataset.tip=_t("Browserdaten können verloren gehen, etwa beim Löschen der Websitedaten. Mit einem Ordner landet jeder Clip zusätzlich als eigene Datei auf deinem Rechner und lässt sich von dort wieder einlesen. <span class=\"rec\"><b>Empfehlung:</b> einmal einen Ordner „Podcast-Clips“ wählen.</span>");
     $('button',d).onclick=async()=>{if(await clipDirPick())updD()}};
-  const upd=()=>{const ts=pick(),x=takeTexts(ts,a,b);if(!own)nI.value=clipName((ts[0]||C[0]).name);$('#cdY').disabled=!ts.length||!nI.value.trim();
+  const upd=()=>{const ts=pick(),x=takeTexts(ts,a,b);if(!own){const pn=ts.map(t=>pname(t,a,b)).find(Boolean);nI.value=!pn?clipName((ts[0]||C[0]).name):[...(S.clips||[]),...CLG].some(c=>c.name===pn)?clipName(pn):pn}$('#cdY').disabled=!ts.length||!nI.value.trim();
     $('#cdSF').style.display=x.subs.length?'':'none';$('#cdSl').textContent=_t("Untertitel mitspeichern");const X=$('#cdX');X.innerHTML='';clipText({...x,marks:[],notes:[]},ts,X);X.style.opacity=$('#cdS').checked?'':'.4';
     const r=[ts.some(t=>(t.env||[]).length)?_t("Hüllkurve"):'',...txtSum({...x,subs:[]})].filter(Boolean),sz=ts.reduce((s,t)=>s+t.ch.length*4*(b-a)*SR,0);$('#cdI').textContent=(r.length?_tf("Mit dabei: {0}",r.join(', '))+' · ':'')+_tf("belegt ca. {0}",fmtMB(sz))};
   nI.oninput=()=>{own=true;$('#cdY').disabled=!nI.value.trim()||!pick().length};$('#cdT').onchange=upd;$('#cdS').onchange=upd;for(const r of $$('#modal input[name=cdW]'))r.onchange=()=>{scope=r.value;updD()};
@@ -4377,9 +4389,15 @@ function ctxMenu(x,y,items){const m=$('#ctx');m.innerHTML='';for(const it of ite
   if(m.lastChild&&m.lastChild.tagName==='HR')m.lastChild.remove();
   m.style.display='block';const r=m.getBoundingClientRect();m.style.left=Math.min(x,innerWidth-r.width-6)+'px';m.style.top=Math.min(y,innerHeight-r.height-6)+'px'}
 /* Passagenfarbe setzen (c=null: zurück auf Spurfarbe) */
-function clrAt(t,tm){const l=tm-t.off;const q=(t.clr||[]).find(q=>l>=q.a&&l<=q.b);return q?q.c:null}
+function clrAt(t,tm){const l=tm-t.off;const q=(t.clr||[]).find(q=>l>=q.a&&l<=q.b);return q&&q.c||null}
+/* Passage benennen: Eingabe direkt in der farbigen Leiste (Doppelklick oder Rechtsklick). Enter = übernehmen, Esc = verwerfen, leer = Name weg */
+function pnPlace(ed,x0,x1,col){const i=ed.i,H=stripH(i.parentNode?i.parentNode.clientHeight:99);i.style.left=x0+5+'px';i.style.width=Math.max(120,x1-x0-10)+'px';i.style.height=H+'px';i.style.lineHeight=H+'px';i.style.background=col}
+function pnEdit(t,tm){if(!editable())return;const sg=segmentAt(t,tm),r=ROWS.get(t.id);if(!sg||!r||segEmpty(t,sg[0],sg[1]))return;if(S.pnEd)S.pnEd.i.blur();
+  const i=el('input','pnIn'),nm=pname(t,sg[0],sg[1]);i.type='text';i.spellcheck=false;i.value=nm;i.placeholder=_t("Name der Passage");i.setAttribute('aria-label',_t("Name der Passage"));S.pnEd={t:t.id,a:sg[0],i};r.cv.parentNode.append(i);drawTrack(t);DS.hoverTip(r.cv.parentNode,'');i.focus({preventScroll:true});i.select();let done=false;
+  const fin=ok=>{if(done)return;done=true;S.pnEd=null;const v=i.value.trim();i.remove();if(ok&&v!==nm&&S.tracks.includes(t)){pushUndo(v?_t("Passage benennen"):_t("Passagenname entfernen"));setPname(t,sg[0],sg[1],v);changed()}else invalidate()};
+  i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)};i.onblur=()=>fin(true);for(const k of['click','pointerdown','pointermove','dblclick','contextmenu'])i.addEventListener(k,e=>e.stopPropagation())}
 function setPassageColor(t,A,B,c){const a=Math.max(A,t.off),b=Math.min(B,tEnd(t));if(b-a<1e-3)return;pushUndo(c?_t("Passagenfarbe"):_t("Passagenfarbe zurücksetzen"));
-  const L=aCut(clrAbs(t),a,b);if(c&&c!==t.color)L.push({A:a,B:b,c});clrFromAbs(t,L);changed();toast(c?_t("Passage eingefärbt"):_t("Passage wieder in Spurfarbe"))}
+  clrFromAbs(t,aSet(clrAbs(t),a,b,{c:c&&c!==t.color?c:null}));changed();toast(c?_t("Passage eingefärbt"):_t("Passage wieder in Spurfarbe"))}
 const hideCtx=()=>{$('#ctx').style.display='none'};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ctx'))hideCtx()},true);
 function updUI(){renderLog();renderHid();renderClips();$('#bUndo').disabled=!S.undo.length;$('#bRedo').disabled=!S.redo.length;$('#bUndo').removeAttribute('title');$('#bUndo').setAttribute('aria-label',_t("Rückgängig (Strg+Z)")+(S.undo.length?': '+S.undo[S.undo.length-1].label+' – '+_t("Maus darauf halten: Verlauf"):''));$('#bRedo').removeAttribute('title');$('#bRedo').setAttribute('aria-label',_t("Wiederholen (Strg+Y)")+(S.redo.length?': '+S.redo[S.redo.length-1].label+' – '+_t("Maus darauf halten: Verlauf"):''));
@@ -4397,11 +4415,11 @@ function showHelp(){const isK=x=>x.length<=14&&!/ /.test(x.replace(/ \+ /g,'+'))
   <h5>${_t("Projekt")}</h5>${row(_t("Projekt speichern / unter …"),_t("Strg+S"),_t("Strg+Shift+S"))}${row(_t("Seitenleiste ein/aus"),'Tab')}${row(_t("Spurleiste links ein/aus"),'Shift+Tab')}
   <h5>${_t("Kapitel, Kommentare, Untertitel")}</h5>${row(_t("Kapitel an Abspielposition (auch beim Abspielen)"),'B')}${row(_t("Vorheriges / nächstes Kapitel"),',','.')}${row(_t("Kommentar (Auswahl oder am Cursor)"),'K')}${row(_t("Untertitel (beim Abspielen: 1× Start, 2× Ende)"),'T')}${row(_t("Ausgewählten Text löschen"),_t("Entf"))}${row(_t("Im Transkript markierten Text ausblenden"),_t("Entf"))}${row(_t("Im Transkript markierten Text löschen"),_t("Shift+Entf"))}${row(_t("In Textspur: Bereich anlegen / bearbeiten"),_t("Ziehen"),_t("Doppelklick"))}${row(_t("Textspur höher ziehen (mehrzeilig)"),_t("Unterkante ziehen"))}${row(_t("In Textspur suchen"),_t("Lupe"))}
   <h5>${_t("Ansicht &amp; Datei")}</h5>${row(_t("Vergrößern / Verkleinern"),'+','−')}${row(_t("Alles einpassen"),'F')}${row(_t("Auf Auswahl zoomen"),'Z')}${row(_t("Importieren / Exportieren"),_t("Strg+O"),_t("Strg+E"))}${row(_t("Diese Hilfe"),'?')}
-  <h5>${_t("Maus")}</h5>${row(_t("Cursor setzen"),_t("Klick"))}${row(_t("Bereich (über mehrere Spuren)"),_t("Ziehen"))}${row(_t("Auswahl erweitern"),_t("Shift+Klick"))}${row(_t("Auswahlkante anpassen"),_t("Kante ziehen"))}${row(_t("Passage zwischen zwei Schnitten markieren (ohne Schnitte: ganze Spur)"),_t("Doppelklick"))}${row(_t("Spur zeitlich verschieben"),_t("Alt+Ziehen"))}${row(_t("Play / Pause"),_t("Mausrad-Klick"))}${row(_t("Löschen"),_t("Daumentaste vorne"))}${row(_t("Auswahl stumm (ohne Auswahl: Spur stumm)"),_t("Daumentaste hinten"))}${row(_t("Ansicht verschieben"),_t("Mausrad gedrückt ziehen"))}${row(_t("Spuren scrollen"),_t("Mausrad"))}${row(_t("Horizontal scrollen"),_t("Shift+Rad"))}${row(_t("Zoom an Mausposition"),_t("Strg+Rad"))}${row(_t("Kontextmenü"),_t("Rechtsklick"))}${row(_t("Position / ab hier abspielen"),_t("Klick / Doppelklick Zeitleiste"))}${row(_t("Spur hinzufügen zur Auswahl"),_t("Strg+Klick"))}${row(_t("Umbenennen / Regler zurücksetzen"),_t("Doppelklick"))}${row(_t("Nur diese Spur solo"),_t("Strg+Klick auf S"))}${row(_t("Spurhöhe ändern"),_t("Unterkante ziehen"))}
+  <h5>${_t("Maus")}</h5>${row(_t("Cursor setzen"),_t("Klick"))}${row(_t("Bereich (über mehrere Spuren)"),_t("Ziehen"))}${row(_t("Auswahl erweitern"),_t("Shift+Klick"))}${row(_t("Auswahlkante anpassen"),_t("Kante ziehen"))}${row(_t("Passage zwischen zwei Schnitten markieren (ohne Schnitte: ganze Spur)"),_t("Doppelklick"))}${row(_t("Passage benennen"),_t("Doppelklick auf die Leiste oben"))}${row(_t("Spur zeitlich verschieben"),_t("Alt+Ziehen"))}${row(_t("Play / Pause"),_t("Mausrad-Klick"))}${row(_t("Löschen"),_t("Daumentaste vorne"))}${row(_t("Auswahl stumm (ohne Auswahl: Spur stumm)"),_t("Daumentaste hinten"))}${row(_t("Ansicht verschieben"),_t("Mausrad gedrückt ziehen"))}${row(_t("Spuren scrollen"),_t("Mausrad"))}${row(_t("Horizontal scrollen"),_t("Shift+Rad"))}${row(_t("Zoom an Mausposition"),_t("Strg+Rad"))}${row(_t("Kontextmenü"),_t("Rechtsklick"))}${row(_t("Position / ab hier abspielen"),_t("Klick / Doppelklick Zeitleiste"))}${row(_t("Spur hinzufügen zur Auswahl"),_t("Strg+Klick"))}${row(_t("Umbenennen / Regler zurücksetzen"),_t("Doppelklick"))}${row(_t("Nur diese Spur solo"),_t("Strg+Klick auf S"))}${row(_t("Spurhöhe ändern"),_t("Unterkante ziehen"))}
   </div><div class="btns"><button class="primary" id="hlOk">${_t("Schließen")}</button></div>`,true);$('#hlOk').onclick=closeModal}
 
 /* ============================== Maus ============================== */
-const tracksEl=$('#tracks');
+const tracksEl=$('#tracks');let pnDn=null;
 /* Spurübergreifender Magnet: Zeit rastet im Umkreis von px an Schnitten anderer Spuren ein – so sitzen Schnitte über Spuren hinweg an derselben Stelle.
    excl: Spuren, deren Schnitte nicht zählen. Liefert die eingerastete Zeit oder null. */
 function xSnap(tm,excl,px=8){let best=null,bd=px/S.view.pps;for(const x of S.tracks){if(excl&&excl.includes(x))continue;for(const c of x.cuts||[]){const v=x.off+c,d=Math.abs(v-tm);if(d<bd){bd=d;best=v}}}return best}
@@ -4413,6 +4431,9 @@ tracksEl.addEventListener('pointerdown',e=>{
   {const rr=ROWS.get(t.id),px=e.clientX-left,py=e.clientY-tw.getBoundingClientRect().top,hh=rr&&rr.hidHits&&rr.hidHits.find(q=>px>=q.x0-2&&px<=q.x1+2&&py>=q.y0-2&&py<=q.y1+2);
     if(hh&&e.button===0){e.preventDefault();hidMenu(hh.gid,e.clientX,e.clientY);return}}/* Klick auf das gelbe Etikett einer ausgeblendeten Passage */
   if(S.tsel){S.tsel=null;renderTextUI()}
+  /* Doppelklick auf die farbige Leiste = Passage benennen (eigene Erkennung, damit es auch im Hüllkurven-Modus geht) */
+  {const r=tw.getBoundingClientRect(),y=e.clientY-r.top,now=performance.now(),on=e.button===0&&!e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&tLen(t)&&y<stripH(r.height)+2&&(S.envMode?!envNear(t,X(e),y,r.height):cutNear(t,X(e))==null),l=pnDn;
+    pnDn=on?{t:t.id,x:e.clientX,y:e.clientY,at:now}:null;if(on&&l&&l.t===t.id&&now-l.at<400&&Math.abs(l.x-e.clientX)<6&&Math.abs(l.y-e.clientY)<6){const tm=T(e),sg=segmentAt(t,tm);if(sg&&!segEmpty(t,sg[0],sg[1])){e.preventDefault();pnDn=null;pnEdit(t,tm);return}}}
   /* Doppelklick = Passage markieren – außer im Hüllkurven-Modus: dort löscht Doppelklick einen Punkt (siehe envDown) */
   const cn0=e.button===0&&!S.envMode&&!e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&editable()?cutNear(t,X(e)):null;
   if(cn0!=null){if(dblCheck(e,'cut'+t.id)){e.preventDefault();removeCutAt(t,cn0);return}}/* Doppelklick auf eine Schnittlinie = Schnitt entfernen */
@@ -4429,7 +4450,7 @@ tracksEl.addEventListener('pointerdown',e=>{
   if(!S.envMode&&!e.shiftKey&&!ctrl&&editable()){const cn=cutNear(t,X(e));if(cn!=null){startCutDrag(t,cn,left,sx);return}}
   if(hasSel()&&t.sel&&!e.shiftKey){const xa=timeToX(S.sel.a),xb=timeToX(S.sel.b),x=X(e);if(Math.abs(x-xa)<=5){anchor=S.sel.b;mode='edge'}else if(Math.abs(x-xb)<=5){anchor=S.sel.a;mode='edge'}}
   if(S.envMode&&!ctrl&&envDown(e,t,tw)!==false)return;/* im Hüllkurven-Modus gehört auch Shift der Hüllkurve (Rechteck/Mehrfachauswahl) */
-  const yIn=e.clientY-tw.getBoundingClientRect().top,strip=tLen(t)&&yIn<14;
+  const yIn=e.clientY-tw.getBoundingClientRect().top,strip=tLen(t)&&yIn<stripH(tw.clientHeight)+2;
   if(mode==='new'&&e.shiftKey&&!ctrl&&strip&&!S.envMode){const sg=segmentAt(t,tm);if(sg&&!segEmpty(t,sg[0],sg[1])){pselToggle(t,sg);return}}/* Shift+Klick auf die Leiste: Passage dazunehmen/herausnehmen */
   if(mode==='new'&&!e.shiftKey&&!ctrl&&strip){const sg=segmentAt(t,tm);if(sg&&!segEmpty(t,sg[0],sg[1])&&pselOn()&&pselHas(t,sg[0],sg[1])>=0){startMultiDrag(t,sg,sx);return}}
   if((S.psel||[]).length)pselClear();
@@ -4454,21 +4475,21 @@ function startCutDrag(t,c,left,sx){const abs0=t.off+c;let moved=false;
   const group=(S.sync?S.tracks.filter(x=>!x.lock||x===t):[t]).map(x=>[x,(x.cuts||[]).findIndex(v=>Math.abs(x.off+v-abs0)<.002)]).filter(g=>g[1]>=0);
   const lo=Math.max(...group.map(([x,i])=>x.off+(i>0?x.cuts[i-1]:0)+.02)),hi=Math.min(...group.map(([x,i])=>x.off+(i<x.cuts.length-1?x.cuts[i+1]:tLen(x)/SR)-.02));
   const selA=hasSel()&&Math.abs(S.sel.a-abs0)<2e-3,selB=hasSel()&&Math.abs(S.sel.b-abs0)<2e-3;document.body.classList.add('cutdrag');
-  const mv=ev=>{if(!moved&&Math.abs(ev.clientX-sx)<3)return;if(!moved){moved=true;editStop();pushUndo(_t("Schnitt verschieben"));for(const[x]of group)x.cuts=x.cuts.slice()}
+  const mv=ev=>{if(!moved&&Math.abs(ev.clientX-sx)<3)return;if(!moved){moved=true;editStop();pushUndo(_t("Schnitt verschieben"));for(const g of group){const[x,i]=g,E=[0,...x.cuts,tLen(x)/SR].map(v=>x.off+v);x.cuts=x.cuts.slice();g[2]=[pname(x,E[i],E[i+1]),pname(x,E[i+1],E[i+2])]}}
     let na=clamp(xToTime(ev.clientX-left),lo,hi);const sv=ev.shiftKey?null:xSnap(na,group.map(g=>g[0]));if(sv!=null&&sv>=lo&&sv<=hi)na=sv;showSnap(sv!=null&&na===sv?sv:null);
-    for(const[x,i]of group)x.cuts[i]=na-x.off;if(selA)S.sel.a=na;if(selB)S.sel.b=na;setStatus((_t("Schnitt bei")+' ')+fmtT(na)+(sv!=null&&na===sv?(' '+_t("· eingerastet am Schnitt einer anderen Spur")):'')+(' '+_t("· Shift: ohne Magnet")));invalidate();updUI()};
+    for(const[x,i,N]of group){x.cuts[i]=na-x.off;if(N[0]||N[1]){const E=[0,...x.cuts,tLen(x)/SR].map(v=>x.off+v);setPname(x,E[i],E[i+1],N[0]);setPname(x,E[i+1],E[i+2],N[1])}}if(selA)S.sel.a=na;if(selB)S.sel.b=na;setStatus((_t("Schnitt bei")+' ')+fmtT(na)+(sv!=null&&na===sv?(' '+_t("· eingerastet am Schnitt einer anderen Spur")):'')+(' '+_t("· Shift: ohne Magnet")));invalidate();updUI()};
   const up=()=>{tracksEl.removeEventListener('pointermove',mv);tracksEl.removeEventListener('pointerup',up);tracksEl.removeEventListener('pointercancel',up);document.body.classList.remove('cutdrag');setStatus(_t("Bereit"));showSnap(null);
     if(moved){const[g0,gi]=group[0];logOp(group.map(g=>g[0]),{k:'cutmv',from:abs0,to:g0.off+g0.cuts[gi]});changed();return}const tm=Math.max(0,xToTime(sx-left));S.tracks.forEach(x=>x.sel=x===t);S.focus=t.id;setSel(tm,tm);updRows();invalidate();updUI()};
   tracksEl.addEventListener('pointermove',mv);tracksEl.addEventListener('pointerup',up);tracksEl.addEventListener('pointercancel',up)}
 /* Mauszeiger „Plus“ über der Hüllkurven-Linie (Klick = Punkt setzen) */
 const CUR_PLUS='url("data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18'><path d='M9 3v12M3 9h12' stroke='#000' stroke-width='4.5' stroke-linecap='round'/><path d='M9 3v12M3 9h12' stroke='#fff' stroke-width='2' stroke-linecap='round'/></svg>")+'") 9 9, copy';
-tracksEl.addEventListener('pointermove',e=>{if(e.buttons)return;const tw=e.target.closest('.tw');if(!tw)return;const t=byId(+tw.closest('.trk').dataset.id);if(!t)return;let c='text',tip='';
+tracksEl.addEventListener('pointermove',e=>{if(e.buttons)return;const tw=e.target.closest('.tw');if(!tw)return;const t=byId(+tw.closest('.trk').dataset.id);if(!t)return;let c='text',tip='',nm='';
   const r=tw.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,tm=xToTime(x);
   if(S.envMode){const p=envNear(t,x,y,r.height),lt=tm-t.off,onL=!p&&tLen(t)&&lt>=0&&lt<=tLen(t)/SR&&Math.abs(envY(envDbAt(t,lt),r.height)-y)<=7,inS=hasSel()&&tm>S.sel.a&&tm<S.sel.b;
     c=p?'move':onL?CUR_PLUS:inS?'ns-resize':'crosshair';tip=p?_tf("{0} dB · Doppelklick: Punkt löschen",(fmtDb(p.db))):onL?_t("Linie ziehen: Stück zwischen zwei Punkten hoch/runter · Klicken: Punkt setzen"):inS?((t.env||[]).some(q=>q.sel)?_t("Hoch/runter ziehen: ausgewählte Punkte lauter/leiser"):_t("Hoch/runter ziehen: ganze Auswahl lauter/leiser")):_t("Ziehen: Punkte mit Rechteck auswählen")}
   else if(e.altKey)c='grab';
   else if(cutNear(t,x)!=null){c='col-resize';tip=_t("Schnitt verschieben (ziehen) · Doppelklick: Schnitt entfernen")}
-  else if(tLen(t)&&y<14&&(()=>{const sg=segmentAt(t,tm);return sg&&!segEmpty(t,sg[0],sg[1])})()){c='grab';tip=((t.cuts||[]).length?_t("Klick: Passage markieren · Ziehen: Passage verschieben"):_t("Klick: ganze Spur markieren · Ziehen: Spur verschieben"))+(' '+_t("· Shift+Klick: weitere Passagen dazunehmen (auch in anderen Spuren)"))}
+  else if(tLen(t)&&y<stripH(r.height)+2&&(()=>{const sg=segmentAt(t,tm);if(!sg||segEmpty(t,sg[0],sg[1]))return false;nm=pname(t,sg[0],sg[1]);return true})()){c='grab';const rr=ROWS.get(t.id);tip=(nm&&rr&&rr.pnCut&&rr.pnCut.has(nm)?'„'+nm+'“ · ':'')+((t.cuts||[]).length?_t("Klick: Passage markieren · Ziehen: Passage verschieben"):_t("Klick: ganze Spur markieren · Ziehen: Spur verschieben"))+' '+_t("· Doppelklick: benennen")+' '+_t("· Shift+Klick: weitere Passagen dazunehmen (auch in anderen Spuren)")}
   else if((t.sel||S.sync)&&hasSel()){if(Math.abs(x-timeToX(S.sel.a))<=5||Math.abs(x-timeToX(S.sel.b))<=5)c='ew-resize';else if(tm>S.sel.a&&tm<S.sel.b){c='grab';tip=_t("Ziehen: markierte Passage verschieben")}}
   tw.style.cursor=c;DS.hoverTip(tw,tip,e)});/* Hinweis folgt der Maus (graue Box) */
 tracksEl.addEventListener('contextmenu',e=>{const row=e.target.closest('.trk');if(!row)return;e.preventDefault();const t=byId(+row.dataset.id),tw=e.target.closest('.tw');if(!t)return;
@@ -4480,7 +4501,8 @@ tracksEl.addEventListener('contextmenu',e=>{const row=e.target.closest('.trk');i
   const jr=tw&&tLen(t)?joinRanges(tmc):[],jl=tw&&!jr.length&&!pselOn()?joinNeighbor(t,tmc,-1):null,jn=tw&&!jr.length&&!pselOn()?joinNeighbor(t,tmc,1):null;
   ctxMenu(e.clientX,e.clientY,[{icons:[['cut',_t("Ausschneiden"),opCut,_t("Strg+X"),hs],['copy',_t("Kopieren"),opCopy,_t("Strg+C"),hs],['paste',_t("Einfügen"),opPaste,_t("Strg+V"),!!S.clip],['trash',_t("Löschen"),opDelete,_t("Entf"),hs],
       ['eyeoff',_t("Ausblenden (zurückholbar)"),opHide,_t("Strg+Shift+X"),hs],['mute',_t("Stumm schalten"),opSilence,_t("Strg+L"),hs],['crop',_t("Nur Auswahl behalten"),opTrim,_t("Strg+K"),hs],['dup',_t("Als neue Spur"),opDup,_t("Strg+D")]]},'-',
-    tw&&tLen(t)?{sw:true,label:_t("Farbe der Passage"),colors:PCOL,cur:clrAt(t,pg[0]+(pg[1]-pg[0])/2),pick:c=>pselOn()?pselColor(c):setPassageColor(t,pg[0],pg[1],c)}:null,'-',
+    tw&&tLen(t)?{sw:true,label:_t("Farbe der Passage"),colors:PCOL,cur:clrAt(t,pg[0]+(pg[1]-pg[0])/2),pick:c=>pselOn()?pselColor(c):setPassageColor(t,pg[0],pg[1],c)}:null,
+    tw&&tLen(t)&&!pselOn()&&(()=>{const g=segmentAt(t,tmc);return g&&!segEmpty(t,g[0],g[1])})()?[_t("Passage benennen …"),()=>pnEdit(t,tmc),_t("Doppelklick"),true,_t("Der Name steht in der farbigen Leiste über der Kurve und wandert beim Schneiden und Verschieben mit. Empfehlung: Werbung, Intro und lange Themenblöcke benennen, dann findest du sie schnell wieder.")]:null,'-',
     hs?[_t("Als Clip speichern …"),()=>openClipDlg(),'C',!pselOn(),_t("Passage für später ablegen – samt Untertiteln, Kapiteln, Kommentaren und Hüllkurve. Sie erscheint rechts unter „Clips“.")]:null,hs?'-':null,
     [_t("Schnitt setzen"),opSplit,'I'],cn!=null?[_t("Schnitt entfernen"),()=>removeCutAt(t,cn),_t("Doppelklick")]:null,jr.length?[_t("Schnitte im Bereich entfernen"),()=>pselOn()?joinPassages(jr):joinInSel(jr)]:null,jl?[_t("Mit Passage links zusammenführen"),()=>joinPassages([jl])]:null,jn?[_t("Mit Passage rechts zusammenführen"),()=>joinPassages([jn])]:null,'-',
     [_t("Kapitel hier setzen"),()=>addText('marks',S.sel.a,S.sel.a,null,true),'B'],[_t("Kommentar …"),()=>quickAdd('notes'),'K'],[_t("Untertitel …"),()=>quickAdd('subs'),'T'],tLen(t)?[_t("Untertitel erstellen (Transkription) …"),()=>openTranscribe(t)]:null,

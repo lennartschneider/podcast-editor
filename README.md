@@ -5,7 +5,7 @@ Ein schlanker Audio-Editor für Podcasts und Sprachaufnahmen, der komplett im Br
 ## Was er kann
 
 - Mehrere Spuren mit Stumm, Solo, Sperren, Lautstärke, Panorama und Lautheitsanzeige (LUFS)
-- Schneiden, Passagen per Ziehen verschieben (auch zwischen Spuren), Sync über alle Spuren, Magnete an Schnitten
+- Schneiden, Passagen per Ziehen verschieben (auch zwischen Spuren), färben und benennen, Sync über alle Spuren, Magnete an Schnitten
 - Hüllkurve zum Lauter-/Leisermachen einzelner Stellen
 - Effekte: **Sprache optimieren** (ein Klick), Rauschreduzierung, Übersteuerung reparieren, Brummen entfernen, Popp- & Schmatzgeräusche, Zischlaute dämpfen, Klang an eine andere Spur angleichen, Pausen absenken (Noise Gate), Atmer & Übersprechen entfernen, Ähms entfernen (am Klang erkannt, zurückholbar), Normalisieren (auch abschnittsweise), Kompressor, EQ, Stille kürzen, Blenden
 - Kapitel, Kommentare (mit Emoji-Schnellmarken) und Untertitel (SRT/VTT), die beim Schneiden der Spur ihres Sprechers folgen

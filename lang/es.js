@@ -1886,6 +1886,7 @@ window.I18N={
 "Für alle Projekte": "Para todos los proyectos",
 "Clip in dieses Projekt verschieben – er liegt dann in der Projektdatei und ist in anderen Projekten nicht mehr da": "Mover el clip a este proyecto – se guarda entonces en el archivo del proyecto y ya no está en otros proyectos",
 "Clip auch in anderen Projekten verfügbar machen – er liegt dann in diesem Browser statt in der Projektdatei": "Hacer que el clip esté también en otros proyectos – se guarda entonces en este navegador en vez de en el archivo del proyecto",
+"Doppelklick: Spur umbenennen. Beim Einfügen landet sie in der Spur mit demselben Namen. Gibt es keine, entsteht eine neue Spur.": "Doble clic: cambiar el nombre de la pista. Al insertarla, va a la pista con el mismo nombre. Si no existe, se crea una nueva.",
 "Klick: ab hier anhören": "Clic: escuchar desde aquí",
 "Erst ein Projekt öffnen": "Abre primero un proyecto",
 "Clip „{0}“ gehört jetzt nur zu diesem Projekt": "El clip «{0}» ahora pertenece solo a este proyecto",

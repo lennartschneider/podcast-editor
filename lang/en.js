@@ -1874,6 +1874,7 @@ window.I18N={
 "Für alle Projekte": "For all projects",
 "Clip in dieses Projekt verschieben – er liegt dann in der Projektdatei und ist in anderen Projekten nicht mehr da": "Move the clip into this project – it is then stored in the project file and no longer available in other projects",
 "Clip auch in anderen Projekten verfügbar machen – er liegt dann in diesem Browser statt in der Projektdatei": "Make the clip available in other projects too – it is then stored in this browser instead of the project file",
+"Doppelklick: Spur umbenennen. Beim Einfügen landet sie in der Spur mit demselben Namen. Gibt es keine, entsteht eine neue Spur.": "Double-click: rename track. When inserted, it goes into the track with the same name. If there is none, a new track is created.",
 "Klick: ab hier anhören": "Click: listen from here",
 "Erst ein Projekt öffnen": "Open a project first",
 "Clip „{0}“ gehört jetzt nur zu diesem Projekt": "Clip “{0}” now belongs to this project only",
